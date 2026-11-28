@@ -384,7 +384,8 @@ export class Game {
     // Luck has arrived: always on a Lucky Run (with its wilds), and on about 1 in 3 bonus
     // triggers as a teaser (no wilds). Jerry's dog-park dash or Mama popping up, 50/50.
     const bonusComing = !!(result.walk || result.heart);
-    const luckStyle: 'jerry' | 'mama' | null = result.lucky || this.forcedLuck || (bonusComing && Math.random() < 1 / 3)
+    // Lucky moments only ever play on a spin that triggers a bonus (about 1 in 3 of them).
+    const luckStyle: 'jerry' | 'mama' | null = bonusComing && (this.forcedLuck || Math.random() < 1 / 3)
       ? (this.forcedLuck ?? (Math.random() < 0.5 ? 'jerry' : 'mama')) : null;
     this.forcedLuck = null;
     const hold = luckStyle ? new Promise<void>((res) => { releaseHold = res; }) : undefined;
@@ -407,7 +408,7 @@ export class Game {
       this.$.machine.classList.add('lucky-glow');
       if (luckStyle === 'jerry') {
         await this.packRun(cells);
-        if (result.lucky) await this.jersPeek();
+        await this.jersPeek();
       } else await this.mamaPop(cells);
       this.$.machine.classList.remove('lucky-glow');
       releaseHold();
@@ -489,9 +490,9 @@ export class Game {
   private nextRound(): RoundResult {
     let want = this.demo.shift();
     if (!want) return playRound(rng);
-    // luckmama / luckjerry: a Lucky Run in that style; mamabonus: a bonus that arrives with Mama's luck.
-    if (want === 'luckmama' || want === 'luckjerry') { this.forcedLuck = want === 'luckmama' ? 'mama' : 'jerry'; want = 'lucky'; }
-    if (want === 'mamabonus') { this.forcedLuck = 'mama'; want = 'heart'; }
+    // luckmama / luckjerry / mamabonus: a bonus that arrives with that lucky moment.
+    if (want === 'luckmama' || want === 'mamabonus') { this.forcedLuck = 'mama'; want = 'heart'; }
+    if (want === 'luckjerry') { this.forcedLuck = 'jerry'; want = 'walk'; }
     const ok = (r: RoundResult) =>
       want === 'walk' ? !!r.walk : want === 'jerry' ? !!r.walk && r.walk.spins.some((w) => w.jerryWilds.length > 0) : want === 'heart' ? !!r.heart && !r.walk : want === 'mama' ? !!r.heart && !r.walk && r.heart.mamaCount >= 2 : want === 'jackpot' ? !!r.heart && !r.walk && r.heart.wonJackpots.length > 0 : want === 'love' ? !!r.heart && !r.walk && r.heart.total >= 100 && r.heart.total < 130 : want === 'full' ? !!r.heart && !r.walk && r.heart.steps.some((st) => st.boardFull) : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : true;
     for (let i = 0; i < 2_000_000; i++) { const r = playRound(rng); if (ok(r)) return r; }
@@ -823,6 +824,14 @@ export class Game {
     place(walk.startCell);
     await wait(700);
     let shownSpins = walk.startSpins;
+    // Spins played out of the total, shown above the reel box.
+    const counter = el('div', 'spin-count');
+    this.$.machine.appendChild(counter);
+    const showCount = (done: number, pulse = false) => {
+      counter.innerHTML = `SPINS PLAYED <b>${done}</b> / ${shownSpins}`;
+      if (pulse) { counter.classList.remove('bump'); void counter.offsetWidth; counter.classList.add('bump'); }
+    };
+    showCount(0);
 
     for (let k = 0; k < walk.spins.length; k++) {
       const s = walk.spins[k];
@@ -882,15 +891,19 @@ export class Game {
         this.setWinbar(s.jerryWilds.length ? 'Jerry spotted! Wild!' : added === 2 ? 'Zoomies! Two new wilds!' : added === 1 ? 'Jerry trotted off. New wild!' : 'Jerry stops to sniff the grass...');
         await wait(350);
       }
+      showCount(k + 1, true);
       if (s.extraSpins > 0) {
         shownSpins += s.extraSpins;
+        showCount(k + 1, true);
         this.fb('spin', `${k + 1} / ${shownSpins}`, true);
         sound.special();
         await this.banner(`+${s.extraSpins} SPINS!`, 1100);
       }
     }
+    await wait(700); // let the final count (e.g. 6 / 6) show
     sound.stopMusic();
     this.reels.clearWins();
+    counter.remove();
     const final = cents(walk.total * bet);
     const capped = walk.rawTotal > LIMITS.bonusCap;
     const wildsLeft = walk.spins[walk.spins.length - 1].crumbs.length;
@@ -1159,21 +1172,31 @@ export class Game {
     sound.link();
     sound.bark(0.3, 1.1);
     if (m.mult >= 5) this.confetti(24);
-    await this.banner(`MAMA x${m.mult}!<small>${visit > 1 ? 'She’s back! ' : ''}Every heart is multiplied</small>`, 1300);
+    await wait(700); // let her expand and settle before the banner
+    await this.banner(`MAMA x${m.mult}!<small>${visit > 1 ? 'She’s back! ' : ''}Every heart is multiplied</small>`, 1900);
     const cells = [...Array(CELLS).keys()].filter((i) => types[i] === HL_HEART && jackpots[i] < 0);
     if (!cells.length) this.setWinbar('No hearts yet... Mama will be back!');
     else this.setWinbar(`Every heart x${m.mult}!`);
+    await wait(400);
+    const sumEl = this.$.fbar.querySelector('[data-fb="sum"]') as HTMLElement | null;
+    let shown = values.reduce((t, v, i) => t + (types[i] === HL_HEART ? v : 0), 0);
+    // One heart at a time: it pops, shows the multiplier, and the hearts total counts up.
     for (const c of cells) {
+      const before = values[c];
       values[c] = after[c];
       this.drawHeartCell(c, types, values, bet, 'hl-mult', jackpots);
+      this.floatText(c, `x${m.mult}`);
       sound.plate();
-      await wait(70);
+      const from = shown;
+      shown += values[c] - before;
+      if (sumEl) void countUp(sumEl, from * bet, shown * bet, 260);
+      await wait(300);
     }
-    const total = values.reduce((t, v, i) => t + (types[i] === HL_HEART ? v : 0), 0);
-    this.fb('sum', fmt(total * bet), cells.length > 0);
-    await wait(800);
+    this.fb('sum', fmt(shown * bet), cells.length > 0);
+    if (cells.length) { sound.win('medium'); this.setWinbar(`Hearts now worth ${fmt(shown * bet)}!`); }
+    await wait(1400);
     tall.classList.add('leave');
-    await wait(350);
+    await wait(450);
     tall.remove();
     game.classList.remove('linked');
     this.$.trackLabel.textContent = 'Waiting for Mama...';
@@ -1311,13 +1334,13 @@ export class Game {
       </div>
       <div class="rules">
         <h3>Wild Jerry</h3>
-        <div class="pay-item"><div class="pi-art">${cachedArt(S.WILD)}</div><div class="pi-pays">Jerry in his red vest stands in for every symbol except paws, plates and bonus symbols. He never lands on the reels in regular spins: he only appears in features (dropped by the Lucky Run, roaming in the Doggy Park bonus, and filling reel 1 in Heart Link).</div></div>
+        <div class="pay-item"><div class="pi-art">${cachedArt(S.WILD)}</div><div class="pi-pays">Jerry in his red vest stands in for every symbol except paws, plates and bonus symbols. He never lands on the reels in regular spins: he only appears in the bonuses (roaming in the Doggy Park and filling reel 1 in Heart Link).</div></div>
         <h3>1024 ways</h3>
         <ul><li>Match symbols on neighbouring reels from the left, in any row. 3, 4 or 5 reels pay.</li>
         <li>Every combination pays: two matching symbols on reel 2 doubles the ways.</li></ul>
         <h3>Lucky moments</h3>
-        <ul><li>On some spins Jerry dashes across the reels with the dog-park pack, or Mama pops up in the middle of the reels asking \u201cWhere\u2019s my poodle at?\u201d. Either way, 1–3 wilds drop onto the reels and the spin always pays at least your bet.</li>
-        <li>About 1 in 3 bonuses also arrive with one of these lucky moments.</li></ul>
+        <ul><li>A lucky moment only happens when a bonus is on its way: the reel box glows and Jerry dashes across the reels with the dog-park pack (then peeks up as Mama calls \u201cJerry with a vest!\u201d), or Mama pops up in the middle of the reels asking \u201cWhere\u2019s my poodle at?\u201d.</li>
+        <li>About 1 in 3 bonuses arrive with a lucky moment.</li></ul>
         <h3>Doggy Park</h3>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.PAW)}</div><div class="pi-pays">${TRIGGERS.walkPaws}, 4 or 5 paws anywhere give ${WALK.spinsForPaws[3]}, ${WALK.spinsForPaws[4]} or ${WALK.spinsForPaws[5]} free spins.</div></div>
         <ul><li>Jerry is off the leash and roams the dog park as a wild. Each spin he can romp up to 2 spaces in a random direction (some spins he stays put).</li>

@@ -47,7 +47,7 @@ export const BASE_STRIPS: StripSpec[] = [
 /** Dog Park free-spin strips. Jerry and the wilds he leaves are the only wilds; S.FOOD here is
  * non-paying park scenery (bushes and flowers) that keeps the pays in check. */
 const WALK_REEL: StripSpec = {
-  counts: { [S.JERRY]: 6, [S.MAMA]: 3, [S.VEST]: 4, [S.OOH]: 4, [S.BONE]: 32, [S.BALL]: 32, [S.BOWL]: 34, [S.LEASH]: 34, [S.HYDRANT]: 41, [S.PAW]: 1, [S.FOOD]: 330 },
+  counts: { [S.JERRY]: 6, [S.MAMA]: 3, [S.VEST]: 4, [S.OOH]: 4, [S.BONE]: 32, [S.BALL]: 32, [S.BOWL]: 34, [S.LEASH]: 34, [S.HYDRANT]: 41, [S.PAW]: 1, [S.FOOD]: 295 },
 };
 export const WALK_STRIPS: StripSpec[] = [WALK_REEL, WALK_REEL, WALK_REEL, WALK_REEL, WALK_REEL];
 
@@ -91,7 +91,7 @@ export const HEART = {
 };
 
 export const LUCKY = {
-  chance: 1 / 100, // base-game spins where Jerry dashes across
+  chance: 0, // the wild-dropping Lucky Run is retired: lucky moments only tease a coming bonus
   wildCounts: [1, 2, 3],
   wildWeights: [45, 40, 15],
   placementTries: 30,
@@ -125,7 +125,7 @@ export const LIMITS = {
  * a spin divided by the 95% RTP target. `npm run sim` re-measures them.
  */
 export const BUY = {
-  walk: 33.6,
+  walk: 37.0,
   heart: 42.9,
 };
 

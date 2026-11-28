@@ -553,12 +553,12 @@ body { background: linear-gradient(#4fb8ff, #d9f4ff); background-color: #9edcff;
 @keyframes jerryPop { 0% { transform: scale(.6); filter: brightness(1.8); } 60% { transform: scale(1.15); } 100% { transform: scale(1); filter: none; } }
 
 /* Heart Link: Mama expands over reel 5 and multiplies every heart */
-.tall-mama { position: absolute; right: 0; top: 0; width: 20%; height: 100%; padding: 1.5% 2%; z-index: 4; transform-origin: 50% var(--from, 50%); animation: mamaExpand .55s cubic-bezier(.3, 1.4, .5, 1); filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); }
+.tall-mama { position: absolute; right: 0; top: 0; width: 20%; height: 100%; padding: 1.5% 2%; z-index: 4; transform-origin: 50% var(--from, 50%); animation: mamaExpand .95s cubic-bezier(.3, 1.3, .5, 1); filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); }
 .tall-mama svg { width: 100%; height: 100%; display: block; }
-.tall-mama.leave { animation: fadeOut .35s forwards; }
+.tall-mama.leave { animation: fadeOut .45s forwards; }
 @keyframes mamaExpand { 0% { transform: scaleY(.25); opacity: .6; } 100% { transform: scaleY(1); opacity: 1; } }
 @keyframes fadeOut { to { opacity: 0; transform: scale(.9); } }
-.cell.hl-mult > svg { animation: multPop .5s ease-out; }
+.cell.hl-mult > svg { animation: multPop .7s ease-out; }
 @keyframes multPop { 0% { transform: scale(1); } 40% { transform: scale(1.25); filter: brightness(1.4) drop-shadow(0 0 10px var(--pink)); } 100% { transform: scale(1); } }
 
 /* Spin speed button: SPEED with 1-3 lit arrows */
@@ -606,3 +606,9 @@ body { background: linear-gradient(#4fb8ff, #d9f4ff); background-color: #9edcff;
   .portraits .track { height: 8px; }
   .portraits .track-note { margin-top: 4px; font-size: 10.5px; }
 }
+
+/* Doggy Park: spins played of the total, sitting on top of the reel box */
+.spin-count { position: absolute; left: 50%; top: -15px; transform: translateX(-50%); z-index: 9; padding: 3px 14px; border-radius: 14px; background: #fff; color: #2a5a1a; font-weight: 800; font-size: 14px; letter-spacing: 1px; white-space: nowrap; box-shadow: 0 3px 0 rgba(0,0,0,.25), 0 0 0 3px #ffd23a; pointer-events: none; }
+.spin-count b { color: #e8343f; font-size: 16px; }
+.spin-count.bump { animation: countBump .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes countBump { 0% { transform: translateX(-50%) scale(1); } 40% { transform: translateX(-50%) scale(1.18); } 100% { transform: translateX(-50%) scale(1); } }
