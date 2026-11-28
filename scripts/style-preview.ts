@@ -93,7 +93,7 @@ const cells = (t: Theme) => {
   const plain = (art: string, extra = '') => `<div class="c">${art}${extra}</div>`;
   const val = (v: string) => `<span class="val">${v}</span>`;
   return [
-    plain(P.wildJerry()), tile(t.tiles[0], P.jerryBust('worried')), tile(t.tiles[1], P.mama3D()), tile(t.tiles[2], P.vest3D()), tile(t.tiles[3], P.ooh3D()),
+    plain(P.wildOptA()), tile(t.tiles[0], P.jerryBust('joy')), tile(t.tiles[1], P.mama3D()), tile(t.tiles[2], P.vest3D()), tile(t.tiles[3], P.ooh3D()),
     plain(P.paw3D()), plain(P.plate3D(), val('3.00')), plain(P.bone3D()), plain(P.ball3D()), plain(P.bowl3D()),
   ].join('');
 };
@@ -104,7 +104,7 @@ const card = (t: Theme, i: number) => `
   <div class="phone" style="background:${t.scene}">
     <svg class="scene" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${t.sceneSvg}</svg>
     <div class="logo"><span class="l1">JERRY</span><span class="l2">HAS <b>BILLS</b></span></div>
-    <div class="heroes"><div class="hero-jerry">${P.jerrySitting('happy')}</div><div class="hero-mama">${P.mama3D()}</div></div>
+    <div class="heroes"><div class="hero-jerry">${P.jerrySitting('joy')}</div><div class="hero-mama">${P.mama3D()}</div></div>
     <div class="frame"><div class="win">${cells(t)}</div></div>
     <div class="ctrl"><div class="pill"><small>BALANCE</small>1,000.00</div><div class="spin">SPIN</div><div class="pill"><small>BET</small>1.00</div></div>
   </div>
