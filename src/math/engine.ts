@@ -195,7 +195,8 @@ export interface MamaLanding {
 
 export interface HeartStep {
   landed: { cell: number; type: number; value: number; jackpot: number }[]; // new hearts (value before Mama); jackpot tier or -1
-  mama: MamaLanding | null; // Mama landed on this respin
+  mama: MamaLanding | null; // Mama landed on this respin (guaranteed when the hearts fill reels 2-4)
+  boardFull: boolean; // the hearts filled every square of reels 2-4 on this respin
   values: number[]; // every heart value on the board after this respin (Mama applied)
   respinsLeft: number; // after this respin
 }
@@ -282,13 +283,16 @@ export function playHeart(grid: number[], plateValues: number[], rng: Rng, detai
       }
     }
     let mama: MamaLanding | null = null;
-    if (rng() < HEART.pMama) {
+    // Mama lands at random, and always when the hearts have just filled reels 2-4.
+    const mamaRoll = rng() < HEART.pMama;
+    const boardFull = !open();
+    if (mamaRoll || boardFull) {
       mama = { cell: (REELS - 1) * ROWS + randInt(rng, ROWS), mult: rollMamaMultiplier(rng) };
       multiplyAll(mama.mult);
       mamaCount++;
     }
     respins = landed.length || mama ? HEART.respins : respins - 1;
-    if (details) steps.push({ landed, mama, values: values.slice(), respinsLeft: respins });
+    if (details) steps.push({ landed, mama, boardFull, values: values.slice(), respinsLeft: respins });
   }
   const collected = heartsOnBoard(types);
   const wonJackpots: number[] = [];

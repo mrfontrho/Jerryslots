@@ -78,12 +78,12 @@ export const WALK = {
 
 export const HEART = {
   respins: 3,
-  pHeart: 0.098, // chance an empty square on reels 2-4 lands an Ooh La La heart on a respin
+  pHeart: 0.09, // chance an empty square on reels 2-4 lands an Ooh La La heart on a respin
   values: [1, 2], // heart values (multiple of bet)...
   weights: [85, 15], // ...and how likely each one is
   // Mama: the Mama Bonus that starts the bonus counts as her first landing; after that she can
   // land on reel 5 on any respin. Each time she expands and multiplies every heart on the board.
-  pMama: 0.055, // chance Mama lands on a respin
+  pMama: 0.053, // chance Mama lands on a respin (she always lands when hearts fill reels 2-4)
   mamaValues: [2, 3, 5, 10],
   mamaWeights: [82, 15, 2.5, 0.5],
 };
@@ -123,8 +123,8 @@ export const LIMITS = {
  * a spin divided by the 95% RTP target. `npm run sim` re-measures them.
  */
 export const BUY = {
-  walk: 35.9,
-  heart: 36.5,
+  walk: 36.0,
+  heart: 36.6,
 };
 
 /** Free-play bet steps in credits. */

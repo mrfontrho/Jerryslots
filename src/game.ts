@@ -493,7 +493,7 @@ export class Game {
     if (want === 'luckmama' || want === 'luckjerry') { this.forcedLuck = want === 'luckmama' ? 'mama' : 'jerry'; want = 'lucky'; }
     if (want === 'mamabonus') { this.forcedLuck = 'mama'; want = 'heart'; }
     const ok = (r: RoundResult) =>
-      want === 'walk' ? !!r.walk : want === 'jerry' ? !!r.walk && r.walk.spins.some((w) => w.jerryWilds.length > 0) : want === 'heart' ? !!r.heart && !r.walk : want === 'mama' ? !!r.heart && !r.walk && r.heart.mamaCount >= 2 : want === 'jackpot' ? !!r.heart && !r.walk && r.heart.wonJackpots.length > 0 : want === 'love' ? !!r.heart && !r.walk && r.heart.total >= 100 && r.heart.total < 130 : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : true;
+      want === 'walk' ? !!r.walk : want === 'jerry' ? !!r.walk && r.walk.spins.some((w) => w.jerryWilds.length > 0) : want === 'heart' ? !!r.heart && !r.walk : want === 'mama' ? !!r.heart && !r.walk && r.heart.mamaCount >= 2 : want === 'jackpot' ? !!r.heart && !r.walk && r.heart.wonJackpots.length > 0 : want === 'love' ? !!r.heart && !r.walk && r.heart.total >= 100 && r.heart.total < 130 : want === 'full' ? !!r.heart && !r.walk && r.heart.steps.some((st) => st.boardFull) : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : true;
     for (let i = 0; i < 2_000_000; i++) { const r = playRound(rng); if (ok(r)) return r; }
     return playRound(rng);
   }
@@ -983,6 +983,7 @@ export class Game {
       <h2>HEART LINK</h2>
       <p><b>Mama's here, and she's bringing the love!</b></p>
       <p>Jerry fills reel 1. Ooh La La hearts with values land on reels 2, 3 and 4 and stick. Whenever Mama lands on reel 5 she expands and <b>multiplies every heart on screen</b> by x${HEART.mamaValues.join(', x')}. She can land again and again! When the respins run out, every heart pays.</p>
+      <p>Every heart moves Jerry closer to Mama. <b>Fill every heart square and Mama is guaranteed to land!</b></p>
       <p class="fineprint">${HEART.respins} respins, and anything new resets them.</p>
       <button class="btn" data-close>Bring on the love!</button>`);
 
@@ -1038,11 +1039,20 @@ export class Game {
         if (l) { types[i] = l.type; values[i] = l.value; jackpots[i] = l.jackpot; }
         this.drawHeartCell(i, types, values, bet, l ? 'hl-new' : 'hl-stop', jackpots);
         if (l && l.jackpot >= 0) this.floatText(i, `${this.jackpotLabel(l.jackpot)}!`);
-        if (l) sound.heart(); else sound.tick();
+        // Every heart moves Jerry along the track toward Mama.
+        if (l) { sound.heart(); this.heartTrack(types); } else sound.tick();
       }
-      this.heartTrack(types);
       this.fb('sum', fmt(sum() * bet), step.landed.length > 0);
       if (step.mama) {
+        if (step.boardFull) {
+          // Every square of reels 2-4 has a heart: Jerry reaches Mama, and she always comes.
+          const game = this.root.querySelector('.game') as HTMLElement;
+          game.classList.add('linked');
+          this.$.trackLabel.textContent = 'Jerry made it to Mama!';
+          sound.link();
+          this.confetti(30);
+          await this.banner('ALL HEARTS!<small>Jerry made it to Mama!</small>', 1400);
+        }
         await this.mamaLands(step.mama, step.values, ++mamaVisits, types, values, jackpots, bet);
       } else {
         this.setWinbar(step.landed.length ? 'Love is landing!' : `Respins left: ${step.respinsLeft}`);
@@ -1322,6 +1332,7 @@ export class Game {
         <ul><li>Jerry fills all of reel 1 as a wild for the whole bonus. Plates on reels 2\u20134 turn into Ooh La La hearts worth their value.</li>
         <li>Hearts worth ${HEART.values.map((v) => fmt(v * bet)).join(' or ')} land on reels 2, 3 and 4 and stick. You get ${HEART.respins} respins, and anything new resets them.</li>
         <li>The Mama Bonus that started the bonus is Mama\u2019s first visit, and she can land on reel 5 on any respin after that. Each time, she expands over reel 5, shows a multiplier of x${HEART.mamaValues.join(', x')}, and every heart on screen is multiplied before the next spin. Multipliers stack when she comes back. She usually visits 1 to 3 times.</li>
+        <li>Every heart moves Jerry along the track toward Mama. If the hearts fill every square of reels 2\u20134, Mama is guaranteed to land and multiply them.</li>
         <li>When the respins run out, every heart on the board pays its value.</li>
         <li>Heart Link pays at least ${LIMITS.heartFloor}x your bet.</li></ul>
         <h3>Jackpots</h3>
