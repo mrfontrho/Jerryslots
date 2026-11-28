@@ -77,7 +77,7 @@ export const HEART = {
 };
 
 export const LUCKY = {
-  chance: 1 / 58, // base-game spins where Jerry dashes across
+  chance: 1 / 57, // base-game spins where Jerry dashes across
   wildCounts: [1, 2, 3],
   wildWeights: [45, 40, 15],
   placementTries: 30,
@@ -85,7 +85,7 @@ export const LUCKY = {
 };
 
 export const LIMITS = {
-  walkFloor: 5, // Hungry Jerry Walk pays at least this (volatile bonus)
+  walkFloor: 0, // Hungry Jerry Walk has no minimum: it pays exactly what Jerry wins
   heartFloor: 15, // Heart Link pays at least this (steady bonus)
   bonusCap: 250, // and at most this
   roundCap: 300, // nothing in one paid spin (base + bonuses) pays more

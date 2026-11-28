@@ -155,6 +155,10 @@ export class Game {
       trackLabel: q('.portraits .label'),
     };
     this.reels = new Reels(this.$.machine);
+    this.reels.edgeStrips = baseStrips;
+    // Tapping the reels while they spin stops them, like tapping the spin button.
+    this.reels.root.addEventListener('pointerdown', () => { if (this.reels.spinning) { speed.hurry = true; this.reels.hurry(); } });
+    window.addEventListener('resize', () => this.reels.relayout());
     this.root.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest('[data-act]') as HTMLElement | null;
       if (!btn || (btn as HTMLButtonElement).disabled) return;
@@ -609,6 +613,7 @@ export class Game {
     ]);
     this.setWinbar('Jerry is hungry...');
     // Neutral starting reels from the free-spin strips.
+    this.reels.edgeStrips = walkStrips;
     const startGrid = walk.spins[0].grid.map((_, i) => walkStrips[Math.floor(i / ROWS)][(i * 7) % walkStrips[0].length]);
     this.reels.render(startGrid.map((s) => (s === S.FOOD || s === S.PAW ? S.BONE : s)));
 
@@ -687,20 +692,19 @@ export class Game {
     sound.stopMusic();
     this.reels.clearWins();
     const final = cents(walk.total * bet);
-    const toppedUp = walk.rawTotal < LIMITS.walkFloor;
     const capped = walk.rawTotal > LIMITS.bonusCap;
     await this.modal(`
       <div class="art">${svgWrap(jerryFace('happy'))}</div>
-      <h2>JERRY IS STUFFED!</h2>
+      <h2>${final >= 1 * bet ? 'JERRY IS STUFFED!' : 'EMPTY-PAWED...'}</h2>
       <p>He ate <b>${treats}</b> treat${treats === 1 ? '' : 's'} and reached <b>x${walk.spins[walk.spins.length - 1].multiplier}</b>.</p>
       <div class="bigwin" data-c>0.00</div>
-      ${toppedUp ? `<p>Mama topped it up to the ${LIMITS.walkFloor}x minimum!</p>` : ''}
       ${capped ? `<p>Bonus maximum of ${LIMITS.bonusCap}x reached!</p>` : ''}
       <button class="btn" data-close>Collect</button>`,
       async (card) => { sound.win('big'); await countUp(card.querySelector('[data-c]') as HTMLElement, 0, final, 1500, fmt, () => sound.tick()); },
       this.autoLeft > 0 ? 3000 : 0);
     fx.innerHTML = '';
     game.dataset.mode = 'base';
+    this.reels.edgeStrips = baseStrips;
     this.restoreBase();
     return final;
   }
@@ -1014,7 +1018,7 @@ export class Game {
         <ul><li>Jerry is a walking wild. Each spin he trots one square toward the nearest treat.</li>
         <li>Every square he leaves becomes a crumb wild that stays on the reels for the rest of the bonus.</li>
         <li>Each treat he eats adds +1, +2 or +3 to his appetite multiplier, up to x${WALK.maxMultiplier}. The multiplier applies to every win in the bonus and never resets.</li>
-        <li>This bonus swings: some Walks pay as little as ${LIMITS.walkFloor}x, a hungry Jerry can reach ${LIMITS.bonusCap}x.</li>
+        <li>This bonus swings and has no minimum: it pays exactly what Jerry wins, from almost nothing to ${LIMITS.bonusCap}x.</li>
         <li>${WALK.retriggerPaws} or more paws during the bonus add ${WALK.retriggerSpins} more spins.</li></ul>
         <h3>Heart Link</h3>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.PLATE, { dish: 'burger' })}</div><div class="pi-pays">${TRIGGERS.heartPlates} or more food plates anywhere start Heart Link. Plates show their value: ${plateList}.</div></div>
@@ -1028,7 +1032,7 @@ export class Game {
         <h3>Out of credits?</h3>
         <ul><li>Mama pays Jerry\u2019s bills: your balance resets to ${fmt(STARTING_BALANCE)} automatically.</li></ul>
         <h3>Limits</h3>
-        <ul><li>Hungry Jerry Walk pays at least ${LIMITS.walkFloor}x and Heart Link at least ${LIMITS.heartFloor}x your bet. Both pay at most ${LIMITS.bonusCap}x.</li>
+        <ul><li>Hungry Jerry Walk has no minimum. Heart Link pays at least ${LIMITS.heartFloor}x your bet. Both pay at most ${LIMITS.bonusCap}x.</li>
         <li>No single spin pays more than ${LIMITS.roundCap}x your bet, bonuses included.</li>
         <li>Return to player: <b>95.0%</b> (verified over 10 million simulated spins).</li></ul>
       </div>

@@ -126,8 +126,15 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 }
 .reel { position: relative; overflow: hidden; height: calc(var(--cell) * 4); border-right: 1px solid var(--reel-edge); }
 .reel:last-child { border-right: 0; }
-.strip { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
-.strip.blur { filter: blur(1.3px) saturate(1.1); }
+.strip { position: absolute; inset: 0; }
+.strip > .cell { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; will-change: translate, scale; }
+/* Vertical motion streak while a reel is at full speed. */
+.strip.blur { filter: url(#vblur); }
+/* Drum shading: the reel curves away from you at the top and bottom. */
+.reel::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: linear-gradient(rgba(70,40,10,.42), rgba(70,40,10,.08) 16%, rgba(255,255,255,.07) 50%, rgba(70,40,10,.08) 84%, rgba(70,40,10,.42));
+}
 .cell { position: relative; width: var(--cell); height: var(--cell); padding: 6%; display: grid; place-items: center; }
 .cell svg { width: 100%; height: 100%; display: block; }
 .cell.s1, .cell.s2, .cell.s3, .cell.s4 { border-radius: 14px; }

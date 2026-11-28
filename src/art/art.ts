@@ -48,6 +48,7 @@ export const DEFS = `
     <linearGradient id="gVest" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#f6634a"/><stop offset="1" stop-color="#d93a24"/>
     </linearGradient>
+    <filter id="vblur" x="-5%" y="-25%" width="110%" height="150%"><feGaussianBlur stdDeviation="0 3.2"/></filter>
     <pattern id="pSequin" width="8" height="8" patternUnits="userSpaceOnUse">
       <rect width="8" height="8" fill="url(#gVest)"/>
       <circle cx="2" cy="2" r="1.6" fill="#ff8f78" opacity=".55"/>

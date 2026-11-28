@@ -36,7 +36,7 @@ export interface SpinOpts {
 }
 
 interface ReelRun {
-  r: number; strip: number[]; len: number; p: number; p0?: number; v: number; base: number;
+  r: number; strip: number[]; len: number; p: number; p0?: number; v: number; V: number; base: number;
   phase: 'windup' | 'accel' | 'spin' | 'decel' | 'bounce'; t0: number; tA?: number; stopAt: number;
   overrides: Map<number, string>; B: number; offLow: number; target: number;
   decelStart: number; decelFrom: number; decelDist: number; decelT: number; bounceStart: number;
@@ -44,6 +44,38 @@ interface ReelRun {
 }
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
+
+/** How far round the drum the window's top and bottom edges sit (radians). */
+const DRUM_EDGE = 0.5;
+
+/**
+ * Place a reel's cells on a drum. `firstK` is the strip position of the first child and `p`
+ * the (fractional) position at the top of the window. Cells bend away near the edges and
+ * the ones beyond the curve are hidden.
+ */
+function layoutDrum(el: HTMLElement, firstK: number, p: number, size: number) {
+  const H = ROWS * size;
+  const R = H / 2 / DRUM_EDGE;
+  const kids = el.children;
+  for (let j = 0; j < kids.length; j++) {
+    const c = kids[j] as HTMLElement;
+    const yc = (firstK + j - p + 0.5) * size;
+    const th = (yc - H / 2) / R;
+    if (Math.abs(th) > 1.35) { c.style.visibility = 'hidden'; continue; }
+    c.style.visibility = '';
+    const y = H / 2 + R * Math.sin(th);
+    c.style.translate = `0 ${(y - size / 2).toFixed(2)}px`;
+    c.style.scale = `1 ${Math.cos(th).toFixed(3)}`;
+  }
+}
+
+/** A cell's markup without one-off animation classes, for reuse while spinning. */
+function cleanCell(c: HTMLElement): string {
+  const d = c.cloneNode(true) as HTMLElement;
+  d.classList.remove('win', 'poof', 'landed-special', 'hl-new', 'hl-stop');
+  d.style.translate = ''; d.style.scale = ''; d.style.visibility = '';
+  return d.outerHTML;
+}
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const easeOutBack = (k: number) => { const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
 
@@ -73,24 +105,48 @@ export class Reels {
     parent.appendChild(this.root);
   }
 
-  /** Draw a settled grid with no animation. */
-  render(grid: number[], info: InfoFn = () => ({})) {
+  /** Strips used for the symbols that peek in above and below the window at rest. */
+  edgeStrips: number[][] | null = null;
+
+  /**
+   * Draw a settled grid. Each reel also shows the strip symbols just above and below the
+   * window, squashed by the drum's curve, like a real reel at rest.
+   */
+  render(grid: number[], info: InfoFn = () => ({}), edges?: { above: string; below: string }[]) {
     this.grid = grid.slice();
     this.cellInfoCache = grid.map((sym, i) => info(i, sym));
+    const size = this.cellSize();
     for (let r = 0; r < REELS; r++) {
-      let html = '';
+      let above = edges?.[r].above, below = edges?.[r].below;
+      if (above === undefined || below === undefined) {
+        const st = this.edgeStrips?.[r];
+        const pick = () => (st ? st[Math.floor(Math.random() * st.length)] : S.BONE);
+        const plain = (sym: number) => (sym === S.PLATE || sym === S.FOOD || sym === S.PAW ? S.BONE : sym);
+        above = cellHtml(plain(pick()), {});
+        below = cellHtml(plain(pick()), {});
+      }
+      let html = above;
       for (let row = 0; row < ROWS; row++) {
         const i = r * ROWS + row;
         html += cellHtml(grid[i], this.cellInfoCache[i]);
       }
+      html += below;
       this.strips[r].innerHTML = html;
       this.strips[r].classList.remove('blur');
-      this.strips[r].style.transform = 'translateY(0)';
+      layoutDrum(this.strips[r], -1, 0, size);
     }
   }
 
+  /** Re-apply the drum layout (after a resize). */
+  relayout() {
+    const size = this.cellSize();
+    if (!this.run) this.strips.forEach((st) => layoutDrum(st, -1, 0, size));
+  }
+
+  get spinning() { return !!this.run; }
+
   cell(i: number): HTMLElement {
-    return this.strips[Math.floor(i / ROWS)].children[i % ROWS] as HTMLElement;
+    return this.strips[Math.floor(i / ROWS)].children[(i % ROWS) + 1] as HTMLElement;
   }
 
   setCell(i: number, sym: number, info: CellInfo = {}) {
@@ -99,7 +155,10 @@ export class Reels {
     const old = this.cell(i);
     const tmp = el('div');
     tmp.innerHTML = cellHtml(sym, info);
-    old.replaceWith(tmp.firstElementChild as HTMLElement);
+    const next = tmp.firstElementChild as HTMLElement;
+    next.style.translate = old.style.translate;
+    next.style.scale = old.style.scale;
+    old.replaceWith(next);
   }
 
   private cellSize(): number {
@@ -117,8 +176,8 @@ export class Reels {
     const { grid, strips, stops, info, fillerInfo, onStop, onTease, hold } = opts;
     const size = this.cellSize();
     const turbo = speed.turbo;
-    const V = turbo ? 30 : 22; // symbols per second at full speed
-    const DECEL = turbo ? 0.42 : 0.7; // seconds to slow down
+    const VBASE = turbo ? 32 : 24; // symbols per second at full speed (each reel varies a little)
+    const DECEL = turbo ? 0.42 : 0.72; // seconds to slow down
     const OVER = 0.16; // overshoot before bouncing back, in symbols
     const now = performance.now();
     const firstStop = (turbo ? 420 : 900) + rand(0, 90);
@@ -129,10 +188,13 @@ export class Reels {
       // Start somewhere on the strip; the 4 symbols already showing stay put until they scroll away.
       const p0 = 1000 * len + Math.floor(rand(0, len));
       const overrides = new Map<number, string>();
-      for (let row = 0; row < ROWS; row++) overrides.set(p0 + row, cellHtml(this.grid[r * ROWS + row], this.cellInfoCache[r * ROWS + row] ?? {}));
+      for (let row = 0; row < ROWS; row++) overrides.set(p0 + row, cellHtml(this.grid[r * ROWS + row], { ...(this.cellInfoCache[r * ROWS + row] ?? {}), cls: '' }));
+      // Keep the symbols peeking above and below too, so the first frame matches the resting reel.
+      const kids = this.strips[r].children;
+      if (kids.length === ROWS + 2) { overrides.set(p0 - 1, cleanCell(kids[0] as HTMLElement)); overrides.set(p0 + ROWS, cleanCell(kids[ROWS + 1] as HTMLElement)); }
       reels.push({
-        r, strip, len, p: p0, v: 0, base: 0, phase: 'windup', t0: now + r * (turbo ? 25 : 45),
-        stopAt: now + firstStop + r * (turbo ? 110 : 230) + rand(-60, 70),
+        r, strip, len, p: p0, v: 0, V: VBASE * rand(0.9, 1.12), base: 0, phase: 'windup', t0: now + r * (turbo ? 20 : 40) + rand(0, 30),
+        stopAt: now + firstStop + r * (turbo ? 120 : 250) + rand(-110, 120),
         overrides, B: -Infinity, offLow: 0, target: 0, decelStart: 0, decelFrom: 0, decelDist: 0, decelT: 0, bounceStart: 0,
         planned: false, teased: false, blur: false, done: false,
       });
@@ -162,17 +224,17 @@ export class Reels {
       const sym = rr.strip[idx];
       return cellHtml(sym, fillerInfo(sym, idx));
     };
-    const BUF = ROWS + 9;
+    const BUF = ROWS + 10;
     const paint = (rr: ReelRun, force = false) => {
       const el = this.strips[rr.r];
-      if (force || rr.p < rr.base || rr.p + ROWS > rr.base + BUF) {
-        rr.base = Math.floor(rr.p) - (BUF - ROWS - 1);
+      if (force || rr.p - 1 < rr.base || rr.p + ROWS + 1 > rr.base + BUF) {
+        rr.base = Math.floor(rr.p) - (BUF - ROWS - 2);
         let html = '';
         for (let k = rr.base; k < rr.base + BUF; k++) html += cellFor(rr, k);
         el.innerHTML = html;
       }
-      el.style.transform = `translateY(${-(rr.p - rr.base) * size}px)`;
-      const blur = rr.v > V * 0.55;
+      layoutDrum(el, rr.base, rr.p, size);
+      const blur = rr.v > rr.V * 0.6;
       if (blur !== rr.blur) { rr.blur = blur; el.classList.toggle('blur', blur); }
     };
     reels.forEach((rr) => paint(rr, true));
@@ -199,14 +261,14 @@ export class Reels {
             }
             case 'accel': {
               const k = Math.min(1, (t - rr.tA!) / 220);
-              rr.v = V * k * k;
+              rr.v = rr.V * k * k;
               rr.p -= rr.v * dt;
               if (k >= 1) rr.phase = 'spin';
               break;
             }
             case 'spin': {
-              rr.v = V;
-              rr.p -= V * dt;
+              rr.v = rr.V;
+              rr.p -= rr.V * dt;
               if (run.holdUntil === 0 && t >= rr.stopAt) {
                 // Tease: two paws showing makes the rest of the reels spin longer.
                 if (!rr.teased && !speed.hurry && pawsBefore(rr.r) >= 2) {
@@ -219,7 +281,7 @@ export class Reels {
                   break;
                 }
                 // Plan the stop: splice the result in just above the window and slow onto it.
-                const D = Math.max(1.5, (V * DECEL) / 3 - OVER);
+                const D = Math.max(1.5, (rr.V * DECEL) / 3 - OVER);
                 rr.target = Math.round(rr.p - D);
                 rr.B = Math.floor(rr.p) - 1;
                 rr.offLow = mod(stops[rr.r] - rr.target, rr.len);
@@ -227,7 +289,7 @@ export class Reels {
                 rr.decelStart = t;
                 rr.decelFrom = rr.p;
                 rr.decelDist = rr.p - (rr.target - OVER);
-                rr.decelT = (3 * rr.decelDist) / V;
+                rr.decelT = (3 * rr.decelDist) / rr.V;
                 rr.phase = 'decel';
                 paint(rr, true);
               }
@@ -237,7 +299,7 @@ export class Reels {
               const k = Math.min(1, (t - rr.decelStart) / (rr.decelT * 1000));
               const e = 1 - Math.pow(1 - k, 3);
               rr.p = rr.decelFrom - rr.decelDist * e;
-              rr.v = V * Math.pow(1 - k, 2);
+              rr.v = rr.V * Math.pow(1 - k, 2);
               if (k >= 1) { rr.phase = 'bounce'; rr.bounceStart = t; onStop(rr.r, rr.teased); }
               break;
             }
@@ -258,8 +320,8 @@ export class Reels {
         if (reels.every((rr) => rr.done)) {
           this.run = null;
           this.root.classList.remove('tease');
-          // Settle: keep just the 4 result cells.
-          this.render(grid, info);
+          // Settle onto the result, keeping the real strip neighbours peeking in at the edges.
+          this.render(grid, info, reels.map((rr) => ({ above: cellFor(rr, rr.target - 1), below: cellFor(rr, rr.target + ROWS) })));
           resolve();
           return;
         }

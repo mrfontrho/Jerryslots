@@ -7,10 +7,10 @@ Every amount is a multiple of the total bet.
 
 | Measure | Target | Simulated |
 |---|---|---|
-| **Return to player (RTP)** | 95.00% | **94.999%** (95% confidence ±0.360%) |
-| Hit frequency (any win) | ~25% | 25.11% (1 in 4.0) |
+| **Return to player (RTP)** | 95.00% | **95.013%** (95% confidence ±0.360%) |
+| Hit frequency (any win) | ~25% | 25.12% (1 in 4.0) |
 | Any bonus | every 50–150 spins | 1 in 65.6 |
-| Bonus pay range | 5x–250x (Walk), 15x–250x (Heart) | 5.00x – 250.00x |
+| Bonus pay range | no minimum–250x (Walk), 15x–250x (Heart) | 0.00x – 250.00x |
 | Volatility (std dev per spin) | medium | 5.81 |
 | Biggest single spin | ≤ 300x | 300.00x (round cap hit 4 times) |
 
@@ -18,36 +18,36 @@ Every amount is a multiple of the total bet.
 
 | Part | RTP | How often | Average pay |
 |---|---|---|---|
-| Base game ways wins | 41.79% | wins on 25.11% of spins | — |
-| Lucky Run (extra from Jerry's wilds) | 4.42% | 1 in 95.4 | 4.21x |
-| Bonus 1: Hungry Jerry Walk | 28.85% | 1 in 111.7 | 32.23x |
+| Base game ways wins | 41.80% | wins on 25.12% of spins | — |
+| Lucky Run (extra from Jerry's wilds) | 4.49% | 1 in 93.9 | 4.21x |
+| Bonus 1: Hungry Jerry Walk | 28.78% | 1 in 111.7 | 32.15x |
 | Bonus 2: Heart Link | 19.95% | 1 in 158.9 | 31.70x |
 | Round cap adjustment | -0.003% | 4 rounds | — |
-| **Total** | **94.999%** | | |
+| **Total** | **95.013%** | | |
 
 ## Bonus buy
 
 | Buy | Price | Average payout | Buy RTP | Fair price at 95% |
 |---|---|---|---|---|
-| Hungry Jerry Walk (3 paws, 6 spins) | 32.8x | 31.24x ±0.15 | 95.26% | 32.9x |
-| Heart Link | 33.5x | 31.79x ±0.05 | 94.89% | 33.5x |
+| Hungry Jerry Walk (3 paws, 6 spins) | 32.8x | 31.15x ±0.15 | 94.97% | 32.8x |
+| Heart Link | 33.5x | 31.79x ±0.05 | 94.90% | 33.5x |
 
 ## Bonus pay distribution
 
 | Bonus | Min | 10% | 25% | Median | 75% | 90% | 99% | Max |
 |---|---|---|---|---|---|---|---|---|
-| Hungry Jerry Walk | 5.00x | 7.20x | 12.01x | 20.66x | 37.45x | 69.40x | 192.58x | 250.00x |
-| Heart Link | 15.00x | 18.00x | 22.00x | 29.00x | 40.50x | 48.00x | 61.50x | 87.00x |
+| Hungry Jerry Walk | 0.00x | 7.20x | 12.00x | 20.66x | 37.48x | 69.40x | 192.65x | 250.00x |
+| Heart Link | 15.00x | 18.00x | 22.00x | 29.00x | 40.50x | 48.00x | 62.00x | 87.00x |
 
-Walks topped up to the 5x minimum: 4.79%; that would exceed the 250x cap: 0.430%.
+Walks paying under 5x (no minimum): 4.79%; that would exceed the 250x cap: 0.429%.
 Heart Links topped up to the 15x minimum: 1.15%; that would exceed the 250x cap: 0.000%.
 
 | Bonus pays | Hungry Jerry Walk | Heart Link |
 |---|---|---|
-| 5x (Walk minimum) | 4.9% |  0.0%  |
+| under 5x | 4.9% |  0.0%  |
 | 5–15x | 29.7% |  2.6%  |
 | 15–25x | 24.6% |  35.9%  |
-| 25–50x | 24.2% |  53.6%  |
+| 25–50x | 24.2% |  53.7%  |
 | 50–100x | 11.5% |  7.8%  |
 | 100–150x | 3.1% |  0.0%  |
 | 150–250x | 2.0% |  0.0%  |
@@ -59,14 +59,14 @@ Both bonuses on the same spin: 0 times.
 
 | Spin pays | Share of spins |
 |---|---|
-| nothing | 74.891% |
-| under 1x | 14.875% |
-| 1x – 2x | 3.566% |
-| 2x – 5x | 3.163% |
-| 5x – 10x | 1.348% |
-| 10x – 20x | 0.893% |
-| 20x – 50x | 1.025% |
-| 50x – 100x | 0.187% |
+| nothing | 74.879% |
+| under 1x | 14.874% |
+| 1x – 2x | 3.576% |
+| 2x – 5x | 3.203% |
+| 5x – 10x | 1.309% |
+| 10x – 20x | 0.894% |
+| 20x – 50x | 1.026% |
+| 50x – 100x | 0.188% |
 | 100x – 250x | 0.047% |
 | 250x – up | 0.004% |
 
@@ -94,5 +94,5 @@ Base strip lengths: 77, 80, 80, 80, 77. Free-spin strip lengths: 192, 192, 192, 
 - Walk: spins {"3":6,"4":8,"5":10}, +2 spins for 2+ paws (max 30), Jerry walks 1 square per spin, multiplier max x25.
 - Heart Link: 3 respins (reset on any landing), plate chance 0.02, heart chance 0.04, linked plates x1.5.
 - Plate values: 2x (weight 40), 3x (weight 30), 4x (weight 20), 6x (weight 10).
-- Lucky Run: chance 1.7% per base spin, drops 1/2/3 wilds.
-- Limits: Walk pays 5x–250x, Heart Link 15x–250x; a round never pays more than 300x.
+- Lucky Run: chance 1.8% per base spin, drops 1/2/3 wilds.
+- Limits: Walk pays up to 250x with no minimum, Heart Link 15x–250x; a round never pays more than 300x.
