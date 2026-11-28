@@ -565,7 +565,7 @@ export const plateOptB = () => svg(`
 /* Food plates: five dishes, cheapest to priciest                       */
 /* ------------------------------------------------------------------ */
 
-export type PxDish = 'pizza' | 'icecream' | 'pasta' | 'shrimp' | 'steak';
+export type PxDish = 'burrito' | 'pizza' | 'icecream' | 'pasta' | 'filet';
 
 const DISHES: Record<PxDish, string> = {
   pizza: `
@@ -600,22 +600,37 @@ const DISHES: Record<PxDish, string> = {
     <g fill="#3f9a3a"><circle cx="86" cy="104" r="2.6"/><circle cx="112" cy="112" r="2.6"/><circle cx="98" cy="122" r="2.2"/><circle cx="124" cy="102" r="2.2"/></g>
     <g fill="#fffdf2"><circle cx="94" cy="96" r="2"/><circle cx="104" cy="104" r="1.8"/><circle cx="118" cy="120" r="1.8"/></g>
     <path d="M132 80 L150 58" stroke="#c9ced6" stroke-width="5" stroke-linecap="round"/><path d="M146 50 l4 10 M152 52 l2 10 M158 56 l-1 9" stroke="#c9ced6" stroke-width="3" stroke-linecap="round"/>`,
-  shrimp: `
-    ${[0, 1, 2].map((k) => `<g transform="translate(${60 + k * 26} ${96 + (k % 2) * 12}) rotate(${-20 + k * 18})">
-      <path d="M0 0 C0 -22 30 -26 34 -6 C38 12 18 22 8 14" stroke="#ff8a5c" stroke-width="13" fill="none" stroke-linecap="round"/>
-      <path d="M2 -4 C4 -18 26 -20 29 -6" stroke="#ffc2a0" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <path d="M8 14 L-4 22 L4 26Z" fill="#e8543a"/>
-      <path d="M10 -14 l2 6 M20 -16 l0 7 M28 -8 l-4 5" stroke="#e8643a" stroke-width="2" stroke-linecap="round"/></g>`).join('')}
-    <path d="M128 126 C138 108 158 108 166 124Z" fill="#ffe14f" stroke="#e0b80c" stroke-width="3"/>
-    <path d="M134 122 L146 112 M146 124 L148 112 M156 122 L150 112" stroke="#fff6b0" stroke-width="2"/>
-    <g fill="#3f9a3a"><ellipse cx="70" cy="128" rx="6" ry="3" transform="rotate(-20 70 128)"/><ellipse cx="80" cy="132" rx="5" ry="2.6"/></g>`,
-  steak: `
-    <path d="M56 84 C62 58 122 54 142 70 C162 86 152 126 120 132 C88 138 48 120 56 84Z" fill="#8a2f1c" stroke="#5e1f12" stroke-width="4"/>
-    <path d="M68 88 C74 70 116 66 130 78 C142 90 134 116 112 120 C88 124 62 110 68 88Z" fill="#b8452c"/>
-    <path d="M76 92 l46 18 M82 80 l46 18 M74 104 l34 14" stroke="#4e160a" stroke-width="4" stroke-linecap="round" opacity=".75"/>
-    <path d="M80 82 C90 74 108 72 120 76" stroke="#ff9c7a" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round"/>
-    <path d="M128 104 C142 100 150 112 142 120 C154 124 150 138 138 134 C132 144 118 138 124 128 C114 124 118 106 128 104Z" fill="url(#pxBone)" stroke="#bfa57c" stroke-width="3"/>
-    <path d="M60 128 C66 120 74 118 80 122" stroke="#3f7a2e" stroke-width="3" fill="none"/><g fill="#4f9a3a"><ellipse cx="64" cy="124" rx="5" ry="2" transform="rotate(-30 64 124)"/><ellipse cx="72" cy="120" rx="5" ry="2" transform="rotate(-10 72 120)"/></g>`,
+  burrito: `
+    <g transform="rotate(-16 104 104)">
+      <rect x="46" y="82" width="112" height="46" rx="23" fill="#f1d39a" stroke="#c99a58" stroke-width="3"/>
+      <g fill="#d9a55a" opacity=".75"><ellipse cx="116" cy="92" rx="5" ry="2.6"/><ellipse cx="132" cy="118" rx="4" ry="2.2"/><ellipse cx="124" cy="104" rx="3" ry="1.8"/></g>
+      <path d="M108 88 C122 86 138 86 148 92" stroke="#fff6dc" stroke-width="4" fill="none" opacity=".85" stroke-linecap="round"/>
+      <path d="M46 105 C46 92 56 82 69 82 L102 82 L98 92 L104 100 L98 110 L104 120 L102 128 L69 128 C56 128 46 118 46 105Z" fill="#d3dae6" stroke="#98a2b6" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M56 92 l12 9 M58 118 l14 -7 M76 88 l7 11 M80 122 l9 -9 M66 106 l10 1" stroke="#fff" stroke-width="2.5" opacity=".85" stroke-linecap="round"/>
+      <path d="M52 98 C54 90 60 86 66 86" stroke="#fff" stroke-width="4" fill="none" opacity=".9" stroke-linecap="round"/>
+      <ellipse cx="156" cy="105" rx="11" ry="22" fill="#f6e3b6" stroke="#c99a58" stroke-width="3"/>
+      <ellipse cx="156" cy="105" rx="7" ry="17" fill="#fff4dc"/>
+      <g fill="#6b3a1e"><circle cx="154" cy="96" r="2.4"/><circle cx="158" cy="110" r="2.4"/><circle cx="153" cy="114" r="2"/></g>
+      <g fill="#e8443a"><circle cx="158" cy="100" r="2.2"/><circle cx="155" cy="106" r="2"/></g>
+      <g fill="#4fae3a"><circle cx="157" cy="92" r="2"/><circle cx="154" cy="120" r="2"/></g>
+    </g>
+    <path d="M124 136 L152 136 L148 148 C146 152 130 152 128 148Z" fill="#f2f4f8" stroke="#aab2c4" stroke-width="2"/>
+    <ellipse cx="138" cy="136" rx="14" ry="5" fill="#e8443a" stroke="#b8301f" stroke-width="1.5"/>
+    <g fill="#ffd9a0"><circle cx="133" cy="135" r="1.6"/><circle cx="142" cy="137" r="1.4"/></g><g fill="#4fae3a"><circle cx="138" cy="134" r="1.6"/></g>`,
+  filet: `
+    <ellipse cx="100" cy="132" rx="56" ry="13" fill="#6b2a14" opacity=".55"/>
+    <path d="M58 98 L58 120 C58 144 142 144 142 120 L142 98Z" fill="#5e1f12"/>
+    <path d="M58 104 L58 120 C58 140 142 140 142 120 L142 104 C142 124 58 124 58 104Z" fill="#c9604a"/>
+    <path d="M66 112 C68 128 80 134 92 136 M102 137 C116 136 128 130 134 116" stroke="#f6d2c0" stroke-width="4" fill="none" opacity=".9" stroke-linecap="round"/>
+    <path d="M60 110 C64 126 82 132 100 132" stroke="#8a2f1c" stroke-width="2" fill="none" opacity=".6"/>
+    <ellipse cx="100" cy="98" rx="42" ry="21" fill="#7a2614" stroke="#4e160a" stroke-width="3"/>
+    <ellipse cx="100" cy="97" rx="35" ry="16" fill="#9a3a24"/>
+    <path d="M78 92 l24 14 M90 86 l26 15 M104 84 l20 12 M80 104 l14 -18 M96 110 l16 -22 M112 108 l12 -16" stroke="#3e1006" stroke-width="3.2" stroke-linecap="round" opacity=".7"/>
+    <path d="M76 90 C84 84 100 82 112 84" stroke="#ff9c7a" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>
+    <rect x="92" y="86" width="18" height="10" rx="3" fill="#ffe28a" stroke="#e0b84a" stroke-width="1.5" transform="rotate(-8 101 91)"/>
+    <rect x="95" y="87" width="7" height="3" rx="1.5" fill="#fff8d0" transform="rotate(-8 101 91)"/>
+    <path d="M118 72 C126 82 132 92 136 104" stroke="#4a7a2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <g fill="#4f9a3a">${[0, 1, 2, 3, 4].map((k) => `<ellipse cx="${120 + k * 3.6}" cy="${76 + k * 6.4}" rx="5" ry="1.8" transform="rotate(${-40 + k * 4} ${120 + k * 3.6} ${76 + k * 6.4})"/><ellipse cx="${123 + k * 3.6}" cy="${74 + k * 6.4}" rx="5" ry="1.8" transform="rotate(${30 + k * 4} ${123 + k * 3.6} ${74 + k * 6.4})"/>`).join('')}</g>`,
 };
 
 /** A food plate with its dish (the dish shows the plate's value). */

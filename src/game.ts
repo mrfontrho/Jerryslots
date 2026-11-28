@@ -317,7 +317,7 @@ export class Game {
   /** A plate shows its value, or a jackpot tag (which becomes a jackpot heart in Heart Link). */
   private plateInfo(value: number): CellInfo {
     const jp = plateJackpot(value);
-    if (jp >= 0) return { dish: 'steak', label: this.jackpotLabel(jp), cls: `jpc jpc${jp}` };
+    if (jp >= 0) return { dish: 'filet', label: this.jackpotLabel(jp), cls: `jpc jpc${jp}` };
     return { dish: dishFor(value), label: this.plateLabel(value) };
   }
 
@@ -1211,7 +1211,7 @@ export class Game {
         <h3>Heart Link</h3>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.JBONUS)}</div><div class="pi-pays">The Jerry Bonus lands only on reel 1.</div></div>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.MBONUS)}</div><div class="pi-pays">The Mama Bonus lands only on reel 5. Land both in the same spin to start Heart Link.</div></div>
-        <div class="pay-item"><div class="pi-art">${cachedArt(S.PLATE, { dish: 'steak' })}</div><div class="pi-pays">Food plates land on reels 2\u20134 and show their value: ${plateList}. They become hearts when Heart Link starts.</div></div>
+        <div class="pay-item"><div class="pi-art">${cachedArt(S.PLATE, { dish: 'filet' })}</div><div class="pi-pays">Food plates land on reels 2\u20134 and show their value: ${plateList}. They become hearts when Heart Link starts.</div></div>
         <ul><li>Jerry fills all of reel 1 as a wild for the whole bonus. Plates on reels 2\u20134 turn into Ooh La La hearts worth their value.</li>
         <li>Hearts worth ${HEART.values.map((v) => fmt(v * bet)).join(' or ')} land on reels 2, 3 and 4 and stick. You get ${HEART.respins} respins, and anything new resets them.</li>
         <li>The Mama Bonus that started the bonus is Mama\u2019s first visit, and she can land on reel 5 on any respin after that. Each time, she expands over reel 5, shows a multiplier of x${HEART.mamaValues.join(', x')}, and every heart on screen is multiplied before the next spin. Multipliers stack when she comes back. She usually visits 1 to 3 times.</li>

@@ -28,7 +28,7 @@ const catalog: { group: string; items: Item[] }[] = [
       { n: 9, name: 'Leash', art: A.leashSymbol(), status: 'old', note: 'Low symbol' },
       { n: 10, name: 'Fire Hydrant', art: A.hydrantSymbol(), status: 'old', note: 'Low symbol' },
       { n: 11, name: 'Paw scatter', art: P.paw3D(), status: 'new', note: '3+ trigger the Doggy Park' },
-      { n: 12, name: 'Food plate', art: P.plate3D() + val('3.00'), status: 'new', note: 'Reels 2–4 only. Shows a value; the dish changes with it (pizza, ice cream, pasta, shrimp, steak). Becomes a heart when Heart Link starts' },
+      { n: 12, name: 'Food plate', art: P.plate3D() + val('3.00'), status: 'new', note: 'Reels 2–4 only. Shows a value; the dish changes with it (burrito, pizza, ice cream, Alfredo pasta, filet mignon). Becomes a heart when Heart Link starts' },
       { n: 23, name: 'Jerry Bonus', art: P.jerryBonus3D(), status: 'new', note: 'Reel 1 only. With a Mama Bonus, starts Heart Link' },
       { n: 24, name: 'Mama Bonus', art: P.mamaBonus3D(), status: 'new', note: 'Reel 5 only. With a Jerry Bonus, starts Heart Link and counts as Mama\u2019s first visit' },
     ],

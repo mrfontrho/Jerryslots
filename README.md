@@ -7,7 +7,7 @@ It's a mobile-first installable web app (PWA). Open it on a phone and use **Add 
 
 ## The game
 
-**Look:** the Dog Park Daydream theme (blue sky, drifting clouds, rolling hills, a candy-red cabinet) with Pixar-style art: Jerry redrawn as a whole dog in three-quarter view, Mama, and every symbol softly shaded with glossy highlights. Food plates show their value by dish: pizza 2x, ice cream 3x, Alfredo pasta 4x, shrimp 6x, steak 8x.
+**Look:** the Dog Park Daydream theme (blue sky, drifting clouds, rolling hills, a candy-red cabinet) with Pixar-style art: Jerry redrawn as a whole dog in three-quarter view, Mama, and every symbol softly shaded with glossy highlights. Food plates show their value by dish: burrito 2x, pizza 3x, ice cream 4x, Alfredo pasta 6x, filet mignon 8x.
 
 - **5 reels × 4 rows, 1024 ways.** Matching symbols on neighbouring reels from the left pay, in any row.
 - **Premium symbols:** Jerry, Mama, Jerry's red harness vest, the Ooh La La heart. **Low symbols:** bone, tennis ball, food bowl, leash, hydrant.

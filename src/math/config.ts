@@ -56,7 +56,7 @@ export const PLATES = {
   values: [2, 3, 4, 6, 8],
   weights: [44, 30, 15, 8, 3],
   /** Dish drawn for each value, in the same order. */
-  dishes: ['pizza', 'icecream', 'pasta', 'shrimp', 'steak'] as const,
+  dishes: ['burrito', 'pizza', 'icecream', 'pasta', 'filet'] as const,
 };
 
 export const TRIGGERS = {
