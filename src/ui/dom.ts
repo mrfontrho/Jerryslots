@@ -5,11 +5,19 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html
   return e;
 }
 
-export const speed = { turbo: false, hurry: false };
+/** Spin speed: level 1 (normal), 2 (fast) or 3 (fastest). `hurry` is a tap to skip ahead. */
+export const speed = {
+  level: 1 as 1 | 2 | 3,
+  hurry: false,
+  /** True at the two faster levels. */
+  get turbo() { return this.level > 1; },
+  /** How much animations and pauses are scaled at this level. */
+  get factor() { return this.level === 3 ? 0.3 : this.level === 2 ? 0.55 : 1; },
+};
 
-/** Wait, shortened in turbo mode and skipped when the player taps to hurry. */
+/** Wait, shortened at faster speeds and skipped when the player taps to hurry. */
 export function wait(ms: number): Promise<void> {
-  const t = speed.hurry ? Math.min(ms, 60) : speed.turbo ? ms * 0.45 : ms;
+  const t = speed.hurry ? Math.min(ms, 60) : ms * speed.factor;
   return new Promise((r) => setTimeout(r, t));
 }
 
@@ -38,7 +46,7 @@ export function save(key: string, value: unknown) {
 /** Animate a number in an element from `from` to `to`. */
 export function countUp(node: HTMLElement, from: number, to: number, ms: number, format = fmt, onTick?: () => void): Promise<void> {
   return new Promise((resolve) => {
-    const dur = speed.hurry ? 0 : speed.turbo ? ms * 0.45 : ms;
+    const dur = speed.hurry ? 0 : ms * speed.factor;
     const start = performance.now();
     let lastTick = 0;
     const frame = (now: number) => {

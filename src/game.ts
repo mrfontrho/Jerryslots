@@ -44,6 +44,10 @@ export class Game {
   private betIndex = load<number>('jhb-bet', 2);
   private busy = false;
   private autoLeft = 0;
+  /** In a bonus: free spins and respins play by themselves only while AUTO is toggled on. */
+  private inBonus = false;
+  private bonusAuto = false;
+  private bonusWaiter: (() => void) | null = null;
   private spins = 0;
   private lastBaseGrid: number[] = [];
   private lastPlateValues: number[] = [];
@@ -55,7 +59,7 @@ export class Game {
   private demo: string[] = (new URLSearchParams(location.search).get('demo') ?? '').split(',').filter(Boolean);
 
   private $ = {} as {
-    balance: HTMLElement; bet: HTMLElement; win: HTMLElement; spin: HTMLButtonElement; auto: HTMLButtonElement; turbo: HTMLButtonElement;
+    balance: HTMLElement; bet: HTMLElement; win: HTMLElement; spin: HTMLButtonElement; auto: HTMLButtonElement; speedBtn: HTMLButtonElement;
     betDown: HTMLButtonElement; betUp: HTMLButtonElement; bubble: HTMLElement; mascot: HTMLElement; modal: HTMLElement; runner: HTMLElement;
     banner: HTMLElement; peek: HTMLElement; call: HTMLElement; fbar: HTMLElement; machine: HTMLElement; sound: HTMLButtonElement; track: HTMLElement; trackLabel: HTMLElement;
   };
@@ -64,7 +68,7 @@ export class Game {
     this.root = root;
     if (!(this.betIndex >= 0 && this.betIndex < BET_STEPS.length)) this.betIndex = 2;
     if (!(this.balance >= 0)) this.balance = STARTING_BALANCE;
-    speed.turbo = load<boolean>('jhb-turbo', false);
+    speed.level = Math.min(3, Math.max(1, Number(load<number>('jhb-speed', load<boolean>('jhb-turbo', false) ? 2 : 1)) || 1)) as 1 | 2 | 3;
     this.build();
     this.idleGrid();
     this.updateHud();
@@ -157,7 +161,7 @@ export class Game {
           <div class="box"><div class="k">Bet</div>
             <div class="bet-row"><button data-act="bet-" aria-label="Lower bet">−</button><span class="v" data-el="bet"></span><button data-act="bet+" aria-label="Raise bet">+</button></div>
           </div>
-          <div class="small-btns"><button data-act="turbo">TURBO</button></div>
+          <div class="small-btns"><button data-act="speed" aria-label="Spin speed">SPEED</button></div>
         </div>
       </footer>
       <div class="runner">${jerryRunning()}</div>
@@ -168,7 +172,7 @@ export class Game {
     const q = <T extends HTMLElement>(sel: string) => this.root.querySelector(sel) as T;
     this.$ = {
       balance: q('[data-el=balance]'), bet: q('[data-el=bet]'), win: q('.winbar'), spin: q('[data-act=spin]'),
-      auto: q('[data-act=auto]'), turbo: q('[data-act=turbo]'), betDown: q('[data-act="bet-"]'), betUp: q('[data-act="bet+"]'),
+      auto: q('[data-act=auto]'), speedBtn: q('[data-act=speed]'), betDown: q('[data-act="bet-"]'), betUp: q('[data-act="bet+"]'),
       bubble: q('.bubble'), mascot: q('.mascot'), modal: q('.modal'), runner: q('.runner'), banner: q('.banner'), peek: q('.peek'), call: q('.call'),
       fbar: q('.feature-bar'), machine: q('.machine'), sound: q('[data-act=sound]'), track: q('.portraits .track i'),
       trackLabel: q('.portraits .label'),
@@ -193,26 +197,42 @@ export class Game {
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space' && !this.$.modal.classList.contains('open')) { e.preventDefault(); sound.unlock(); this.onAction('spin'); }
     });
-    this.$.turbo.classList.toggle('on', speed.turbo);
+    this.renderSpeedBtn();
     this.renderSoundBtn();
   }
 
   private onAction(act: string) {
     switch (act) {
       case 'spin':
+        if (this.bonusWaiter) { const go = this.bonusWaiter; this.bonusWaiter = null; go(); return; }
         if (this.autoLeft > 0) { this.autoLeft = 0; this.updateHud(); return; }
         if (this.busy) { speed.hurry = true; this.reels.hurry(); return; }
         void this.spin();
         break;
       case 'bet-': if (!this.busy) { this.betIndex = Math.max(0, this.betIndex - 1); sound.click(); this.updateHud(); this.repaintValues(); } break;
       case 'bet+': if (!this.busy) { this.betIndex = Math.min(BET_STEPS.length - 1, this.betIndex + 1); sound.click(); this.updateHud(); this.repaintValues(); } break;
-      case 'turbo': speed.turbo = !speed.turbo; save('jhb-turbo', speed.turbo); this.$.turbo.classList.toggle('on', speed.turbo); sound.click(); break;
-      case 'auto': if (!this.busy) this.openAutoplay(); break;
+      case 'speed': speed.level = (speed.level % 3 + 1) as 1 | 2 | 3; save('jhb-speed', speed.level); this.renderSpeedBtn(); sound.click(); break;
+      case 'auto':
+        if (this.inBonus) {
+          this.bonusAuto = !this.bonusAuto;
+          sound.click();
+          this.updateHud();
+          if (this.bonusAuto && this.bonusWaiter) { const go = this.bonusWaiter; this.bonusWaiter = null; go(); }
+        } else if (!this.busy) this.openAutoplay();
+        break;
       case 'buy': if (!this.busy && this.autoLeft === 0) void this.openBuy(); break;
       case 'info': if (!this.busy) this.openPaytable(); break;
       case 'sound': sound.setMuted(!sound.muted); this.renderSoundBtn(); break;
       case 'install': void this.onInstall?.(); break;
     }
+  }
+
+  /** SPEED with one, two or three arrows. */
+  private renderSpeedBtn() {
+    const b = this.$.speedBtn;
+    b.innerHTML = `SPEED <span class="arrows">${'<i class="lit">▶</i>'.repeat(speed.level)}${'<i>▶</i>'.repeat(3 - speed.level)}</span>`;
+    b.classList.toggle('on', speed.level > 1);
+    b.setAttribute('aria-label', `Spin speed ${speed.level} of 3`);
   }
 
   private renderSoundBtn() {
@@ -226,13 +246,14 @@ export class Game {
     this.$.bet.textContent = fmt(this.bet);
     this.$.betDown.disabled = this.busy || this.betIndex === 0;
     this.$.betUp.disabled = this.busy || this.betIndex === BET_STEPS.length - 1;
-    this.$.auto.textContent = this.autoLeft > 0 ? `${this.autoLeft} LEFT` : 'AUTO';
-    this.$.auto.classList.toggle('on', this.autoLeft > 0);
+    this.$.auto.textContent = this.inBonus ? (this.bonusAuto ? 'AUTO ON' : 'AUTO') : this.autoLeft > 0 ? `${this.autoLeft} LEFT` : 'AUTO';
+    this.$.auto.classList.toggle('on', this.inBonus ? this.bonusAuto : this.autoLeft > 0);
     (this.root.querySelector('[data-act=buy]') as HTMLButtonElement).disabled = this.busy || this.autoLeft > 0;
-    (this.root.querySelector('[data-act=auto]') as HTMLButtonElement).disabled = this.busy && this.autoLeft === 0;
+    (this.root.querySelector('[data-act=auto]') as HTMLButtonElement).disabled = this.busy && this.autoLeft === 0 && !this.inBonus;
     this.$.spin.classList.toggle('stop', this.autoLeft > 0);
-    this.$.spin.classList.toggle('busy', this.busy);
-    this.$.spin.setAttribute('aria-label', this.autoLeft > 0 ? 'Stop autoplay' : this.busy ? 'Stop reels' : 'Spin');
+    this.$.spin.classList.toggle('busy', this.busy && !this.bonusWaiter);
+    this.$.spin.classList.toggle('ready', !!this.bonusWaiter);
+    this.$.spin.setAttribute('aria-label', this.bonusWaiter ? 'Spin' : this.autoLeft > 0 ? 'Stop autoplay' : this.busy ? 'Stop reels' : 'Spin');
     save('jhb-balance', this.balance);
     save('jhb-bet', this.betIndex);
     this.renderJackpots();
@@ -400,8 +421,16 @@ export class Game {
       await this.victoryLap(result.walk ? 'TO THE DOG PARK!' : 'MAMA’S HERE!');
       this.reels.clearWins();
     }
+    if (bonusTriggered) {
+      // Autoplay stops at a bonus: its spins wait for a tap unless AUTO is toggled on inside it.
+      this.autoLeft = 0;
+      this.inBonus = true;
+      this.bonusAuto = false;
+      this.updateHud();
+    }
     if (result.walk) await this.walkBonus(result.walk, bet);
     if (result.heart) await this.heartBonus(result.heart, bet);
+    if (bonusTriggered) { this.inBonus = false; this.bonusAuto = false; this.bonusWaiter = null; }
 
     const total = cents(result.total * bet + this.roundJackpot);
     if (result.capped) this.say(`Max win reached: ${LIMITS.roundCap}x!`, 3500);
@@ -422,13 +451,24 @@ export class Game {
     this.flushIdle();
 
     if (this.autoLeft > 0) {
-      await sleep(speed.turbo ? 250 : 500);
+      await sleep(500 * speed.factor);
       // The player may have stopped autoplay during the pause.
       if (this.autoLeft > 0 && !this.busy) {
         this.autoLeft--;
         if (this.balance + 1e-9 >= this.bet) void this.spin(); else { this.autoLeft = 0; this.updateHud(); }
       }
     }
+  }
+
+  /** Before each bonus spin: wait for a tap on SPIN, unless AUTO is toggled on for the bonus. */
+  private bonusGate(hint: string): Promise<void> {
+    if (this.bonusAuto) return wait(450);
+    return new Promise<void>((resolve) => {
+      this.bonusWaiter = () => { clearTimeout(t); this.updateHud(); resolve(); };
+      this.updateHud();
+      // Leave the last message up for a moment, then prompt.
+      const t = setTimeout(() => { if (this.bonusWaiter) this.setWinbar(hint); }, 900);
+    });
   }
 
   private nextRound(): RoundResult {
@@ -469,7 +509,7 @@ export class Game {
     runner.style.top = `${top}px`;
     const from = -rw;
     const to = gRect.width + 10;
-    const dur = speed.hurry ? 300 : speed.turbo ? duration * 0.6 : duration;
+    const dur = speed.hurry ? 300 : duration * Math.max(0.45, speed.factor);
     sound.bark(); sound.bark(0.22);
     const anim = runner.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], { duration: dur, easing: 'linear', fill: 'forwards' });
     const timers = events.map((e) => setTimeout(e.fn, e.at * dur));
@@ -535,7 +575,7 @@ export class Game {
     game.appendChild(pack);
     const from = -packW;
     const to = g.width + 20;
-    const dur = speed.hurry ? 500 : speed.turbo ? 1700 : 2700;
+    const dur = speed.hurry ? 500 : [2700, 1700, 1200][speed.level - 1];
     sound.bark(0, 1); sound.bark(0.2, 1.05);
     breeds.forEach((_, k) => { sound.bark(0.5 + k * 0.28 + Math.random() * 0.2, 0.62 + Math.random() * 0.5); });
     const anim = pack.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], { duration: dur, easing: 'linear', fill: 'forwards' });
@@ -586,7 +626,7 @@ export class Game {
     this.$.mascot.classList.add('away');
     this.$.bubble.classList.add('hide');
     peek.classList.add('show');
-    const fast = speed.hurry ? 0.2 : speed.turbo ? 0.6 : 1;
+    const fast = speed.hurry ? 0.2 : Math.max(0.45, speed.factor);
     await peek.animate([{ transform: 'translate(-50%, 92%)' }, { transform: 'translate(-50%, -26%)', offset: 0.75 }, { transform: 'translate(-50%, -18%)' }],
       { duration: 480 * fast, easing: 'ease-out', fill: 'forwards' }).finished;
     await sleep(220 * fast);
@@ -673,7 +713,7 @@ export class Game {
       <h2>DOGGY PARK</h2>
       <p><b>${walk.startSpins} free spins!</b></p>
       <p>Jerry is off the leash and roaming the dog park as a wild. Each spin he romps 0, 1 or 2 squares in a random direction, and every square he leaves becomes a <b>sticky wild that stays for the whole bonus</b>. Every Jerry that lands on the reels is wild too.</p>
-      <button class="btn" data-close>Off the leash!</button>`, undefined, this.autoLeft > 0 ? 2500 : 0);
+      <button class="btn" data-close>Off the leash!</button>`);
 
     const game = this.root.querySelector('.game') as HTMLElement;
     game.dataset.mode = 'walk';
@@ -707,6 +747,7 @@ export class Game {
 
     for (let k = 0; k < walk.spins.length; k++) {
       const s = walk.spins[k];
+      await this.bonusGate(`Tap SPIN for free spin ${k + 1}`);
       speed.hurry = false;
       this.fb('spin', `${k + 1} / ${shownSpins}`);
       this.reels.clearWins();
@@ -782,7 +823,7 @@ export class Game {
       ${capped ? `<p>Bonus maximum of ${LIMITS.bonusCap}x reached!</p>` : ''}
       <button class="btn" data-close>Collect</button>`,
       async (card) => { sound.win('big'); await countUp(card.querySelector('[data-c]') as HTMLElement, 0, final, 1500, fmt, () => sound.tick()); },
-      this.autoLeft > 0 ? 3000 : 0);
+      this.bonusAuto ? 3000 : 0);
     fx.innerHTML = '';
     game.dataset.mode = 'base';
     this.refit();
@@ -864,7 +905,7 @@ export class Game {
       <p><b>Mama's here, and she's bringing the love!</b></p>
       <p>Jerry fills reel 1. Ooh La La hearts with values land on reels 2, 3 and 4 and stick. Whenever Mama lands on reel 5 she expands and <b>multiplies every heart on screen</b> by x${HEART.mamaValues.join(', x')}. She can land again and again! When the respins run out, every heart pays.</p>
       <p class="fineprint">${HEART.respins} respins, and anything new resets them.</p>
-      <button class="btn" data-close>Bring on the love!</button>`, undefined, this.autoLeft > 0 ? 2500 : 0);
+      <button class="btn" data-close>Bring on the love!</button>`);
 
     const game = this.root.querySelector('.game') as HTMLElement;
     game.dataset.mode = 'heart';
@@ -901,6 +942,7 @@ export class Game {
     if (heart.initialMama) await this.mamaLands(heart.initialMama, heart.startValues, ++mamaVisits, types, values, jackpots, bet);
 
     for (const step of heart.steps) {
+      await this.bonusGate('Tap SPIN to respin');
       speed.hurry = false;
       const empties = [...Array(CELLS).keys()].filter((i) => i >= ROWS && types[i] === HL_EMPTY);
       for (const i of empties) {
@@ -976,7 +1018,7 @@ export class Game {
       ${jpWon > 0 ? `<p>Includes <b>${fmt(jpWon)}</b> in jackpots!</p>` : ''}
       <button class="btn" data-close>Collect</button>`,
       async (card) => { sound.win('big'); await countUp(card.querySelector('[data-c]') as HTMLElement, 0, cents(final + jpWon), 1500, fmt, () => sound.tick()); },
-      this.autoLeft > 0 ? 3000 : 0);
+      this.bonusAuto ? 3000 : 0);
     fx.innerHTML = '';
     game.dataset.mode = 'base';
     this.refit();
@@ -1053,7 +1095,7 @@ export class Game {
   private async openAutoplay() {
     const choice = await this.modal(`
       <h2>AUTOPLAY</h2>
-      <p>How many spins? Autoplay stops when a bonus is triggered or when you tap the spin button.</p>
+      <p>How many spins? Autoplay stops when a bonus is triggered or when you tap the spin button. Inside a bonus, tap SPIN for each spin, or toggle AUTO to let the bonus play itself.</p>
       <div class="btn-row">${[10, 25, 50, 100].map((n) => `<button class="btn" data-close="${n}">${n}</button>`).join('')}</div>
       <button class="btn alt" data-close="0">Cancel</button>`);
     const n = Number(choice);

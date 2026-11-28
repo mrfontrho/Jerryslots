@@ -179,11 +179,12 @@ export class Reels {
     const pace = opts.speed ?? 1;
     const size = this.cellSize();
     const turbo = speed.turbo;
-    const VBASE = (turbo ? 32 : 24) * pace; // symbols per second at full speed (each reel varies a little)
-    const DECEL = turbo ? 0.42 : 0.72; // seconds to slow down
+    const L = speed.level - 1; // 0 normal, 1 fast, 2 fastest
+    const VBASE = [24, 32, 40][L] * pace; // symbols per second at full speed (each reel varies a little)
+    const DECEL = [0.72, 0.42, 0.3][L]; // seconds to slow down
     const OVER = 0.16; // overshoot before bouncing back, in symbols
     const now = performance.now();
-    const firstStop = (turbo ? 420 : 900) + rand(0, 90);
+    const firstStop = [900, 420, 220][L] + rand(0, 90);
     const reels: ReelRun[] = [];
     for (let r = 0; r < REELS; r++) {
       const strip = strips[r];
@@ -197,7 +198,7 @@ export class Reels {
       if (kids.length === ROWS + 2) { overrides.set(p0 - 1, cleanCell(kids[0] as HTMLElement)); overrides.set(p0 + ROWS, cleanCell(kids[ROWS + 1] as HTMLElement)); }
       reels.push({
         r, strip, len, p: p0, v: 0, V: VBASE * rand(0.9, 1.12), base: 0, phase: 'windup', t0: now + r * (turbo ? 20 : 40) + rand(0, 30),
-        stopAt: now + firstStop + r * (turbo ? 120 : 250) + rand(-110, 120),
+        stopAt: now + firstStop + r * [250, 120, 70][L] + rand(-50, 60) * (L === 2 ? 0.5 : 1),
         overrides, B: -Infinity, offLow: 0, target: 0, decelStart: 0, decelFrom: 0, decelDist: 0, decelT: 0, bounceStart: 0,
         planned: false, teased: false, blur: false, done: false,
       });

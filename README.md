@@ -34,6 +34,9 @@ Three pots show at the top of the screen, scaled to your bet and shown in whole 
 ### Buy a bonus
 The **BUY** button skips the wait: pick the Doggy Park (**35.9x** bet, a spin that lands 3 paws and 6 free spins) or Heart Link (**37.0x** bet, a spin that lands the Jerry Bonus and Mama Bonus; its price includes its share of the jackpots). Prices are the measured average payout of that spin divided by 95%, so a buy returns the same 95% as regular play (simulated: 95.0% and 95.0%).
 
+### Controls
+**SPEED** cycles through three spin speeds (one, two or three arrows lit). **AUTO** plays 10–100 spins and stops when a bonus starts. Inside a bonus, each free spin or respin waits for a tap on SPIN; toggle **AUTO** during the bonus to let it play itself.
+
 ### Out of credits
 When the balance can't cover the smallest bet, Mama pays Jerry's bills: she slides in, money rains down, and the balance resets to 1,000. If you can't afford your current bet, the bet steps down automatically.
 
@@ -92,7 +95,7 @@ npm run preview      # serve the build (offline mode and updates work here)
 src/math/      engine, reel strips, ways evaluation, RNG, all tunable settings
 src/art/       all art drawn in code as SVG (Jerry, Mama, symbols, running Jerry, the dog-park pack)
 src/ui/        reel window and DOM helpers
-src/game.ts    game flow: spins, Lucky Run, both bonuses, autoplay, turbo, paytable
+src/game.ts    game flow: spins, Lucky Run, both bonuses, autoplay, 3-step spin speed, paytable
 src/audio.ts   synthesized sound effects, bonus music and Mama's "Jers!" call (device speech voice)
 src/sw-template.js  offline service worker (vite.config.ts fills in the file list and version)
 scripts/       exact.ts, simulate.ts, make-icons.ts
