@@ -74,10 +74,11 @@ export const HEART = {
 };
 
 export const LUCKY = {
-  chance: 1 / 57, // base-game spins where Jerry dashes across
+  chance: 1 / 60, // base-game spins where Jerry dashes across
   wildCounts: [1, 2, 3],
   wildWeights: [45, 40, 15],
   placementTries: 30,
+  minWin: 1, // when Jerry shows up, the spin pays at least this (multiple of bet)
 };
 
 export const LIMITS = {

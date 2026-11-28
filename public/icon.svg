@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+
+
+  <defs>
+    <radialGradient id="gFawn" cx="50%" cy="38%" r="65%">
+      <stop offset="0" stop-color="#ecc28e"/><stop offset=".55" stop-color="#c99158"/><stop offset="1" stop-color="#a86f3c"/>
+    </radialGradient>
+    <radialGradient id="gGold" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#ffcf3f"/><stop offset="1" stop-color="#d98f0b"/>
+    </radialGradient>
+    <linearGradient id="gPink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd3df"/><stop offset="1" stop-color="#f29bb6"/>
+    </linearGradient>
+    <linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff5a5f"/><stop offset="1" stop-color="#b3141d"/>
+    </linearGradient>
+    <linearGradient id="gLens" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a4a2a"/><stop offset="1" stop-color="#d9a066"/>
+    </linearGradient>
+    <linearGradient id="gSkin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9d7bd"/><stop offset="1" stop-color="#efbd9c"/>
+    </linearGradient>
+    <linearGradient id="gHair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5a3626"/><stop offset="1" stop-color="#3a2116"/>
+    </linearGradient>
+    <linearGradient id="gShirt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9db7d6"/><stop offset="1" stop-color="#6f8fb6"/>
+    </linearGradient>
+    <radialGradient id="gPlate" cx="50%" cy="45%" r="60%">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".75" stop-color="#f1f1f4"/><stop offset="1" stop-color="#c9ccd6"/>
+    </radialGradient>
+    <radialGradient id="gBall" cx="38%" cy="32%" r="70%">
+      <stop offset="0" stop-color="#f4ff8a"/><stop offset="1" stop-color="#9fbf1f"/>
+    </radialGradient>
+    <pattern id="pSequin" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="url(#gRed)"/>
+      <circle cx="3" cy="3" r="2.2" fill="#ff8c8f" opacity=".85"/>
+      <circle cx="8" cy="8" r="2.2" fill="#ffc2c4" opacity=".7"/>
+      <circle cx="8" cy="3" r="1.2" fill="#fff" opacity=".55"/>
+    </pattern>
+  </defs>
+
+<rect width="512" height="512" rx="112" fill="#1d2f4a"/>
+<circle cx="256" cy="250" r="214" fill="url(#gGold)"/>
+<circle cx="256" cy="250" r="190" fill="#fff6e6"/>
+<g transform="translate(76 66) scale(1.8)">
+  <g class="jerry-face">
+    <path d="M100 36 C143 36 170 62 171 101 C172 139 148 172 100 175 C52 172 28 139 29 101 C30 62 57 36 100 36Z" fill="url(#gFawn)"/>
+    <path class="ear-l" d="M60 46 C40 38 20 46 14 66 C22 76 36 84 50 88 C47 72 52 57 60 46Z" fill="#3b2a20"/>
+    <path class="ear-r" d="M140 46 C160 38 180 46 186 66 C178 76 164 84 150 88 C153 72 148 57 140 46Z" fill="#3b2a20"/>
+    <path d="M60 46 C54 54 50 64 50 74" stroke="#5b4334" stroke-width="3" fill="none"/>
+    <path d="M140 46 C146 54 150 64 150 74" stroke="#5b4334" stroke-width="3" fill="none"/>
+    <ellipse cx="62" cy="128" rx="20" ry="16" fill="#e2b27c" opacity=".55"/>
+    <ellipse cx="138" cy="128" rx="20" ry="16" fill="#e2b27c" opacity=".55"/>
+    <path d="M86 66 Q100 74 114 66 M92 74 Q100 79 108 74" stroke="#9b6534" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".8"/>
+    <path d="M100 70 V86" stroke="#9b6534" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>
+    <ellipse cx="71" cy="98" rx="24" ry="21" fill="#8a5a33" opacity=".55"/>
+    <ellipse cx="129" cy="98" rx="24" ry="21" fill="#8a5a33" opacity=".55"/>
+    <g class="eyes">
+      <circle cx="71" cy="98" r="17" fill="#1c100a"/>
+      <circle cx="129" cy="98" r="17" fill="#1c100a"/>
+      <circle cx="71" cy="99" r="12" fill="#3d2414"/>
+      <circle cx="129" cy="99" r="12" fill="#3d2414"/>
+      <circle cx="65" cy="92" r="5.5" fill="#fff"/><circle cx="123" cy="92" r="5.5" fill="#fff"/>
+      <circle cx="76" cy="105" r="2.2" fill="#fff" opacity=".8"/><circle cx="134" cy="105" r="2.2" fill="#fff" opacity=".8"/>
+    </g>
+    <path d="M56 76 Q66 70 80 75 M144 76 Q134 70 120 75" stroke="#4a2c18" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M66 120 C66 104 134 104 134 120 C137 146 122 163 100 163 C78 163 63 146 66 120Z" fill="#2d2421"/>
+    <path d="M80 156 Q100 170 120 156 Q112 166 100 167 Q88 166 80 156Z" fill="#9c958f" opacity=".85"/>
+    <path d="M86 113 C86 104 114 104 114 113 C114 121 106 126 100 126 C94 126 86 121 86 113Z" fill="#6b4743"/>
+    <ellipse cx="96" cy="109" rx="5" ry="3" fill="#b08480" opacity=".8"/>
+    <circle cx="94" cy="116" r="2.4" fill="#1a1110"/><circle cx="106" cy="116" r="2.4" fill="#1a1110"/>
+    <path d="M84 133 Q100 150 116 133 Q112 156 100 158 Q88 156 84 133Z" fill="#7a1f2b"/>
+         <path d="M90 145 Q100 166 110 145 Q106 140 100 141 Q94 140 90 145Z" fill="#ef6f86"/>
+    <path d="M74 128 l-10 2 M74 134 l-10 5 M126 128 l10 2 M126 134 l10 5" stroke="#d7d0c8" stroke-width="1.3" opacity=".7"/>
+  </g></g>
+<rect x="150" y="410" width="212" height="66" rx="16" fill="#3fbf6a" stroke="#9be8b5" stroke-width="6" transform="rotate(-5 256 443)"/>
+<text x="256" y="458" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-size="44" font-weight="900" fill="#fff" transform="rotate(-5 256 443)">BILLS</text>
+</svg>

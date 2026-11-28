@@ -58,7 +58,7 @@ function applyLuckyRun(grid: number[], rng: Rng): LuckyRun | null {
     for (let k = 0; k < n && pool.length; k++) chosen.push(pool.splice(randInt(rng, pool.length), 1)[0]);
     const test = grid.slice();
     for (const c of chosen) test[c] = S.WILD;
-    if (evaluateWays(test) > 0) {
+    if (evaluateWays(test) >= LUCKY.minWin) {
       for (const c of chosen) grid[c] = S.WILD;
       return { wildCells: chosen.sort((a, b) => a - b) };
     }
