@@ -919,8 +919,9 @@ export class Game {
     for (const c of cells) {
       if (fx.querySelector(`.sticky-wild[data-cell="${c}"]`)) continue;
       const p = Reels.slotPos(c);
-      const n = el('div', 'slot sticky-wild', wildSymbol() + `<div class="crumbs">${pawPrintsOverlay()}</div>`);
+      const n = el('div', 'slot sticky-wild new', wildSymbol() + `<div class="crumbs">${pawPrintsOverlay()}</div>`);
       n.dataset.cell = String(c);
+      n.addEventListener('animationend', () => n.classList.remove('new'), { once: true });
       n.style.left = `${p.left}%`; n.style.top = `${p.top}%`;
       fx.insertBefore(n, fx.firstChild);
     }

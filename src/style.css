@@ -194,7 +194,11 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .jerry-token { transition: left .45s ease-in-out, top .45s ease-in-out; z-index: 7; filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); }
 .jerry-token::before { content: ''; position: absolute; inset: 2%; border-radius: 16px; background: radial-gradient(circle, #fff3b0, #ffcf3f 60%, #e9a640); box-shadow: 0 0 0 3px #fff, 0 0 16px 4px rgba(255,207,63,.9); z-index: -1; animation: glow .8s ease-in-out infinite alternate; }
 .crumb { opacity: .9; }
-.sticky-wild { z-index: 6; animation: poof .45s ease-out; }
+.sticky-wild { z-index: 6; }
+/* Only a newly placed wild pops in; it then stays put through every spin. */
+.sticky-wild.new { animation: poof .45s ease-out; }
+/* Locked squares get a bright border so they stand out from the spinning reels. */
+.sticky-wild::after { content: ''; position: absolute; inset: 1.5%; border-radius: 15px; border: 3px solid #ffd23a; box-shadow: 0 0 0 2px #8a5a08, 0 0 10px 2px rgba(255, 210, 58, .8), inset 0 0 8px rgba(255, 210, 58, .6); pointer-events: none; z-index: 2; }
 .sticky-wild::before { content: ''; position: absolute; inset: 3%; border-radius: 14px; background: radial-gradient(circle, #fff6e0, #f2c87a 75%); box-shadow: inset 0 0 0 3px #c88a45; z-index: -1; }
 .sticky-wild .crumbs { position: absolute; inset: 0; pointer-events: none; }
 .sticky-wild.win { animation: winPulse .7s ease-in-out infinite alternate; }
