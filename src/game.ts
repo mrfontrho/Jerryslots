@@ -76,7 +76,6 @@ export class Game {
     this.idleGrid();
     this.updateHud();
     this.say(QUIPS_IDLE[0], 4000);
-    if (this.balance + 1e-9 < BET_STEPS[0]) setTimeout(() => void this.checkFunds(), 700);
   }
 
   private get bet() { return BET_STEPS[this.betIndex]; }
@@ -376,7 +375,13 @@ export class Game {
   private async spin(buy?: BuyKind) {
     const bet = this.bet;
     const cost = buy ? cents(BUY[buy] * bet) : bet;
-    if (this.balance + 1e-9 < cost) { this.autoLeft = 0; this.updateHud(); return; }
+    if (this.balance + 1e-9 < cost) {
+      // Not enough credits: Mama pays Jerry's bills and adds 1,000, then the spin goes ahead.
+      this.autoLeft = 0;
+      if (this.busy) return;
+      await this.mamaBailout();
+      if (this.balance + 1e-9 < cost) { this.updateHud(); return; }
+    }
     this.busy = true;
     speed.hurry = false;
     this.balance = cents(this.balance - cost);
@@ -475,7 +480,6 @@ export class Game {
     this.busy = false;
     speed.hurry = false;
     this.updateHud();
-    await this.checkFunds();
     this.flushIdle();
 
     if (this.autoLeft > 0) {
@@ -483,7 +487,7 @@ export class Game {
       // The player may have stopped autoplay during the pause.
       if (this.autoLeft > 0 && !this.busy) {
         this.autoLeft--;
-        if (this.balance + 1e-9 >= this.bet) void this.spin(); else { this.autoLeft = 0; this.updateHud(); }
+        void this.spin();
       }
     }
   }
@@ -840,7 +844,7 @@ export class Game {
     const counter = el('div', 'spin-count');
     this.$.machine.appendChild(counter);
     const showCount = (done: number, pulse = false) => {
-      counter.innerHTML = `SPINS PLAYED <b>${done}</b> / ${shownSpins}`;
+      counter.innerHTML = `<span>SPINS PLAYED <b>${done}</b> / ${shownSpins}</span><span class="sc-div"></span><span>WON <b class="sc-won">${fmt(total)}</b></span>`;
       if (pulse) { counter.classList.remove('bump'); void counter.offsetWidth; counter.classList.add('bump'); }
     };
     showCount(0);
@@ -1254,23 +1258,7 @@ export class Game {
     if (n > 0) { this.autoLeft = n - 1; void this.spin(); }
   }
 
-  /** Out of money? Mama refills automatically. Can't afford this bet? Step the bet down. */
-  private async checkFunds() {
-    if (this.balance + 1e-9 < BET_STEPS[0]) {
-      this.autoLeft = 0;
-      await this.mamaBailout();
-      return;
-    }
-    if (this.balance + 1e-9 < this.bet) {
-      let i = this.betIndex;
-      while (i > 0 && this.balance + 1e-9 < BET_STEPS[i]) i--;
-      this.betIndex = i;
-      this.updateHud();
-      this.toast(`Bet lowered to ${fmt(this.bet)} so Jerry can keep playing`);
-    }
-  }
-
-  /** Jerry's broke: Mama swoops in, bills rain down, and the balance resets. */
+  /** Not enough credits to spin: Mama swoops in, bills rain down, and she adds 1,000 to the balance. */
   private async mamaBailout() {
     this.busy = true;
     this.updateHud();
@@ -1279,7 +1267,7 @@ export class Game {
       <div class="bo-bubble">Don\u2019t worry, Jers.<br><b>Mama\u2019s got your bills!</b></div>
       <div class="bo-mama">${svgWrap(mamaFace())}</div>
       <div class="bo-jerry">${svgWrap(jerryFace('worried'))}</div>
-      <div class="bo-title">BILLS PAID!</div>`);
+      <div class="bo-title">BILLS PAID!<small>+${fmt(STARTING_BALANCE)}</small></div>`);
     game.appendChild(ov);
     const jerry = ov.querySelector('.bo-jerry') as HTMLElement;
     sound.call();
@@ -1299,8 +1287,8 @@ export class Game {
     sound.bark(0.2); sound.bark(0.45, 1.1);
     ov.classList.add('paid');
     const from = this.balance;
-    this.balance = STARTING_BALANCE;
-    await countUp(this.$.balance, from, STARTING_BALANCE, 1800, fmt, () => sound.tick());
+    this.balance = cents(this.balance + STARTING_BALANCE);
+    await countUp(this.$.balance, from, this.balance, 1800, fmt, () => sound.tick());
     this.updateHud();
     await sleep(1200);
     ov.classList.add('out');
@@ -1308,7 +1296,7 @@ export class Game {
     ov.remove();
     this.busy = false;
     this.updateHud();
-    this.setWinbar('Mama paid the bills. Back to it, Jerry!');
+    this.setWinbar(`Mama added ${fmt(STARTING_BALANCE)}. Back to it, Jerry!`);
   }
 
   private async openBuy() {
@@ -1316,9 +1304,10 @@ export class Game {
     const option = (kind: BuyKind, title: string, art: string, text: string) => {
       const cost = cents(BUY[kind] * bet);
       const ok = this.balance + 1e-9 >= cost;
-      return `<button class="buy-option" data-close="${kind}" ${ok ? '' : 'disabled'}>
+      // Short on credits? It can still be bought: Mama pays Jerry's bills (adds 1,000) first.
+      return `<button class="buy-option" data-close="${kind}">
         <div class="bo-art">${art}</div>
-        <div class="bo-text"><b>${title}</b><span>${text}</span><em>${fmt(cost)}</em>${ok ? '' : '<small>Not enough credits</small>'}</div>
+        <div class="bo-text"><b>${title}</b><span>${text}</span><em>${fmt(cost)}</em>${ok ? '' : '<small>Mama will chip in!</small>'}</div>
       </button>`;
     };
     const pick = await this.modal(`
@@ -1381,7 +1370,7 @@ export class Game {
         <li>Heart Link: <b>${fmt(cents(BUY.heart * bet))}</b> (${BUY.heart}x bet) for a spin that lands the Jerry Bonus and the Mama Bonus.</li>
         <li>Both are priced to return 95%, the same as regular play.</li></ul>
         <h3>Out of credits?</h3>
-        <ul><li>Mama pays Jerry\u2019s bills: your balance resets to ${fmt(STARTING_BALANCE)} automatically.</li></ul>
+        <ul><li>Tap SPIN (or buy a bonus) without enough credits and Mama pays Jerry\u2019s bills: she adds ${fmt(STARTING_BALANCE)} to your balance and the spin goes ahead.</li></ul>
         <h3>Limits</h3>
         <ul><li>Neither bonus has a minimum. Both pay at most ${LIMITS.bonusCap}x.</li>
         <li>No single spin pays more than ${LIMITS.roundCap}x your bet, bonuses included. Jackpots are paid on top.</li>

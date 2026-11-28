@@ -630,3 +630,13 @@ body { background: linear-gradient(#4fb8ff, #d9f4ff); background-color: #9edcff;
 .trigger-hint .th-sym { width: 26px; height: 26px; flex: none; display: inline-block; }
 .trigger-hint .th-num { font-size: 18px; font-weight: 800; color: #23324d; }
 .trigger-hint .th-sym svg { width: 100%; height: 100%; display: block; }
+
+/* Doggy Park chip: spins played | total won */
+.spin-count { display: flex; align-items: center; gap: 8px; }
+.spin-count .sc-div { width: 2px; height: 16px; background: #ffd23a; border-radius: 1px; }
+.spin-count .sc-won { color: #2a8a1a; }
+.bo-title small { display: block; font-size: .5em; margin-top: 4px; }
+@media (max-width: 360px) {
+  .spin-count { font-size: 12px; letter-spacing: .3px; padding: 3px 10px; gap: 6px; }
+  .spin-count b { font-size: 14px; }
+}
