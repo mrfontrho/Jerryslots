@@ -152,6 +152,10 @@ export class Game {
         </div>
       </section>
       <section class="machine">
+        <div class="trigger-hint" aria-live="polite">
+          <div class="th-slide on"><span class="th-sym">${cachedArt(S.PAW)}</span><span class="th-sym">${cachedArt(S.PAW)}</span><span class="th-sym">${cachedArt(S.PAW)}</span><span>3 paws = <b>Doggy Park</b></span></div>
+          <div class="th-slide"><span class="th-sym">${cachedArt(S.JBONUS)}</span><span>reel 1 +</span><span class="th-sym">${cachedArt(S.MBONUS)}</span><span>reel 5 = <b>Heart Link</b></span></div>
+        </div>
       </section>
       <div class="winbar" aria-live="polite">Spin to help Jerry pay his bills!</div>
       <footer class="controls">
@@ -200,6 +204,14 @@ export class Game {
       if (e.code === 'Space' && !this.$.modal.classList.contains('open')) { e.preventDefault(); sound.unlock(); this.onAction('spin'); }
     });
     this.renderSpeedBtn();
+    // The help chip on the reel box switches between the two bonus triggers every 5 seconds.
+    const slides = this.root.querySelectorAll<HTMLElement>('.trigger-hint .th-slide');
+    let slide = 0;
+    setInterval(() => {
+      slides[slide].classList.remove('on');
+      slide = (slide + 1) % slides.length;
+      slides[slide].classList.add('on');
+    }, 5000);
     this.renderSoundBtn();
   }
 

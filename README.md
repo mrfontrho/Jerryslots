@@ -15,6 +15,8 @@ It's a mobile-first installable web app (PWA). Open it on a phone and use **Add 
 - **Lucky moments** ("Luck has arrived"): only when a bonus is on its way (about 1 in 3 bonuses), while the reels keep spinning, the reel box glows and a teaser like "Something good is coming!" appears. Then either Jerry tears across the screen with a random pack from the dog park chasing him (golden retriever, dalmatian, black lab, corgi, husky, poodle, beagle) and pops his head up over the reels as Mama calls **"Jerry with a vest!"** and he does his signature head tilt, or Mama pops up in the middle of the reels calling **"Where's my poodle at?"**. It all finishes before the reels stop and the bonus lands.
 - **Big love:** a Heart Link that pays 100x or more ends with Mama leaning in to Jerry, hearts floating up, and **"Mama loves you very much"**.
 
+A help chip on top of the reel box switches every 5 seconds between the two bonus triggers, shown with the real symbols: three paws = Doggy Park, and Jerry Bonus on reel 1 + Mama Bonus on reel 5 = Heart Link.
+
 ### Bonus 1: Doggy Park (3+ paws)
 6/8/10 free spins, with a **SPINS PLAYED** counter on top of the reel box. Jerry is off the leash and roams the dog park as a **wild**: each spin he can romp up to 2 spaces in a random direction (he moves on about 3.5 of every 6 spins), and every square he leaves becomes a **sticky park wild for the rest of the bonus** (gold-bordered so locked squares stand out), so each spin can add up to 2 wilds. **Every Jerry that lands on the park reels is wild** for that spin. Bushes, tulips, daisies and trees on the park reels are scenery and pay nothing. This is the swingy bonus: there is **no minimum**: it pays exactly what the wilds win, up to the 250x cap. 2+ paws add 2 spins.
 

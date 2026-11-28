@@ -620,3 +620,12 @@ body { background: linear-gradient(#4fb8ff, #d9f4ff); background-color: #9edcff;
 .share-url { margin: 6px 0 10px; font-weight: 700; color: #1d5fae; word-break: break-all; }
 .share-actions { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 .share-actions .btn { display: flex; align-items: center; justify-content: center; text-decoration: none; text-align: center; line-height: 1.1; }
+
+/* Help chip on top of the reel box: rotates between the two bonus triggers (regular play only) */
+.trigger-hint { position: absolute; left: 50%; top: -17px; transform: translateX(-50%); z-index: 9; height: 32px; width: max-content; min-width: 250px; max-width: calc(100% - 24px); pointer-events: none; }
+.game:not([data-mode='base']) .trigger-hint, .game[data-mode='walk'] .trigger-hint, .game[data-mode='heart'] .trigger-hint { display: none; }
+.trigger-hint .th-slide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 12px; border-radius: 16px; background: #fff; color: #23324d; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: 0 3px 0 rgba(0,0,0,.25), 0 0 0 3px #ffd23a; opacity: 0; transform: translateY(4px); transition: opacity .45s, transform .45s; }
+.trigger-hint .th-slide.on { opacity: 1; transform: none; }
+.trigger-hint .th-slide b { color: #e8343f; }
+.trigger-hint .th-sym { width: 26px; height: 26px; flex: none; display: inline-block; }
+.trigger-hint .th-sym svg { width: 100%; height: 100%; display: block; }
