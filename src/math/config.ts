@@ -46,10 +46,10 @@ export const WALK_STRIPS: StripSpec[] = [WALK_REEL, WALK_REEL, WALK_REEL, WALK_R
 
 /** Food plate values (multiples of total bet) and how likely each one is. */
 export const PLATES = {
-  values: [2, 3, 4, 6],
-  weights: [40, 30, 20, 10],
+  values: [2, 3, 4, 6, 8],
+  weights: [44, 30, 15, 8, 3],
   /** Dish drawn for each value, in the same order. */
-  dishes: ['bacon', 'hotdog', 'burger', 'steak'] as const,
+  dishes: ['pizza', 'icecream', 'pasta', 'shrimp', 'steak'] as const,
 };
 
 export const TRIGGERS = {

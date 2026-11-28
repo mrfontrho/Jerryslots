@@ -4,6 +4,7 @@
  * injected once into the page; every symbol references them by id.
  */
 import { S } from '../math/symbols';
+import * as P from './pixar';
 
 const FAWN = '#c99158';
 const FAWN_LIGHT = '#e2b27c';
@@ -12,7 +13,7 @@ const EAR = '#3b2a20';
 const MUZZLE = '#2d2421';
 const RED = '#d92b33';
 
-export const DEFS = `
+export const OLD_DEFS = `
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <radialGradient id="gFawn" cx="50%" cy="38%" r="65%">
@@ -57,6 +58,9 @@ export const DEFS = `
     </pattern>
   </defs>
 </svg>`;
+
+/** All shared gradients and filters (original + Pixar-style). */
+export const DEFS = OLD_DEFS + P.PX_DEFS;
 
 const svg = (inner: string, viewBox = '0 0 200 200', cls = '') =>
   `<svg viewBox="${viewBox}" class="${cls}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
@@ -140,9 +144,9 @@ export function jerryRunning(): string {
       <g class="tail"><path d="M62 76 C40 70 34 46 52 38 C68 32 78 50 66 58 C60 62 53 56 57 50" stroke="${FAWN}" stroke-width="13" fill="none" stroke-linecap="round"/></g>
       <g class="leg leg-bf"><rect x="72" y="96" width="17" height="52" rx="8.5" fill="${FAWN_DARK}"/><ellipse cx="80" cy="148" rx="11" ry="6" fill="#7d4d26"/></g>
       <g class="leg leg-ff"><rect x="150" y="96" width="17" height="52" rx="8.5" fill="${FAWN_DARK}"/><ellipse cx="158" cy="148" rx="11" ry="6" fill="#7d4d26"/></g>
-      <ellipse cx="118" cy="92" rx="64" ry="33" fill="url(#gFawn)"/>
+      <ellipse cx="118" cy="92" rx="64" ry="33" fill="url(#pxHead)"/>
       <ellipse cx="124" cy="108" rx="44" ry="14" fill="${FAWN_LIGHT}" opacity=".7"/>
-      <path d="M86 63 C110 56 150 56 170 68 L172 114 C152 124 112 124 90 118 C84 100 82 80 86 63Z" fill="url(#pSequin)" stroke="#c9341f" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M86 63 C110 56 150 56 170 68 L172 114 C152 124 112 124 90 118 C84 100 82 80 86 63Z" fill="url(#pxMesh)" stroke="#c9341f" stroke-width="6" stroke-linejoin="round"/>
       <path d="M164 66 C170 74 172 82 172 90" stroke="#2b56b3" stroke-width="7" fill="none" stroke-linecap="round"/>
       <circle cx="146" cy="96" r="9" fill="#f4f4f6" stroke="#d9d9de" stroke-width="2"/>
       <circle cx="170" cy="96" r="4.5" fill="none" stroke="#cfd4dc" stroke-width="2.5"/>
@@ -150,11 +154,11 @@ export function jerryRunning(): string {
       <g class="leg leg-bn"><rect x="86" y="98" width="18" height="54" rx="9" fill="${FAWN}"/><ellipse cx="95" cy="152" rx="12" ry="6.5" fill="${FAWN_LIGHT}"/></g>
       <g class="leg leg-fn"><rect x="164" y="98" width="18" height="54" rx="9" fill="${FAWN}"/><ellipse cx="173" cy="152" rx="12" ry="6.5" fill="${FAWN_LIGHT}"/></g>
       <g class="run-head">
-        <circle cx="196" cy="60" r="35" fill="url(#gFawn)"/>
+        <circle cx="196" cy="60" r="35" fill="url(#pxHead)"/>
         <g class="run-ear"><path d="M178 30 C162 22 150 30 150 48 C158 56 168 60 178 60 C176 48 176 38 178 30Z" fill="${EAR}"/></g>
-        <path d="M206 64 C206 52 236 50 240 62 C244 78 232 92 214 92 C204 90 204 76 206 64Z" fill="${MUZZLE}"/>
-        <ellipse cx="238" cy="62" rx="8" ry="6.5" fill="#6b4743"/>
-        <circle cx="205" cy="50" r="10" fill="#1c100a"/><circle cx="202" cy="46" r="3.6" fill="#fff"/>
+        <path d="M206 64 C206 52 236 50 240 62 C244 78 232 92 214 92 C204 90 204 76 206 64Z" fill="url(#pxMuzzle)"/>
+        <ellipse cx="238" cy="62" rx="8" ry="6.5" fill="url(#pxNose)"/><ellipse cx="236" cy="59" rx="3" ry="2" fill="#fff" opacity=".6"/>
+        <circle cx="205" cy="50" r="11" fill="#120804"/><circle cx="206" cy="51" r="8" fill="url(#pxIris)"/><circle cx="206" cy="52" r="4" fill="#070302"/><circle cx="202" cy="46" r="3.8" fill="#fff"/><circle cx="209" cy="55" r="1.6" fill="#fff" opacity=".8"/>
         <path d="M192 38 Q202 34 212 40" stroke="#4a2c18" stroke-width="3" fill="none" stroke-linecap="round"/>
         <path class="run-tongue" d="M216 88 C214 102 220 112 228 110 C234 108 234 98 230 88Z" fill="#ef6f86"/>
       </g>
@@ -403,9 +407,9 @@ export const pawSymbol = () => svg(`
   ${pawPrint('#6b3b12')}
   <path d="M40 60 a70 70 0 0 1 50 -36" stroke="#fff" stroke-width="7" fill="none" opacity=".6" stroke-linecap="round"/>`);
 
-export type Dish = 'bacon' | 'hotdog' | 'burger' | 'steak' | 'cake';
+export type Dish = P.PxDish;
 
-const dishArt: Record<Dish, string> = {
+const dishArt: Record<string, string> = {
   bacon: `<g transform="translate(0 -6)">
     <path d="M58 90 C70 80 80 100 92 90 C104 80 114 100 126 90 C134 84 140 88 144 92 L144 104 C138 100 134 98 126 104 C114 114 104 94 92 104 C80 114 70 94 58 104Z" fill="#b8432c"/>
     <path d="M58 94 C70 84 80 104 92 94 C104 84 114 104 126 94" stroke="#f3c2a0" stroke-width="4" fill="none"/>
@@ -437,7 +441,7 @@ const dishArt: Record<Dish, string> = {
 };
 
 /** A food plate: the dish shows how valuable it is (value text is added in HTML). */
-export function plateSymbol(dish: Dish): string {
+export function plateSymbol(dish: string): string {
   return svg(`
     <ellipse cx="100" cy="108" rx="84" ry="60" fill="url(#gPlate)" stroke="#a9adbb" stroke-width="4"/>
     <ellipse cx="100" cy="106" rx="60" ry="40" fill="none" stroke="#dfe2ea" stroke-width="4"/>
@@ -477,19 +481,19 @@ export const pawIcon = (fill = 'currentColor') => svg(pawPrint(fill), '30 40 140
 /** Symbol art by id. Plates need a dish; treats a variant. */
 export function symbolArt(id: number, opts: { dish?: Dish; variant?: number } = {}): string {
   switch (id) {
-    case S.WILD: return wildSymbol();
-    case S.JERRY: return jerrySymbol();
-    case S.MAMA: return mamaSymbol();
-    case S.VEST: return vestSymbol();
-    case S.OOH: return oohLaLaHeart();
-    case S.BONE: return boneSymbol();
-    case S.BALL: return ballSymbol();
-    case S.BOWL: return bowlSymbol();
-    case S.LEASH: return leashSymbol();
-    case S.HYDRANT: return hydrantSymbol();
-    case S.PAW: return pawSymbol();
-    case S.PLATE: return plateSymbol(opts.dish ?? 'bacon');
-    case S.FOOD: return treatSymbol(opts.variant ?? 0);
+    case S.WILD: return P.wildOptA();
+    case S.JERRY: return P.jerryOptA();
+    case S.MAMA: return P.mama3D();
+    case S.VEST: return P.vest3D();
+    case S.OOH: return P.ooh3D();
+    case S.BONE: return P.bone3D();
+    case S.BALL: return P.ball3D();
+    case S.BOWL: return P.bowl3D();
+    case S.LEASH: return P.leash3D();
+    case S.HYDRANT: return P.hydrant3D();
+    case S.PAW: return P.paw3D();
+    case S.PLATE: return P.plateDish3D(opts.dish ?? 'pizza');
+    case S.FOOD: return P.treat3D(opts.variant ?? 0);
     default: return '';
   }
 }

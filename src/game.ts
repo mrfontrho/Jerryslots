@@ -1,6 +1,17 @@
+import { BREEDS, DEFS, crumbsOverlay, dogRunning, jerryRunning, pawIcon } from './art/art';
+import { PARK_SCENE } from './art/park';
 import {
-  BREEDS, DEFS, crumbsOverlay, dogRunning, jerryFace, jerryPeek, jerryRunning, jerryTall, mamaFace, mamaTile, oohLaLaHeart, pawIcon, wildSymbol,
-} from './art/art';
+  Mood, jerryHead34, jerryPeekPx, jerrySitting, jerryTallPx, mamaFace3D, mamaTilePx, ooh3D, wildBadge,
+} from './art/pixar';
+
+/* Pixar-style art for everything the game draws. */
+const jerryFace = (mood: Mood) => `<g transform="translate(-10 4) scale(.95)">${jerryHead34(mood === 'happy' ? 'joy' : mood)}</g>`;
+const mamaFace = mamaFace3D;
+const wildSymbol = wildBadge;
+const oohLaLaHeart = ooh3D;
+const jerryPeek = jerryPeekPx;
+const jerryTall = jerryTallPx;
+const mamaTile = mamaTilePx;
 import { sound } from './audio';
 import { BET_STEPS, BUY, HEART, LIMITS, PAYTABLE, PLATES, STARTING_BALANCE, TRIGGERS, WALK } from './math/config';
 import {
@@ -105,7 +116,7 @@ export class Game {
   /* ------------------------------------------------------------ */
 
   private build() {
-    this.root.innerHTML = `${DEFS}
+    this.root.innerHTML = `${DEFS}<div class="park">${PARK_SCENE}</div>
     <div class="game" data-mode="base">
       <header class="top">
         <button class="icon-btn" data-act="info" aria-label="Paytable and rules">i</button>
@@ -114,7 +125,7 @@ export class Game {
       </header>
       <section class="stage">
         <div class="feature-bar"></div>
-        <div class="mascot">${svgWrap(jerryFace('worried'))}</div>
+        <div class="mascot">${jerrySitting('joy')}</div>
         <div class="bubble hide"></div>
         <div class="peek" aria-hidden="true"><div class="peek-head">${jerryPeek()}</div></div>
         <div class="call" aria-live="polite"><span>Jers!</span><small>Mama</small></div>
@@ -1073,7 +1084,7 @@ export class Game {
         <li>This bonus swings and has no minimum: it pays exactly what Jerry wins, from almost nothing to ${LIMITS.bonusCap}x.</li>
         <li>${WALK.retriggerPaws} or more paws during the bonus add ${WALK.retriggerSpins} more spins.</li></ul>
         <h3>Heart Link</h3>
-        <div class="pay-item"><div class="pi-art">${cachedArt(S.PLATE, { dish: 'burger' })}</div><div class="pi-pays">${TRIGGERS.heartPlates} or more food plates anywhere start Heart Link. Plates show their value: ${plateList}.</div></div>
+        <div class="pay-item"><div class="pi-art">${cachedArt(S.PLATE, { dish: 'steak' })}</div><div class="pi-pays">${TRIGGERS.heartPlates} or more food plates anywhere start Heart Link. Plates show their value: ${plateList}.</div></div>
         <ul><li>Jerry fills all of reel 1 as a wild for the whole bonus. Plates on reels 2\u20134 turn into Ooh La La hearts worth their value.</li>
         <li>Hearts worth ${HEART.values.map((v) => fmt(v * bet)).join(' or ')} land on reels 2, 3 and 4 and stick. You get ${HEART.respins} respins, and anything new resets them.</li>
         <li>Hearts join Jerry reel by reel: every heart on reel 2 joins, and hearts on the next reel join once the reel before has one. Only joined hearts pay.</li>

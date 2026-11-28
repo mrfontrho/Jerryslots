@@ -560,3 +560,156 @@ export const plateOptB = () => svg(`
   <g transform="translate(0 20) scale(1 .9)" filter="url(#pxShadow)"><path d="M52 92 C52 56 148 56 148 92Z" fill="url(#pxBun)"/><path d="M46 94 L154 94 L148 103 L52 103Z" fill="#5fc24a"/><rect x="50" y="104" width="100" height="15" rx="7" fill="#7a3a1a"/><path d="M52 121 L148 121 C148 138 52 138 52 121Z" fill="url(#pxBun)"/></g>
   <g transform="rotate(-24 150 70)"><path d="M86 96 C86 40 186 40 186 96Z" fill="#dfe4ee" stroke="#8a93a8" stroke-width="3"/><path d="M98 86 C102 58 130 48 150 50" stroke="#fff" stroke-width="6" fill="none" opacity=".8" stroke-linecap="round"/><circle cx="136" cy="40" r="8" fill="#c5ccda" stroke="#8a93a8" stroke-width="3"/><rect x="80" y="94" width="112" height="7" rx="3" fill="#b8c0d0"/></g>
   <g fill="#fff"><path d="M40 70 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/><path d="M168 120 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2Z"/></g>`);
+
+/* ------------------------------------------------------------------ */
+/* Food plates: five dishes, cheapest to priciest                       */
+/* ------------------------------------------------------------------ */
+
+export type PxDish = 'pizza' | 'icecream' | 'pasta' | 'shrimp' | 'steak';
+
+const DISHES: Record<PxDish, string> = {
+  pizza: `
+    <path d="M58 70 L150 84 L100 150Z" fill="#ffd25c"/>
+    <path d="M58 70 L150 84 L148 96 L60 82Z" fill="#d98a3a"/>
+    <path d="M56 66 C86 60 124 66 152 80 L150 88 C122 76 88 70 58 74Z" fill="#c4702a"/>
+    <path d="M68 82 L142 94 L100 144Z" fill="#ffe08a" opacity=".6"/>
+    <g fill="#d93a2b"><circle cx="90" cy="96" r="9"/><circle cx="118" cy="100" r="8"/><circle cx="100" cy="122" r="7"/></g>
+    <g fill="#ff8a7a" opacity=".7"><circle cx="87" cy="93" r="3"/><circle cx="115" cy="97" r="2.6"/></g>
+    <path d="M100 150 C98 158 104 160 104 152" stroke="#ffd25c" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g fill="#3f9a3a"><ellipse cx="108" cy="114" rx="4" ry="2" transform="rotate(30 108 114)"/><ellipse cx="80" cy="84" rx="4" ry="2"/></g>`,
+  icecream: `
+    <ellipse cx="100" cy="132" rx="40" ry="10" fill="#c9d4e6"/>
+    <path d="M62 128 C62 112 138 112 138 128Z" fill="#e9eef7"/>
+    <circle cx="80" cy="106" r="22" fill="#ffb3c9"/><circle cx="74" cy="100" r="7" fill="#fff" opacity=".55"/>
+    <circle cx="120" cy="106" r="22" fill="#7a4a2a"/><circle cx="114" cy="100" r="7" fill="#c48a5a" opacity=".6"/>
+    <circle cx="100" cy="84" r="23" fill="#fff6dc"/><circle cx="93" cy="77" r="7" fill="#fff" opacity=".8"/>
+    <path d="M78 76 C84 92 116 92 122 76 C118 70 112 76 106 72 C100 68 94 74 88 70 C84 68 80 72 78 76Z" fill="#6b3a1e"/>
+    <circle cx="100" cy="58" r="9" fill="#e8243c"/><circle cx="97" cy="55" r="3" fill="#fff" opacity=".7"/>
+    <path d="M100 50 C102 40 110 36 114 34" stroke="#3f8a2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="126" y="62" width="10" height="34" rx="3" fill="#f2c27a" transform="rotate(20 131 79)"/>
+    <g fill="#7fd8ff"><rect x="84" y="92" width="6" height="2.5" rx="1.2" transform="rotate(30 87 93)"/></g><g fill="#ffd23a"><rect x="108" y="88" width="6" height="2.5" rx="1.2" transform="rotate(-20 111 89)"/></g>`,
+  pasta: `
+    <ellipse cx="100" cy="114" rx="54" ry="30" fill="#e9c97a"/><ellipse cx="100" cy="112" rx="50" ry="26" fill="#f2d995"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M58 112 C70 92 92 132 104 108 C116 86 134 120 144 104" stroke="#f7e3a6" stroke-width="9"/><path d="M58 112 C70 92 92 132 104 108 C116 86 134 120 144 104" stroke="#d9b45e" stroke-width="2" opacity=".6"/>
+      <path d="M62 122 C76 104 94 140 110 118 C122 100 136 126 142 116" stroke="#f0d68e" stroke-width="9"/>
+      <path d="M66 100 C80 84 100 116 112 96 C122 82 134 104 140 96" stroke="#fbeab8" stroke-width="8"/>
+      <path d="M78 130 C90 118 106 138 122 128" stroke="#e8c878" stroke-width="8"/>
+    </g>
+    <path d="M70 96 C84 88 110 86 128 94" stroke="#fff" stroke-width="4" fill="none" opacity=".8" stroke-linecap="round"/>
+    <g fill="#3f9a3a"><circle cx="86" cy="104" r="2.6"/><circle cx="112" cy="112" r="2.6"/><circle cx="98" cy="122" r="2.2"/><circle cx="124" cy="102" r="2.2"/></g>
+    <g fill="#fffdf2"><circle cx="94" cy="96" r="2"/><circle cx="104" cy="104" r="1.8"/><circle cx="118" cy="120" r="1.8"/></g>
+    <path d="M132 80 L150 58" stroke="#c9ced6" stroke-width="5" stroke-linecap="round"/><path d="M146 50 l4 10 M152 52 l2 10 M158 56 l-1 9" stroke="#c9ced6" stroke-width="3" stroke-linecap="round"/>`,
+  shrimp: `
+    ${[0, 1, 2].map((k) => `<g transform="translate(${60 + k * 26} ${96 + (k % 2) * 12}) rotate(${-20 + k * 18})">
+      <path d="M0 0 C0 -22 30 -26 34 -6 C38 12 18 22 8 14" stroke="#ff8a5c" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <path d="M2 -4 C4 -18 26 -20 29 -6" stroke="#ffc2a0" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M8 14 L-4 22 L4 26Z" fill="#e8543a"/>
+      <path d="M10 -14 l2 6 M20 -16 l0 7 M28 -8 l-4 5" stroke="#e8643a" stroke-width="2" stroke-linecap="round"/></g>`).join('')}
+    <path d="M128 126 C138 108 158 108 166 124Z" fill="#ffe14f" stroke="#e0b80c" stroke-width="3"/>
+    <path d="M134 122 L146 112 M146 124 L148 112 M156 122 L150 112" stroke="#fff6b0" stroke-width="2"/>
+    <g fill="#3f9a3a"><ellipse cx="70" cy="128" rx="6" ry="3" transform="rotate(-20 70 128)"/><ellipse cx="80" cy="132" rx="5" ry="2.6"/></g>`,
+  steak: `
+    <path d="M56 84 C62 58 122 54 142 70 C162 86 152 126 120 132 C88 138 48 120 56 84Z" fill="#8a2f1c" stroke="#5e1f12" stroke-width="4"/>
+    <path d="M68 88 C74 70 116 66 130 78 C142 90 134 116 112 120 C88 124 62 110 68 88Z" fill="#b8452c"/>
+    <path d="M76 92 l46 18 M82 80 l46 18 M74 104 l34 14" stroke="#4e160a" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+    <path d="M80 82 C90 74 108 72 120 76" stroke="#ff9c7a" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round"/>
+    <path d="M128 104 C142 100 150 112 142 120 C154 124 150 138 138 134 C132 144 118 138 124 128 C114 124 118 106 128 104Z" fill="url(#pxBone)" stroke="#bfa57c" stroke-width="3"/>
+    <path d="M60 128 C66 120 74 118 80 122" stroke="#3f7a2e" stroke-width="3" fill="none"/><g fill="#4f9a3a"><ellipse cx="64" cy="124" rx="5" ry="2" transform="rotate(-30 64 124)"/><ellipse cx="72" cy="120" rx="5" ry="2" transform="rotate(-10 72 120)"/></g>`,
+};
+
+/** A food plate with its dish (the dish shows the plate's value). */
+export function plateDish3D(dish: PxDish): string {
+  return svg(`
+    <ellipse cx="100" cy="178" rx="78" ry="10" fill="#1d2440" opacity=".25" filter="url(#pxB3)"/>
+    <ellipse cx="100" cy="112" rx="86" ry="62" fill="url(#pxPlate)" stroke="#a7aec2" stroke-width="3"/>
+    <ellipse cx="100" cy="108" rx="62" ry="42" fill="none" stroke="#dde1ea" stroke-width="4"/>
+    <ellipse cx="62" cy="76" rx="24" ry="7" fill="#fff" opacity=".9" filter="url(#pxB1)" transform="rotate(-15 62 76)"/>
+    <g filter="url(#pxShadow)">${DISHES[dish]}</g>`);
+}
+
+/* ------------------------------------------------------------------ */
+/* Remaining low symbols and Walk treats                               */
+/* ------------------------------------------------------------------ */
+
+export function leash3D(): string {
+  return svg(`
+    <ellipse cx="100" cy="186" rx="54" ry="7" fill="#0a2a4a" opacity=".2" filter="url(#pxB3)"/>
+    <path d="M60 44 C30 50 26 96 56 104 C84 112 120 96 132 120 C142 140 120 158 100 150" stroke="#1d5fae" stroke-width="15" fill="none" stroke-linecap="round"/>
+    <path d="M60 44 C30 50 26 96 56 104 C84 112 120 96 132 120 C142 140 120 158 100 150" stroke="#3f8de6" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M44 62 C40 80 46 94 60 98" stroke="#a9d2ff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".9"/>
+    <path d="M46 32 C70 18 96 30 92 50 C90 66 66 70 52 60" stroke="#174c8c" stroke-width="15" fill="none" stroke-linecap="round"/>
+    <path d="M46 32 C70 18 96 30 92 50 C90 66 66 70 52 60" stroke="#2f77cc" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <rect x="88" y="144" width="24" height="30" rx="7" fill="url(#pxPlate)" stroke="#7c8490" stroke-width="3"/>
+    <path d="M100 174 C86 176 86 194 100 194 C114 194 114 176 100 174Z" fill="none" stroke="#8a93a0" stroke-width="5"/>
+    <path d="M93 150 v16" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>`);
+}
+
+export function hydrant3D(): string {
+  return svg(`
+    <ellipse cx="100" cy="182" rx="50" ry="7" fill="#3a0006" opacity=".25" filter="url(#pxB3)"/>
+    <rect x="60" y="164" width="80" height="16" rx="5" fill="#8a0e15"/>
+    <path d="M70 78 C70 42 130 42 130 78 L134 166 L66 166Z" fill="url(#pxRedBowl)"/>
+    <rect x="60" y="70" width="80" height="16" rx="6" fill="#ff6f72" stroke="#a5141c" stroke-width="3"/>
+    <rect x="91" y="28" width="18" height="16" rx="5" fill="#ff6f72" stroke="#a5141c" stroke-width="3"/>
+    <rect x="42" y="104" width="26" height="26" rx="7" fill="url(#pxRedBowl)" stroke="#a5141c" stroke-width="3"/>
+    <rect x="132" y="104" width="26" height="26" rx="7" fill="url(#pxRedBowl)" stroke="#a5141c" stroke-width="3"/>
+    <circle cx="100" cy="117" r="15" fill="#c21a22" stroke="#7a0a10" stroke-width="3"/><circle cx="96" cy="113" r="4" fill="#ff9a9a" opacity=".8"/>
+    <path d="M82 90 C80 116 80 140 82 160" stroke="#fff" stroke-width="6" opacity=".4" stroke-linecap="round"/>
+    <ellipse cx="88" cy="56" rx="10" ry="6" fill="#fff" opacity=".45" filter="url(#pxB1)"/>`);
+}
+
+/** Treats Jerry eats in the Walk (four looks), on a soft golden glow. */
+export function treat3D(variant: number): string {
+  const v = ((variant % 4) + 4) % 4;
+  const art = [
+    `<path d="M70 70 C96 40 146 60 140 100 C136 126 108 132 92 122 L76 138 C80 152 64 160 58 150 C46 154 40 138 52 134 C46 124 60 116 66 124 L80 108 C66 96 60 82 70 70Z" fill="url(#pxBun)" stroke="#8a4a14" stroke-width="3"/>
+     <path d="M86 70 C102 60 124 68 124 86" stroke="#ffe0a8" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>`,
+    `<path d="M40 130 L160 130 L160 94 L60 64Z" fill="#ffcf3f" stroke="#c28a00" stroke-width="3" stroke-linejoin="round"/>
+     <path d="M40 130 L60 64 L160 94" fill="#ffe27a" stroke="#c28a00" stroke-width="3" stroke-linejoin="round"/>
+     <g fill="#e0a800"><circle cx="90" cy="110" r="9"/><circle cx="128" cy="116" r="6"/><circle cx="142" cy="104" r="4"/></g>
+     <path d="M66 74 L150 100" stroke="#fff6c0" stroke-width="4" opacity=".8" stroke-linecap="round"/>`,
+    `<g transform="rotate(-18 100 100)"><rect x="34" y="84" width="60" height="32" rx="16" fill="#c8513a"/><rect x="106" y="84" width="60" height="32" rx="16" fill="#c8513a"/>
+     <path d="M90 100 h20" stroke="#f3c2a0" stroke-width="5"/><path d="M46 92 h30 M118 92 h30" stroke="#ff9f87" stroke-width="5" stroke-linecap="round"/></g>`,
+    `<g transform="rotate(20 100 100)"><path d="M58 78 a20 20 0 1 1 22 -22 h40 a20 20 0 1 1 22 22 v44 a20 20 0 1 1 -22 22 h-40 a20 20 0 1 1 -22 -22Z" fill="url(#pxBun)" stroke="#8a5420" stroke-width="4"/>
+     <g fill="#8a5420"><circle cx="86" cy="90" r="4"/><circle cx="114" cy="90" r="4"/><circle cx="100" cy="110" r="4"/></g>
+     <path d="M66 62 C80 52 100 50 116 54" stroke="#ffe0a8" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/></g>`,
+  ][v];
+  return svg(`<circle cx="100" cy="100" r="82" fill="#fff6d0" opacity=".9"/><circle cx="100" cy="100" r="82" fill="none" stroke="#ffcf2e" stroke-width="5" stroke-dasharray="10 8"/><g filter="url(#pxShadow)">${art}</g>`);
+}
+
+/* ------------------------------------------------------------------ */
+/* Bonus pieces                                                        */
+/* ------------------------------------------------------------------ */
+
+/** The wild with an optional multiplier badge (walking Jerry, lucky drops, crumbs). */
+export function wildBadge(mult?: number): string {
+  const badge = mult && mult > 1
+    ? `<g filter="url(#pxShadow)"><circle cx="166" cy="34" r="26" fill="#2fb563" stroke="#fff" stroke-width="4"/><text x="166" y="44" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="var(--font-display, Fredoka), sans-serif">x${mult}</text></g>` : '';
+  return wildOptA().replace(/<\/svg>$/, `${badge}</svg>`);
+}
+
+/** Jerry sitting tall in a gold card: the wild filling reel 1 in Heart Link. viewBox 0 0 200 800. */
+export function jerryTallPx(): string {
+  return svg(`
+    <rect x="6" y="6" width="188" height="788" rx="26" fill="url(#pxGold)" stroke="#a65f00" stroke-width="8"/>
+    <rect x="20" y="20" width="160" height="760" rx="18" fill="#fff6e0" opacity=".6"/>
+    <g fill="#fff" opacity=".9"><path d="M40 90 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z"/><path d="M156 160 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/><path d="M50 620 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/></g>
+    <g transform="translate(-50 150) scale(1.25)">${jerrySittingArt('joy')}</g>
+    <path d="M14 680 L186 680 L176 708 L186 736 L14 736 L24 708Z" fill="url(#pxGoldBar)" stroke="#9a5b00" stroke-width="4"/>
+    <text x="100" y="721" text-anchor="middle" font-size="38" font-weight="900" fill="#7a2a00" letter-spacing="4" font-family="var(--font-display, Fredoka), sans-serif">WILD</text>`, '0 0 200 800', 'jerry-tall');
+}
+
+/** Mama waiting on reel 5 with her multiplier. */
+export function mamaTilePx(mult: number): string {
+  return svg(`
+    <circle cx="100" cy="96" r="88" fill="url(#pxPink)" stroke="#e0336e" stroke-width="7"/>
+    <g transform="translate(16 6) scale(.84)">${mamaFace3D()}</g>
+    <g filter="url(#pxShadow)"><rect x="52" y="150" width="96" height="44" rx="22" fill="#e0336e" stroke="#fff" stroke-width="4"/>
+    <text x="100" y="183" text-anchor="middle" font-size="32" font-weight="800" fill="#fff" font-family="var(--font-display, Fredoka), sans-serif">x${mult}</text></g>`);
+}
+
+/** Jerry's head for the "Jers!" peek (3/4 view, happy). */
+export function jerryPeekPx(): string {
+  return svg(jerryHead34('joy'), '20 20 200 170', 'jerry-peek');
+}

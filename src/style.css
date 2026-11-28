@@ -423,3 +423,81 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .spin-btn { width: 80px; height: 80px; }
   .portrait { width: 64px; height: 64px; }
 }
+
+/* ================================================================== */
+/* Theme: Dog Park Daydream                                            */
+/* Blue sky, rolling hills, a candy-red cabinet and Pixar-style art.   */
+/* ================================================================== */
+:root {
+  --bg-top: #4fb8ff; --bg-bottom: #d9f4ff;
+  --panel: rgba(12, 66, 132, .62); --panel-edge: rgba(255, 255, 255, .5);
+  --ink: #ffffff; --ink-soft: #e8f5ff;
+  --gold: #ffd23a; --gold-deep: #c8560a;
+  --money: #3fc06a; --money-deep: #1b7a3c;
+  --reel-bg: #ffffff; --reel-edge: #e6eef7;
+  --red: #e8343f; --rim: #ffffff;
+  --card-ink: #1d3557; --card-soft: #4a6a8a; --card-accent: #ff8a1c;
+}
+body { background: linear-gradient(#4fb8ff, #d9f4ff); background-color: #9edcff; }
+.park { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.park-svg { width: 100%; height: 100%; display: block; }
+.park .cloud { animation: drift 38s linear infinite alternate; }
+.park .c2 { animation-duration: 52s; } .park .c3 { animation-duration: 44s; animation-direction: alternate-reverse; }
+@keyframes drift { from { transform: translateX(-30px) } to { transform: translateX(40px) } }
+.game { z-index: 1; }
+.game[data-mode='walk'] { background: radial-gradient(110% 70% at 50% 25%, rgba(255, 176, 74, .45), transparent 70%); }
+.game[data-mode='heart'] { background: radial-gradient(110% 70% at 50% 25%, rgba(255, 120, 170, .45), transparent 70%); }
+
+/* logo */
+.logo .l1 { color: #fff; text-shadow: 0 2px 0 #2a7fd0; }
+.logo .l2 { color: #ffd23a; text-shadow: 0 3px 0 #c8560a, 0 6px 12px rgba(0, 40, 90, .35); }
+.logo .bill { background: #3fc06a; box-shadow: inset 0 0 0 2px #b8f5cb, 0 3px 0 #1b7a3c; text-shadow: 0 2px 0 #1b7a3c; }
+
+/* the cabinet */
+.machine { background: linear-gradient(160deg, #ff6b6b, #e8343f 60%, #b81e2a); box-shadow: inset 0 0 0 3px #ffd23a, 0 8px 0 #8a1420, 0 14px 24px rgba(0, 40, 90, .35); }
+.game[data-mode='walk'] .machine { background: linear-gradient(160deg, #ffc46b, #f08a24 60%, #b85a10); box-shadow: inset 0 0 0 3px #fff3b0, 0 8px 0 #7a3a08, 0 14px 24px rgba(0, 40, 90, .35); }
+.game[data-mode='heart'] .machine { background: linear-gradient(160deg, #ffb6cc, #ff5f9a 60%, #c42a6a); box-shadow: inset 0 0 0 3px #fff0f6, 0 8px 0 #8a1a4a, 0 14px 24px rgba(0, 40, 90, .35); }
+.cell.s1::before { background: radial-gradient(circle at 40% 30%, #fff6c8, #ffd25a); box-shadow: inset 0 0 0 3px #f0b020; }
+.cell.s2::before { background: radial-gradient(circle at 40% 30%, #ffeef6, #ff9fc4); box-shadow: inset 0 0 0 3px #f06aa0; }
+.cell.s3::before { background: radial-gradient(circle at 40% 30%, #ffe9e3, #ff8e7a); box-shadow: inset 0 0 0 3px #e8543a; }
+.cell.s4::before { background: radial-gradient(circle at 40% 30%, #eef3ff, #a9c1ff); box-shadow: inset 0 0 0 3px #6f8fe6; }
+
+/* text over the sky and grass */
+.winbar { color: #fff; text-shadow: 0 2px 4px rgba(0, 40, 90, .55); }
+.winbar.win { color: #ffd23a; text-shadow: 0 2px 0 #c8560a, 0 0 10px rgba(0, 40, 90, .4); }
+.winbar .small { color: #fff; }
+.box .k, .fb-item .k { color: #d6ecff; }
+.icon-btn { background: rgba(12, 66, 132, .62); border-color: rgba(255, 255, 255, .55); }
+
+/* the spin button */
+.spin-btn { background: radial-gradient(circle at 40% 35%, #9ae4ff, #2f9bf0 55%, #155fb0); box-shadow: 0 6px 0 #0e4482, 0 10px 18px rgba(0, 40, 90, .4), inset 0 0 0 4px #c8f0ff; text-shadow: 0 2px 0 #0e4482; }
+.spin-btn:active:not(:disabled) { box-shadow: 0 2px 0 #0e4482, inset 0 0 0 4px #c8f0ff; }
+
+/* Jerry above the reels: a full sitting Jerry with a wagging tail */
+.mascot { width: 92px; height: 122px; }
+.mascot .tail { transform-box: fill-box; transform-origin: 10% 90%; animation: wag .5s ease-in-out infinite alternate; }
+.mascot .ear-near { transform-box: fill-box; transform-origin: 20% 15%; animation: earR 3.2s ease-in-out infinite; }
+.bubble { left: calc(50% + 46px); bottom: 70px; color: var(--card-ink); }
+
+/* pop-ups: bright white cards */
+.modal { background: rgba(10, 50, 100, .55); }
+.card { background: linear-gradient(#ffffff, #e9f6ff); border: 4px solid #ffd23a; color: var(--card-ink); box-shadow: 0 12px 30px rgba(0, 40, 90, .45); }
+.card h2 { color: var(--card-accent); text-shadow: 0 3px 0 #c8560a; }
+.card p { color: var(--card-ink); }
+.card .bigwin { color: #ffb21a; text-shadow: 0 4px 0 #c8560a; }
+.fineprint { color: var(--card-soft); }
+.btn.alt { background: #cfe3f7; color: var(--card-ink); box-shadow: 0 5px 0 #9bb8d6; }
+.pay-item { background: rgba(13, 70, 140, .07); }
+.pay-item .pi-pays b { color: #e8590c; }
+.rules h3 { color: #e8590c; }
+.card .art.pair > div { background: #fff0f6; }
+.buy-option { background: #f2f8ff; border-color: #cfe3f7; }
+.buy-option b { color: #e8590c; }
+.buy-option span { color: var(--card-soft); }
+.buy-option em { color: var(--card-ink); }
+.buy-option:not(:disabled):hover { border-color: #ffd23a; }
+.portrait { border-color: #ff9fc4; } .portrait.jerry { border-color: #ffd23a; background: #fff6d8; }
+.feature-bar { background: rgba(12, 66, 132, .62); border-color: rgba(255, 255, 255, .45); }
+@media (prefers-reduced-motion: reduce) { .park .cloud, .mascot .tail, .mascot .ear-near { animation: none; } }
+.portraits .label { color: #fff; text-shadow: 0 2px 3px rgba(120, 20, 60, .6); }
+.portraits .track { background: rgba(255, 255, 255, .4); }
