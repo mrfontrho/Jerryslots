@@ -35,7 +35,6 @@ const QUIPS_IDLE = [
   'Mama says I’m a good boy.',
   'Find my Ooh La La!',
   'Three paws = dog park time!',
-  'Six plates and Mama comes!',
 ];
 const QUIPS_WIN = ['Bills: paid!', 'Kibble money!', 'Good boy points!', 'Wag wag wag!', 'Ooh la la!'];
 
