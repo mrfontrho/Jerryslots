@@ -26,7 +26,7 @@ const catalog: { group: string; items: Item[] }[] = [
       { n: 7, name: 'Tennis Ball', art: P.ball3D(), status: 'new', note: 'Low symbol' },
       { n: 8, name: 'Food Bowl', art: P.bowl3D(), status: 'new', note: 'Low symbol' },
       { n: 9, name: 'Leash', art: A.leashSymbol(), status: 'old', note: 'Low symbol' },
-      { n: 10, name: 'Fire Hydrant', art: A.hydrantSymbol(), status: 'old', note: 'Low symbol' },
+      { n: 10, name: 'Hippo Toy', art: P.hippo3D(), status: 'new', note: 'Low symbol: Jerry\u2019s stuffed hippo (replaces the fire hydrant)' },
       { n: 11, name: 'Paw scatter', art: P.paw3D(), status: 'new', note: '3+ trigger the Doggy Park' },
       { n: 12, name: 'Food plate', art: P.plate3D() + val('3.00'), status: 'new', note: 'Reels 2–4 only. Shows a value; the dish changes with it (burrito, pizza, ice cream, Alfredo pasta, filet mignon). Becomes a heart when Heart Link starts' },
       { n: 23, name: 'Jerry Bonus', art: P.jerryBonus3D(), status: 'new', note: 'Reel 1 only. With a Mama Bonus, starts Heart Link' },

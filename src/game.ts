@@ -48,6 +48,8 @@ export class Game {
   private inBonus = false;
   private bonusAuto = false;
   private bonusWaiter: (() => void) | null = null;
+  /** Demo only: force the next Luck has arrived style. */
+  private forcedLuck: 'jerry' | 'mama' | null = null;
   private spins = 0;
   private lastBaseGrid: number[] = [];
   private lastPlateValues: number[] = [];
@@ -379,7 +381,13 @@ export class Game {
     const info = this.baseInfo(result.plateValues);
     // On a Lucky Run the reels keep spinning while the dog-park pack runs through.
     let releaseHold = () => {};
-    const hold = result.lucky ? new Promise<void>((res) => { releaseHold = res; }) : undefined;
+    // Luck has arrived: always on a Lucky Run (with its wilds), and on about 1 in 3 bonus
+    // triggers as a teaser (no wilds). Jerry's dog-park dash or Mama popping up, 50/50.
+    const bonusComing = !!(result.walk || result.heart);
+    const luckStyle: 'jerry' | 'mama' | null = result.lucky || this.forcedLuck || (bonusComing && Math.random() < 1 / 3)
+      ? (this.forcedLuck ?? (Math.random() < 0.5 ? 'jerry' : 'mama')) : null;
+    this.forcedLuck = null;
+    const hold = luckStyle ? new Promise<void>((res) => { releaseHold = res; }) : undefined;
     const spinning = this.reels.spin({
       grid: result.landedGrid, strips: baseStrips, stops: result.stops, info, fillerInfo: this.fillerInfo, hold,
       onStop: (r) => {
@@ -391,9 +399,14 @@ export class Game {
       },
       onTease: () => sound.tease(),
     });
-    if (result.lucky) {
+    if (luckStyle) {
       await wait(350);
-      await this.packRun(result.lucky.wildCells);
+      const cells = result.lucky?.wildCells ?? [];
+      // The whole show plays out (and clears away) while the reels keep spinning.
+      if (luckStyle === 'jerry') {
+        await this.packRun(cells);
+        if (result.lucky) await this.jersPeek();
+      } else await this.mamaPop(cells);
       releaseHold();
     }
     await spinning;
@@ -411,7 +424,6 @@ export class Game {
     this.lastPlateValues = result.plateValues.slice();
 
     if (result.baseWin > 0) await this.presentBaseWin(result, bet);
-    if (result.lucky) await this.jersPeek();
     const bonusTriggered = !!(result.walk || result.heart);
     if (bonusTriggered) {
       this.reels.clearWins();
@@ -472,10 +484,13 @@ export class Game {
   }
 
   private nextRound(): RoundResult {
-    const want = this.demo.shift();
+    let want = this.demo.shift();
     if (!want) return playRound(rng);
+    // luckmama / luckjerry: a Lucky Run in that style; mamabonus: a bonus that arrives with Mama's luck.
+    if (want === 'luckmama' || want === 'luckjerry') { this.forcedLuck = want === 'luckmama' ? 'mama' : 'jerry'; want = 'lucky'; }
+    if (want === 'mamabonus') { this.forcedLuck = 'mama'; want = 'heart'; }
     const ok = (r: RoundResult) =>
-      want === 'walk' ? !!r.walk : want === 'jerry' ? !!r.walk && r.walk.spins.some((w) => w.jerryWilds.length > 0) : want === 'heart' ? !!r.heart && !r.walk : want === 'mama' ? !!r.heart && !r.walk && r.heart.mamaCount >= 2 : want === 'jackpot' ? !!r.heart && !r.walk && r.heart.wonJackpots.length > 0 : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : true;
+      want === 'walk' ? !!r.walk : want === 'jerry' ? !!r.walk && r.walk.spins.some((w) => w.jerryWilds.length > 0) : want === 'heart' ? !!r.heart && !r.walk : want === 'mama' ? !!r.heart && !r.walk && r.heart.mamaCount >= 2 : want === 'jackpot' ? !!r.heart && !r.walk && r.heart.wonJackpots.length > 0 : want === 'love' ? !!r.heart && !r.walk && r.heart.total > 100 : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : true;
     for (let i = 0; i < 2_000_000; i++) { const r = playRound(rng); if (ok(r)) return r; }
     return playRound(rng);
   }
@@ -547,7 +562,7 @@ export class Game {
     const game = this.root.querySelector('.game') as HTMLElement;
     const g = game.getBoundingClientRect();
     const m = this.$.machine.getBoundingClientRect();
-    void this.banner('LUCK HAS ARRIVED!<small>Here comes the dog park!</small>', 1500);
+    const bannerDone = this.banner('LUCK HAS ARRIVED!<small>Here comes the dog park!</small>', 1500);
     const dogW = Math.min(150, g.width * 0.34);
     const breeds = shuffle(BREEDS.slice()).slice(0, 3 + Math.floor(Math.random() * 3));
     const pack = el('div', 'pack');
@@ -616,6 +631,58 @@ export class Game {
       }
     }
     pack.remove();
+    await bannerDone;
+  }
+
+  /** Drop a lucky wild onto a (still spinning) reel square. */
+  private dropWild(c: number) {
+    const p = Reels.slotPos(c);
+    const exists = [...this.reels.fx.querySelectorAll<HTMLElement>('.wild-drop')].some((n) => n.style.left === `${p.left}%` && n.style.top === `${p.top}%`);
+    if (exists) return;
+    const drop = el('div', 'slot wild-drop', wildSymbol());
+    drop.style.left = `${p.left}%`;
+    drop.style.top = `${p.top}%`;
+    this.reels.fx.appendChild(drop);
+  }
+
+  /**
+   * Luck has arrived, Mama's version: she pops up in the middle of the reels calling
+   * "Where's my poodle at?", and lucky wilds drop in while she looks around for Jerry.
+   */
+  private async mamaPop(wildCells: number[]) {
+    const game = this.root.querySelector('.game') as HTMLElement;
+    const g = game.getBoundingClientRect();
+    const m = this.$.machine.getBoundingClientRect();
+    // The banner first, then Mama pops up where it was.
+    await this.banner('LUCK HAS ARRIVED!<small>Mama\u2019s here!</small>', 1200);
+    const pop = el('div', 'mama-pop', `<div class="say">Where\u2019s my poodle at?</div><div class="face">${svgWrap(mamaFace())}</div>`);
+    pop.style.left = `${m.left - g.left + m.width / 2}px`;
+    pop.style.top = `${m.top - g.top + m.height * 0.56}px`;
+    game.appendChild(pop);
+    const fast = speed.hurry ? 0.3 : Math.max(0.45, speed.factor);
+    const T = (sc: number, r: number) => `translate(-50%, -50%) scale(${sc}) rotate(${r}deg)`;
+    sound.link();
+    await pop.animate([{ transform: T(0, -25) }, { transform: T(1.12, 6), offset: 0.7 }, { transform: T(1, 0) }],
+      { duration: 520 * fast, easing: 'ease-out', fill: 'forwards' }).finished;
+    pop.classList.add('talk');
+    sound.call('Where\u2019s my poodle at?');
+    // She looks one way, then the other, for her poodle.
+    const face = pop.querySelector('.face') as HTMLElement;
+    const look = face.animate([
+      { transform: 'rotate(0deg)' }, { transform: 'rotate(-12deg)', offset: 0.25 }, { transform: 'rotate(-12deg)', offset: 0.45 },
+      { transform: 'rotate(12deg)', offset: 0.7 }, { transform: 'rotate(12deg)', offset: 0.85 }, { transform: 'rotate(0deg)' },
+    ], { duration: 1900 * fast, easing: 'ease-in-out' });
+    for (const c of wildCells) {
+      await sleep(300 * fast);
+      this.dropWild(c);
+      sound.special();
+    }
+    await look.finished;
+    pop.classList.remove('talk');
+    await pop.animate([{ transform: T(1, 0) }, { transform: T(1.08, -4), offset: 0.3 }, { transform: T(0, 20) }],
+      { duration: 340 * fast, easing: 'ease-in', fill: 'forwards' }).finished;
+    for (const c of wildCells) this.dropWild(c);
+    pop.remove();
   }
 
   /** Jerry pops his head up, Mama calls "Jers!" from offscreen, and he does his head tilt. */
@@ -1008,8 +1075,10 @@ export class Game {
     const toppedUp = heart.rawTotal < LIMITS.heartFloor;
     const capped = heart.rawTotal > LIMITS.bonusCap;
     await wait(500);
+    const bigLove = heart.total > 100;
     await this.modal(`
-      <div class="art pair"><div>${svgWrap(jerryFace('happy'))}</div><div>${svgWrap(mamaFace())}</div></div>
+      <div class="art pair${bigLove ? ' love' : ''}"><div>${svgWrap(jerryFace('happy'))}</div><div>${svgWrap(mamaFace())}</div></div>
+      ${bigLove ? '<div class="love-say">Mama loves you very much</div>' : ''}
       <h2>${heart.mamaCount >= 2 ? 'SO MUCH LOVE!' : 'LOVE YOU, JERS!'}</h2>
       <p>Mama showed up <b>${heart.mamaCount}</b> time${heart.mamaCount === 1 ? '' : 's'} and multiplied the hearts.</p>
       <div class="bigwin" data-c>0.00</div>
@@ -1017,7 +1086,11 @@ export class Game {
       ${capped ? `<p>Bonus maximum of ${LIMITS.bonusCap}x reached!</p>` : ''}
       ${jpWon > 0 ? `<p>Includes <b>${fmt(jpWon)}</b> in jackpots!</p>` : ''}
       <button class="btn" data-close>Collect</button>`,
-      async (card) => { sound.win('big'); await countUp(card.querySelector('[data-c]') as HTMLElement, 0, cents(final + jpWon), 1500, fmt, () => sound.tick()); },
+      async (card) => {
+        sound.win('big');
+        await countUp(card.querySelector('[data-c]') as HTMLElement, 0, cents(final + jpWon), 1500, fmt, () => sound.tick());
+        if (bigLove) await this.mamaLovesYou(card);
+      },
       this.bonusAuto ? 3000 : 0);
     fx.innerHTML = '';
     game.dataset.mode = 'base';
@@ -1026,6 +1099,27 @@ export class Game {
     this.$.track.style.width = '';
     this.restoreBase();
     return final;
+  }
+
+  /** Over 100x: Mama leans in to Jerry, hearts float up, and she tells him she loves him very much. */
+  private async mamaLovesYou(card: HTMLElement) {
+    const pair = card.querySelector('.art.pair') as HTMLElement | null;
+    const say = card.querySelector('.love-say') as HTMLElement | null;
+    if (!pair || !say) return;
+    pair.classList.add('show');
+    await sleep(350);
+    say.classList.add('show');
+    sound.call('Mama loves you very much');
+    sound.heart();
+    for (let i = 0; i < 9; i++) {
+      const h = el('span', 'love-heart', '\u2665');
+      h.style.left = `${38 + Math.random() * 24}%`;
+      h.style.animationDelay = `${i * 0.16}s`;
+      h.style.fontSize = `${16 + Math.random() * 14}px`;
+      pair.appendChild(h);
+      setTimeout(() => h.remove(), 2600 + i * 160);
+    }
+    await sleep(1800);
   }
 
   /** Mama lands on reel 5: she expands over the reel, shows her multiplier and multiplies every heart. */
@@ -1199,7 +1293,8 @@ export class Game {
         <ul><li>Match symbols on neighbouring reels from the left, in any row. 3, 4 or 5 reels pay.</li>
         <li>Every combination pays: two matching symbols on reel 2 doubles the ways.</li></ul>
         <h3>Luck has arrived!</h3>
-        <ul><li>On some spins Jerry dashes across the reels and drops 1–3 wilds. When he shows up, the spin always pays at least your bet.</li></ul>
+        <ul><li>On some spins Jerry dashes across the reels with the dog-park pack, or Mama pops up in the middle of the reels asking \u201cWhere\u2019s my poodle at?\u201d. Either way, 1–3 wilds drop onto the reels and the spin always pays at least your bet.</li>
+        <li>About 1 in 3 bonuses also arrive with Luck has arrived!</li></ul>
         <h3>Doggy Park</h3>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.PAW)}</div><div class="pi-pays">${TRIGGERS.walkPaws}, 4 or 5 paws anywhere give ${WALK.spinsForPaws[3]}, ${WALK.spinsForPaws[4]} or ${WALK.spinsForPaws[5]} free spins.</div></div>
         <ul><li>Jerry is off the leash and roams the dog park as a wild. Each spin he can romp up to 2 spaces in a random direction (some spins he stays put).</li>

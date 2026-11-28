@@ -490,7 +490,7 @@ export function symbolArt(id: number, opts: { dish?: Dish; variant?: number } = 
     case S.BALL: return P.ball3D();
     case S.BOWL: return P.bowl3D();
     case S.LEASH: return P.leash3D();
-    case S.HYDRANT: return P.hydrant3D();
+    case S.HYDRANT: return P.hippo3D(); // the hydrant slot now holds Jerry's stuffed hippo
     case S.PAW: return P.paw3D();
     case S.PLATE: return P.plateDish3D(opts.dish ?? 'pizza');
     case S.FOOD: return P.parkDecor3D(opts.variant ?? 0);

@@ -10,9 +10,10 @@ It's a mobile-first installable web app (PWA). Open it on a phone and use **Add 
 **Look:** the Dog Park Daydream theme (blue sky, drifting clouds, rolling hills, a candy-red cabinet) with Pixar-style art: Jerry redrawn as a whole dog in three-quarter view, Mama, and every symbol softly shaded with glossy highlights. Food plates show their value by dish: burrito 2x, pizza 3x, ice cream 4x, Alfredo pasta 6x, filet mignon 8x.
 
 - **5 reels × 4 rows, 1024 ways.** Matching symbols on neighbouring reels from the left pay, in any row.
-- **Premium symbols:** Jerry, Mama, Jerry's red harness vest, the Ooh La La heart. **Low symbols:** bone, tennis ball, food bowl, leash, hydrant.
+- **Premium symbols:** Jerry, Mama, Jerry's red harness vest, the Ooh La La heart. **Low symbols:** bone, tennis ball, food bowl, leash, Jerry's stuffed hippo toy.
 - **Wild:** Jerry wearing his red vest. There are **no wilds in regular spins**; he only appears in features: dropped by the Lucky Run, roaming in the Doggy Park, and filling reel 1 in Heart Link.
-- **Luck has arrived!** Now and then, while the reels are still spinning, Jerry tears across the screen with a random pack from the dog park chasing him (golden retriever, dalmatian, black lab, corgi, husky, poodle, beagle). He drops 1–3 wilds onto the spinning reels, the reels stop under them, and the spin always pays at least the bet. Then he pops his head up over the reels, Mama calls **"Jers!"** from offscreen, and he does his signature head tilt.
+- **Luck has arrived!** Now and then, while the reels are still spinning, Jerry tears across the screen with a random pack from the dog park chasing him (golden retriever, dalmatian, black lab, corgi, husky, poodle, beagle). He drops 1–3 wilds onto the spinning reels, the reels stop under them, and the spin always pays at least the bet. Then he pops his head up over the reels, Mama calls **"Jers!"** from offscreen, and he does his signature head tilt. Half the time it's **Mama's version** instead: she pops up in the middle of the reels calling **"Where's my poodle at?"** while the wilds drop in. About 1 in 3 bonuses also arrive with Luck has arrived! (no wilds then, just the show).
+- **Big love:** a Heart Link that pays over 100x ends with Mama leaning in to Jerry, hearts floating up, and **"Mama loves you very much"**.
 
 ### Bonus 1: Doggy Park (3+ paws)
 6/8/10 free spins. Jerry is off the leash and roams the dog park as a **wild**: each spin he can romp up to 2 spaces in a random direction (he moves on about 3.5 of every 6 spins), and every square he leaves becomes a **sticky park wild for the rest of the bonus**, so each spin can add up to 2 wilds. **Every Jerry that lands on the park reels is wild** for that spin. Bushes, tulips, daisies and trees on the park reels are scenery and pay nothing. This is the swingy bonus: there is **no minimum**: it pays exactly what the wilds win, up to the 250x cap. 2+ paws add 2 spins.
@@ -87,7 +88,7 @@ npm run build        # static build in dist/, including the offline service work
 npm run preview      # serve the build (offline mode and updates work here)
 ```
 
-**Demo mode** (for showing off or testing): add `?demo=walk`, `?demo=heart`, `?demo=mama` (Heart Link where Mama visits twice or more), `?demo=jerry` (Doggy Park with a wild Jerry), `?demo=jackpot` (Heart Link that wins a jackpot), `?demo=lucky` or `?demo=big` to the URL and the next spin shows that feature. Chain them like `?demo=lucky,walk,heart`.
+**Demo mode** (for showing off or testing): add `?demo=luckmama`, `?demo=luckjerry`, `?demo=mamabonus` (a bonus that arrives with Mama's luck), `?demo=love` (Heart Link over 100x), `?demo=walk`, `?demo=heart`, `?demo=mama` (Heart Link where Mama visits twice or more), `?demo=jerry` (Doggy Park with a wild Jerry), `?demo=jackpot` (Heart Link that wins a jackpot), `?demo=lucky` or `?demo=big` to the URL and the next spin shows that feature. Chain them like `?demo=lucky,walk,heart`.
 
 ## Project layout
 

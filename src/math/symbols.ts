@@ -13,7 +13,7 @@ export const S = {
   BALL: 6,
   BOWL: 7,
   LEASH: 8,
-  HYDRANT: 9,
+  HYDRANT: 9, // drawn as Jerry's stuffed hippo toy
   PAW: 10, // scatter: Doggy Park
   PLATE: 11, // food plate with a value: Heart Link
   FOOD: 12, // Dog Park bonus only: park scenery (bushes, flowers), pays nothing
@@ -35,7 +35,7 @@ export const SYMBOL_NAMES: Record<number, string> = {
   [S.BALL]: 'Tennis Ball',
   [S.BOWL]: 'Food Bowl',
   [S.LEASH]: 'Leash',
-  [S.HYDRANT]: 'Hydrant',
+  [S.HYDRANT]: 'Hippo Toy',
   [S.PAW]: 'Paw Scatter',
   [S.PLATE]: 'Food Plate',
   [S.FOOD]: 'Park scenery',

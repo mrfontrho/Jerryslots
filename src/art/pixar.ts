@@ -65,6 +65,7 @@ export const PX_DEFS = `
     <linearGradient id="pxGoldBar" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#fff2a6"/><stop offset=".45" stop-color="#ffcf2e"/><stop offset=".55" stop-color="#f0a80e"/><stop offset="1" stop-color="#c47a00"/>
     </linearGradient>
+    <radialGradient id="pxHippo" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#d8cbf7"/><stop offset=".6" stop-color="#ad98e2"/><stop offset="1" stop-color="#7d67bf"/></radialGradient>
     <radialGradient id="pxPink" cx="38%" cy="30%" r="80%">
       <stop offset="0" stop-color="#fff0f5"/><stop offset=".45" stop-color="#ffc2d4"/><stop offset=".85" stop-color="#f48cab"/><stop offset="1" stop-color="#de6a8e"/>
     </radialGradient>
@@ -672,6 +673,33 @@ export function hydrant3D(): string {
     <circle cx="100" cy="117" r="15" fill="#c21a22" stroke="#7a0a10" stroke-width="3"/><circle cx="96" cy="113" r="4" fill="#ff9a9a" opacity=".8"/>
     <path d="M82 90 C80 116 80 140 82 160" stroke="#fff" stroke-width="6" opacity=".4" stroke-linecap="round"/>
     <ellipse cx="88" cy="56" rx="10" ry="6" fill="#fff" opacity=".45" filter="url(#pxB1)"/>`);
+}
+
+/** Jerry's stuffed hippo toy: a soft lavender plush with button eyes and stitched seams. */
+export function hippo3D(): string {
+  return svg(`
+    <ellipse cx="100" cy="186" rx="60" ry="7" fill="#2a1a4a" opacity=".22" filter="url(#pxB3)"/>
+    <ellipse cx="100" cy="136" rx="56" ry="44" fill="url(#pxHippo)"/>
+    <ellipse cx="48" cy="128" rx="13" ry="19" fill="#9e89d6" transform="rotate(22 48 128)"/>
+    <ellipse cx="152" cy="128" rx="13" ry="19" fill="#9e89d6" transform="rotate(-22 152 128)"/>
+    <ellipse cx="100" cy="146" rx="32" ry="26" fill="#e3d9fb"/>
+    <path d="M100 124 L100 170" stroke="#8d78c8" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+    <ellipse cx="70" cy="174" rx="19" ry="11" fill="#9e89d6"/><ellipse cx="130" cy="174" rx="19" ry="11" fill="#9e89d6"/>
+    <g fill="#ffb3c9"><ellipse cx="70" cy="175" rx="9" ry="5"/><ellipse cx="130" cy="175" rx="9" ry="5"/></g>
+    <circle cx="60" cy="40" r="12" fill="#9e89d6"/><circle cx="140" cy="40" r="12" fill="#9e89d6"/>
+    <circle cx="60" cy="41" r="6" fill="#ffb3c9"/><circle cx="140" cy="41" r="6" fill="#ffb3c9"/>
+    <ellipse cx="100" cy="74" rx="50" ry="40" fill="url(#pxHippo)"/>
+    <path d="M100 36 L100 62" stroke="#8d78c8" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+    <ellipse cx="100" cy="94" rx="42" ry="25" fill="#cbbcf1"/>
+    <ellipse cx="96" cy="84" rx="28" ry="8" fill="#fff" opacity=".35"/>
+    <g fill="#6a55a3"><ellipse cx="85" cy="88" rx="5.5" ry="4" transform="rotate(-12 85 88)"/><ellipse cx="115" cy="88" rx="5.5" ry="4" transform="rotate(12 115 88)"/></g>
+    <path d="M78 104 C90 114 110 114 122 104" stroke="#6a55a3" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <g fill="#ff9ab4" opacity=".7"><circle cx="58" cy="90" r="7"/><circle cx="142" cy="90" r="7"/></g>
+    <circle cx="80" cy="60" r="7.5" fill="#2a1a3a"/><circle cx="120" cy="60" r="7.5" fill="#2a1a3a"/>
+    <g fill="none" stroke="#5a4870" stroke-width="1.2"><circle cx="80" cy="60" r="5"/><circle cx="120" cy="60" r="5"/></g>
+    <circle cx="77.5" cy="57.5" r="2.2" fill="#fff"/><circle cx="117.5" cy="57.5" r="2.2" fill="#fff"/>
+    <path d="M150 150 l14 4 -3 12 -14 -4Z" fill="#fff" stroke="#c9c2d8" stroke-width="1.5"/><path d="M152 156 l8 2" stroke="#e0336e" stroke-width="2"/>
+    <ellipse cx="78" cy="44" rx="16" ry="7" fill="#fff" opacity=".5" filter="url(#pxB3)" transform="rotate(-20 78 44)"/>`);
 }
 
 /** Treats Jerry eats in the Walk (four looks), on a soft golden glow. */
