@@ -86,7 +86,7 @@ const buyStats = (['walk', 'heart'] as const).map((kind) => {
   // A bought Heart Link also has its share of jackpots, at the pots' average size from the main run.
   const jpPerHeart = kind === 'heart' && heartCount ? jpTotal / heartCount : 0;
   const avg = sum / n + jpPerHeart;
-  const ci = 1.96 * Math.sqrt(sq / n - avg * avg) / Math.sqrt(n);
+  const ci = 1.96 * Math.sqrt(Math.max(0, sq / n - (sum / n) ** 2)) / Math.sqrt(n);
   return { kind, avg, ci, price: BUY[kind], rtp: avg / BUY[kind], fair: avg / 0.95 };
 });
 
@@ -126,7 +126,7 @@ Every amount is a multiple of the total bet.
 | **Return to player (RTP)** | 95.00% | **${pct(rtp, 3)}** (95% confidence ±${pct(ci, 3)}) |
 | Hit frequency (any win) | ~25% | ${pct(hits / N)} (1 in ${oneIn(hits)}) |
 | Any bonus | every 50–150 spins | 1 in ${oneIn(walkCount + heartCount - bothCount)} |
-| Bonus pay range | no minimum–250x (Walk), 15x–250x (Heart) | ${fx(Math.min(minOf(walkPays), minOf(heartPays)))} – ${fx(Math.max(maxOf(walkPays), maxOf(heartPays)))} |
+| Bonus pay range | no minimum–${LIMITS.bonusCap}x (Doggy Park), ${LIMITS.heartFloor}x–${LIMITS.bonusCap}x (Heart Link) | ${fx(Math.min(minOf(walkPays), minOf(heartPays)))} – ${fx(Math.max(maxOf(walkPays), maxOf(heartPays)))} |
 | Volatility (std dev per spin) | medium | ${sd.toFixed(2)} |
 | Biggest single spin | ≤ ${LIMITS.roundCap}x | ${fx(maxWin)} (round cap hit ${capped} times) |
 
@@ -191,7 +191,7 @@ Base strip lengths: ${baseStrips.map((s) => s.length).join(', ')}. Free-spin str
 
 ## Feature settings
 
-- Triggers: ${TRIGGERS.walkPaws}+ paws → Doggy Park; ${TRIGGERS.heartPlates}+ food plates → Heart Link.
+- Triggers: ${TRIGGERS.walkPaws}+ paws → Doggy Park; Jerry Bonus on reel 1 + Mama Bonus on reel 5 → Heart Link (plates on reels 2-4 become its starting hearts).
 - Doggy Park (walk): spins ${JSON.stringify(WALK.spinsForPaws)}, +${WALK.retriggerSpins} spins for ${WALK.retriggerPaws}+ paws (max ${WALK.maxSpins}), Jerry roams ${WALK.stepCounts.join('/')} squares per spin (weights ${WALK.stepWeights.join('/')}), each square left becomes a sticky wild.
 - Heart Link: Jerry fills reel 1; ${HEART.respins} respins (reset on any landing); heart chance ${HEART.pHeart} on reels 2-4 (values ${HEART.values.join('/')}x, weights ${HEART.weights.join('/')}); Mama chance ${HEART.pMama} on reel 5 (x${HEART.mamaValues.join('/x')}, weights ${HEART.mamaWeights.join('/')}); only hearts joined to Jerry pay, joined Mamas multiply them.
 - Plate values: ${PLATES.values.map((v, i) => `${v}x (weight ${PLATES.weights[i]})`).join(', ')}.

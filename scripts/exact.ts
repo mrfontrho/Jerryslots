@@ -6,7 +6,7 @@
  * Run: npm run exact
  */
 import { LIMITS, PAYTABLE, TRIGGERS } from '../src/math/config';
-import { baseStrips, playHeart, playWalk, rollPlateValue } from '../src/math/engine';
+import { baseStrips, heartTriggered, playHeart, playWalk, rollPlateValue } from '../src/math/engine';
 import { seededRng } from '../src/math/rng';
 import { CELLS, PAYING, REELS, ROWS, S } from '../src/math/symbols';
 
@@ -57,24 +57,27 @@ const convolve = (dists: number[][]) => dists.reduce((acc, d) => {
 const pawDist = convolve(reelStats.map((s) => s.paw));
 const plateDist = convolve(reelStats.map((s) => s.plate));
 const pWalk = pawDist.slice(TRIGGERS.walkPaws).reduce((a, b) => a + b, 0);
-const pHeart = plateDist.slice(TRIGGERS.heartPlates).reduce((a, b) => a + b, 0);
+const hasSym = (r: number, sym: number) => windows(baseStrips[r]).filter((w) => w.includes(sym)).length / baseStrips[r].length;
+const pHeart = hasSym(0, S.JBONUS) * hasSym(REELS - 1, S.MBONUS);
+void plateDist;
 
 // Bonus averages by simulation.
 const N = Number(process.argv[2] ?? 200000);
 const rng = seededRng(12345);
 const pawW = pawDist.slice(TRIGGERS.walkPaws);
-let walkSum = 0, walkMin = Infinity, walkMax = 0, walkFloor = 0, walkCap = 0;
+let walkLow = 0, walkSq = 0, walkSum = 0, walkMin = Infinity, walkMax = 0, walkFloor = 0, walkCap = 0;
 for (let i = 0; i < N; i++) {
   const r = rng() * pWalk;
   let acc = 0, paws = TRIGGERS.walkPaws;
   for (let k = 0; k < pawW.length; k++) { acc += pawW[k]; if (r < acc) { paws = TRIGGERS.walkPaws + k; break; } }
   const w = playWalk(paws, rng, false);
-  walkSum += w.total; walkMin = Math.min(walkMin, w.rawTotal); walkMax = Math.max(walkMax, w.rawTotal);
+  walkSum += w.total; walkSq += w.total * w.total; walkMin = Math.min(walkMin, w.rawTotal); walkMax = Math.max(walkMax, w.rawTotal);
   if (w.rawTotal < LIMITS.walkFloor) walkFloor++;
+  if (w.total < 15) walkLow++;
   if (w.rawTotal > LIMITS.bonusCap) walkCap++;
 }
-// Heart Link starts from a random grid with 6+ plates: sample plate placements from the strips.
-let heartSum = 0, heartMin = Infinity, heartMax = 0, heartFloor = 0, heartCap = 0, heartN = 0;
+// Heart Link starts from a random grid with Jerry + Mama Bonus: sample placements from the strips.
+let heartSq = 0, heartSum = 0, heartMin = Infinity, heartMax = 0, heartFloor = 0, heartCap = 0, heartN = 0;
 if (pHeart <= 0) throw new Error("Heart Link can never trigger with these strips");
 while (heartN < N) {
   const grid: number[] = [];
@@ -83,11 +86,11 @@ while (heartN < N) {
     const stop = Math.floor(rng() * strip.length);
     for (let row = 0; row < ROWS; row++) grid.push(strip[(stop + row) % strip.length]);
   }
-  if (grid.filter((x) => x === S.PLATE).length < TRIGGERS.heartPlates) continue;
+  if (!heartTriggered(grid)) continue;
   heartN++;
   const values = grid.map((x) => (x === S.PLATE ? rollPlateValue(rng) : 0));
   const h = playHeart(grid, values, rng, false);
-  heartSum += h.total; heartMin = Math.min(heartMin, h.rawTotal); heartMax = Math.max(heartMax, h.rawTotal);
+  heartSum += h.total; heartSq += h.total * h.total; heartMin = Math.min(heartMin, h.rawTotal); heartMax = Math.max(heartMax, h.rawTotal);
   if (h.rawTotal < LIMITS.heartFloor) heartFloor++;
   if (h.rawTotal > LIMITS.bonusCap) heartCap++;
 }
@@ -98,8 +101,10 @@ const pct = (x: number) => (x * 100).toFixed(2) + '%';
 console.log('Base line RTP (exact, before Lucky Run and caps):', pct(lineRtp));
 for (const sym of PAYING) console.log(`   symbol ${sym}: ${pct(perSymbol[sym])}`);
 console.log(`Walk trigger: 1 in ${(1 / pWalk).toFixed(1)}   avg pay ${walkAvg.toFixed(2)}x  -> RTP ${pct(pWalk * walkAvg)}`);
+console.log(`   std dev ${Math.sqrt(walkSq / N - walkAvg * walkAvg).toFixed(1)}  below 15x ${pct(walkLow / N)}`);
 console.log(`   raw min ${walkMin.toFixed(2)}  raw max ${walkMax.toFixed(1)}  floored ${pct(walkFloor / N)}  capped ${pct(walkCap / N)}`);
 console.log(`Heart trigger: 1 in ${(1 / pHeart).toFixed(1)}   avg pay ${heartAvg.toFixed(2)}x  -> RTP ${pct(pHeart * heartAvg)}`);
+console.log(`   std dev ${Math.sqrt(heartSq / N - heartAvg * heartAvg).toFixed(1)}`);
 console.log(`   raw min ${heartMin.toFixed(2)}  raw max ${heartMax.toFixed(1)}  floored ${pct(heartFloor / N)}  capped ${pct(heartCap / N)}`);
 console.log(`Any bonus: 1 in ${(1 / (pWalk + pHeart)).toFixed(1)}`);
 console.log('Strip lengths:', baseStrips.map((s) => s.length).join(', '), ' cells', CELLS);

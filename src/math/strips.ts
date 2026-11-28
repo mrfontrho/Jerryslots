@@ -9,7 +9,7 @@ export interface StripSpec {
   stack?: number;
 }
 
-const SPECIALS = new Set<number>([S.WILD, S.PAW, S.PLATE, S.FOOD]);
+const SPECIALS = new Set<number>([S.WILD, S.PAW, S.PLATE, S.FOOD, S.JBONUS, S.MBONUS]);
 
 /**
  * Builds a fixed reel strip, like a physical reel:

@@ -121,7 +121,7 @@ export class Reels {
       if (above === undefined || below === undefined) {
         const st = this.edgeStrips?.[r];
         const pick = () => (st ? st[Math.floor(Math.random() * st.length)] : S.BONE);
-        const plain = (sym: number) => (sym === S.PLATE || sym === S.FOOD || sym === S.PAW ? S.BONE : sym);
+        const plain = (sym: number) => (sym === S.PLATE || sym === S.FOOD || sym === S.PAW || sym === S.JBONUS || sym === S.MBONUS ? S.BONE : sym);
         above = cellHtml(plain(pick()), {});
         below = cellHtml(plain(pick()), {});
       }
@@ -208,6 +208,8 @@ export class Reels {
         reels.forEach((rr) => { if (!rr.planned) rr.stopAt = t + 200 + rr.r * (turbo ? 110 : 230) + rand(-60, 70); });
       });
     }
+    // A Jerry Bonus on reel 1 means a Mama Bonus on reel 5 would start Heart Link.
+    const jerryBonusUp = [0, 1, 2, 3].some((row) => grid[row] === S.JBONUS);
     const pawsBefore = (r: number) => {
       let n = 0;
       for (let i = 0; i < r * ROWS; i++) if (grid[i] === S.PAW) n++;
@@ -270,8 +272,8 @@ export class Reels {
               rr.v = rr.V;
               rr.p -= rr.V * dt;
               if (run.holdUntil === 0 && t >= rr.stopAt) {
-                // Tease: two paws showing makes the rest of the reels spin longer.
-                if (!rr.teased && !speed.hurry && pawsBefore(rr.r) >= 2) {
+                // Tease: two paws showing, or a Jerry Bonus waiting for Mama, makes the rest spin longer.
+                if (!rr.teased && !speed.hurry && (pawsBefore(rr.r) >= 2 || (jerryBonusUp && rr.r === this.reels.length - 1))) {
                   rr.teased = true;
                   const extra = turbo ? 650 : 1300;
                   reels.forEach((o) => { if (o.r >= rr.r && !o.planned) { o.stopAt += extra; o.teased = true; } });

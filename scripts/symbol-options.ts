@@ -27,14 +27,16 @@ const catalog: { group: string; items: Item[] }[] = [
       { n: 8, name: 'Food Bowl', art: P.bowl3D(), status: 'new', note: 'Low symbol' },
       { n: 9, name: 'Leash', art: A.leashSymbol(), status: 'old', note: 'Low symbol' },
       { n: 10, name: 'Fire Hydrant', art: A.hydrantSymbol(), status: 'old', note: 'Low symbol' },
-      { n: 11, name: 'Paw scatter', art: P.paw3D(), status: 'new', note: '3+ trigger the Hungry Jerry Walk' },
-      { n: 12, name: 'Food plate', art: P.plate3D() + val('3.00'), status: 'new', note: '6+ trigger Heart Link. Shows a value; the dish changes with it (bacon, hot dog, burger, steak)' },
+      { n: 11, name: 'Paw scatter', art: P.paw3D(), status: 'new', note: '3+ trigger the Doggy Park' },
+      { n: 12, name: 'Food plate', art: P.plate3D() + val('3.00'), status: 'new', note: 'Reels 2–4 only. Shows a value; the dish changes with it (pizza, ice cream, pasta, shrimp, steak). Becomes a heart when Heart Link starts' },
+      { n: 23, name: 'Jerry Bonus', art: P.jerryBonus3D(), status: 'new', note: 'Reel 1 only. With a Mama Bonus, starts Heart Link' },
+      { n: 24, name: 'Mama Bonus', art: P.mamaBonus3D(), status: 'new', note: 'Reel 5 only. With a Jerry Bonus, starts Heart Link; Mama stays as the multiplier' },
     ],
   },
   {
     group: 'Doggy Park bonus',
     items: [
-      { n: 13, name: 'Roaming Jerry', art: P.wildOptA(), status: 'new', note: 'The wild who roams the dog park reels' },
+      { n: 13, name: 'Roaming Jerry', art: P.wildOptA(), status: 'new', note: 'The wild who roams the dog park reels; every Jerry that lands there is wild too' },
       { n: 14, name: 'Park wild', art: box(strip(P.wildOptA()) + strip(P.pawPrintsOverlay())), status: 'new', note: 'Sticky wild with paw prints, left on every square Jerry roams from' },
       { n: 15, name: 'Park scenery', art: box(`<g transform="scale(.5)">${strip(P.parkDecor3D(0))}</g><g transform="translate(100 0) scale(.5)">${strip(P.parkDecor3D(1))}</g><g transform="translate(0 100) scale(.5)">${strip(P.parkDecor3D(2))}</g><g transform="translate(100 100) scale(.5)">${strip(P.parkDecor3D(3))}</g>`), status: 'new', note: 'Bush, tulips, daisies, tree: scenery on the park reels, pays nothing' },
     ],
@@ -44,7 +46,7 @@ const catalog: { group: string; items: Item[] }[] = [
     items: [
       { n: 16, name: 'Tall Jerry wild', art: `<div class="tall">${A.jerryTall()}</div>`, status: 'old', note: 'Fills all of reel 1 for the whole bonus' },
       { n: 17, name: 'Heart with value', art: P.ooh3D(true) + val('2.00'), status: 'new', note: 'Lands on reels 2–4; joined hearts pay their value' },
-      { n: 18, name: 'Mama multiplier', art: A.mamaTile(5), status: 'old', note: 'Lands on reel 5 with x2, x3, x5 or x10' },
+      { n: 18, name: 'Mama multiplier', art: A.mamaTile(5), status: 'old', note: 'The Mama Bonus becomes Mama with x2, x3 or x4' },
     ],
   },
   {

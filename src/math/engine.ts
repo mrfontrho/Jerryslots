@@ -83,7 +83,7 @@ function applyLuckyRun(grid: number[], rng: Rng): LuckyRun | null {
 }
 
 /* ------------------------------------------------------------------ */
-/* Bonus 1: Hungry Jerry Walk                                          */
+/* Bonus 1: Doggy Park                                                */
 /* ------------------------------------------------------------------ */
 
 export interface WalkSpin {
@@ -93,6 +93,7 @@ export interface WalkSpin {
   to: number; // Jerry's cell after eating (same as from if no food)
   path: number[]; // cells he walked through this spin (they become crumb wilds)
   crumbs: number[]; // every crumb wild on the reels after this spin's walk (they never go away)
+  jerryWilds: number[]; // Jerry symbols that landed this spin and turned wild (this spin only)
   ate: boolean;
   boost: number; // multiplier gained from the treat (0 if none eaten)
   multiplier: number; // multiplier in effect for this spin's wins
@@ -158,6 +159,9 @@ export function playWalk(paws: number, rng: Rng, details = true): WalkResult {
     sticky.delete(pos);
     for (const c of sticky) finalGrid[c] = S.WILD;
     finalGrid[pos] = S.WILD;
+    // Every Jerry that lands on the park reels is wild for that spin.
+    const jerryWilds: number[] = [];
+    for (let i = 0; i < CELLS; i++) if (finalGrid[i] === S.JERRY) { finalGrid[i] = S.WILD; jerryWilds.push(i); }
 
     let extra = 0;
     if (count(finalGrid, S.PAW) >= WALK.retriggerPaws && played + spinsLeft < WALK.maxSpins) {
@@ -170,7 +174,7 @@ export function playWalk(paws: number, rng: Rng, details = true): WalkResult {
     if (wins) for (const w of wins) w.pay *= mult;
     rawTotal += win;
     if (details) {
-      spins.push({ grid, stops, from, to: pos, path, ate, boost, multiplier: mult, crumbs: [...sticky], finalGrid, wins: wins!, win, extraSpins: extra, spinsLeft });
+      spins.push({ grid, stops, from, to: pos, path, ate, boost, multiplier: mult, crumbs: [...sticky], jerryWilds, finalGrid, wins: wins!, win, extraSpins: extra, spinsLeft });
     }
   }
   const total = Math.min(LIMITS.bonusCap, Math.max(LIMITS.walkFloor, rawTotal));
@@ -192,7 +196,8 @@ export interface HeartStep {
 
 export interface HeartResult {
   kind: 'heart';
-  initial: { cell: number; value: number; jackpot: number }[]; // trigger plates on reels 2-4 become hearts
+  initial: { cell: number; value: number; jackpot: number }[]; // plates on reels 2-4 become hearts
+  initialMama: { cell: number; value: number }[]; // the Mama Bonus on reel 5 becomes Mama with a multiplier
   steps: HeartStep[];
   types: number[]; // final board
   values: number[];
@@ -240,6 +245,7 @@ export function playHeart(grid: number[], plateValues: number[], rng: Rng, detai
   for (let row = 0; row < ROWS; row++) types[row] = HL_JERRY;
   const jackpots = new Array<number>(CELLS).fill(-1);
   const initial: { cell: number; value: number; jackpot: number }[] = [];
+  const initialMama: { cell: number; value: number }[] = [];
   for (let i = 0; i < CELLS; i++) {
     if (grid[i] === S.PLATE && isHeartCol(i)) {
       const jp = plateJackpot(plateValues[i]);
@@ -247,11 +253,15 @@ export function playHeart(grid: number[], plateValues: number[], rng: Rng, detai
       values[i] = jp >= 0 ? 0 : plateValues[i];
       jackpots[i] = jp;
       initial.push({ cell: i, value: values[i], jackpot: jp });
+    } else if (grid[i] === S.MBONUS && isMamaCol(i)) {
+      const m = rollMamaMultiplier(rng);
+      types[i] = HL_MAMA; values[i] = m;
+      initialMama.push({ cell: i, value: m });
     }
   }
   const steps: HeartStep[] = [];
   let respins = HEART.respins;
-  const open = () => types.some((t, i) => t === HL_EMPTY && (isHeartCol(i) || isMamaCol(i)));
+  const open = () => types.some((t, i) => t === HL_EMPTY && (isHeartCol(i) || (HEART.pMama > 0 && isMamaCol(i))));
   while (respins > 0 && open()) {
     const landed: { cell: number; type: number; value: number; jackpot: number }[] = [];
     for (let i = ROWS; i < CELLS; i++) {
@@ -283,7 +293,17 @@ export function playHeart(grid: number[], plateValues: number[], rng: Rng, detai
   const mamaMultiplier = mamaSum > 0 ? mamaSum : 1;
   const rawTotal = heartSum * mamaMultiplier;
   const total = Math.min(LIMITS.bonusCap, Math.max(LIMITS.heartFloor, rawTotal));
-  return { kind: 'heart', initial, steps, types, values, jackpots, wonJackpots, connected, order, heartSum, mamaMultiplier, rawTotal, total };
+  return { kind: 'heart', initial, initialMama, steps, types, values, jackpots, wonJackpots, connected, order, heartSum, mamaMultiplier, rawTotal, total };
+}
+
+/** Heart Link starts when a Jerry Bonus (reel 1) and a Mama Bonus (reel 5) land together. */
+export function heartTriggered(grid: ArrayLike<number>): boolean {
+  let jerry = false, mama = false;
+  for (let row = 0; row < ROWS; row++) {
+    if (grid[row] === S.JBONUS) jerry = true;
+    if (grid[(REELS - 1) * ROWS + row] === S.MBONUS) mama = true;
+  }
+  return jerry && mama;
 }
 
 /* ------------------------------------------------------------------ */
@@ -316,9 +336,8 @@ export function playRound(rng: Rng, details = true): RoundResult {
   const baseWin = evaluateWays(grid, undefined, wins);
 
   const paws = count(grid, S.PAW);
-  const plates = count(grid, S.PLATE);
   const walk = paws >= TRIGGERS.walkPaws ? playWalk(paws, rng, details) : null;
-  const heart = plates >= TRIGGERS.heartPlates ? playHeart(grid, plateValues, rng, details) : null;
+  const heart = heartTriggered(grid) ? playHeart(grid, plateValues, rng, details) : null;
 
   const raw = baseWin + (walk?.total ?? 0) + (heart?.total ?? 0);
   const total = Math.min(LIMITS.roundCap, raw);
@@ -339,7 +358,7 @@ export function isBuyRound(r: RoundResult, kind: BuyKind): boolean {
 
 /**
  * A bought bonus is an ordinary paid spin that happens to trigger the chosen bonus
- * (for the Walk, exactly 3 paws and 6 free spins). We search seeded spins quickly, then
+ * (for Doggy Park, exactly 3 paws and 6 free spins). We search seeded spins quickly, then
  * replay the winning seed with full details so what you see is that exact spin.
  */
 export function playBuyRound(kind: BuyKind, rng: Rng): RoundResult {

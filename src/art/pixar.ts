@@ -709,6 +709,30 @@ export function mamaTilePx(mult: number): string {
     <text x="100" y="183" text-anchor="middle" font-size="32" font-weight="800" fill="#fff" font-family="var(--font-display, Fredoka), sans-serif">x${mult}</text></g>`);
 }
 
+/** Heart Link bonus symbol for reel 1: happy Jerry in a gold-ringed heart medallion. */
+export function jerryBonus3D(): string {
+  return svg(`
+    <ellipse cx="100" cy="190" rx="66" ry="7" fill="#5a1020" opacity=".25" filter="url(#pxB3)"/>
+    <circle cx="100" cy="92" r="86" fill="url(#pxGold)" stroke="#a05a00" stroke-width="5"/>
+    <circle cx="100" cy="92" r="72" fill="#e8365d"/>
+    <circle cx="100" cy="92" r="72" fill="url(#pxPink)" opacity=".55"/>
+    <g fill="#ff9ab4" opacity=".7"><path d="M40 60 c0-8 12-8 12 0 c0-8 12-8 12 0 c0 8-12 14-12 18 c0-4-12-10-12-18Z"/><path d="M140 120 c0-7 10-7 10 0 c0-7 10-7 10 0 c0 7-10 12-10 16 c0-4-10-9-10-16Z"/></g>
+    <g transform="translate(13 6) scale(.74)">${jerryHead34('joy')}</g>
+    ${banner('BONUS', 158)}
+    <ellipse cx="66" cy="34" rx="30" ry="11" fill="#fff" opacity=".45" filter="url(#pxB3)" transform="rotate(-25 66 34)"/>`, '0 0 200 200', 'bonus-sym');
+}
+
+/** Heart Link bonus symbol for reel 5: Mama in a pink medallion. */
+export function mamaBonus3D(): string {
+  return svg(`
+    <ellipse cx="100" cy="190" rx="66" ry="7" fill="#5a1020" opacity=".25" filter="url(#pxB3)"/>
+    <circle cx="100" cy="92" r="86" fill="url(#pxGold)" stroke="#a05a00" stroke-width="5"/>
+    <circle cx="100" cy="92" r="72" fill="url(#pxPink)"/>
+    <g transform="translate(26 8) scale(.74)">${mamaFace3D()}</g>
+    ${banner('BONUS', 158)}
+    <ellipse cx="66" cy="34" rx="30" ry="11" fill="#fff" opacity=".45" filter="url(#pxB3)" transform="rotate(-25 66 34)"/>`, '0 0 200 200', 'bonus-sym');
+}
+
 /** Jerry's head for the "Jers!" peek (3/4 view, happy). */
 export function jerryPeekPx(): string {
   return svg(jerryHead34('joy'), '20 20 200 170', 'jerry-peek');
