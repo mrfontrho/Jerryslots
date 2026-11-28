@@ -204,15 +204,15 @@ export interface HeartStep {
 export interface HeartResult {
   kind: 'heart';
   initial: { cell: number; value: number; jackpot: number }[]; // plates on reels 2-4 become hearts (value before Mama)
-  initialMama: MamaLanding | null; // the Mama Bonus that started the bonus: multiplies the starting hearts
-  startValues: number[]; // heart values after the starting Mama
+  initialMama: MamaLanding | null; // always null: the Mama Bonus that starts the bonus doesn't multiply
+  startValues: number[]; // starting heart values (the plates)
   steps: HeartStep[];
   types: number[]; // final board
   values: number[];
   jackpots: number[]; // jackpot tier on each heart, or -1
   wonJackpots: number[]; // tiers of the jackpot hearts on the final board, left to right
   collected: number[]; // every heart on the final board, left to right (they all pay)
-  mamaCount: number; // how many times Mama landed (the trigger included)
+  mamaCount: number; // how many times Mama landed on a respin
   heartSum: number; // sum of every heart value at the end
   rawTotal: number;
   total: number; // after floor and cap
@@ -237,8 +237,8 @@ export function rollMamaMultiplier(rng: Rng): number {
 
 /**
  * Heart Link: Jerry fills reel 1. Hearts with values land on reels 2-4 and stick. Whenever Mama
- * lands on reel 5 (the Mama Bonus that started it, then on any respin) she expands, shows a
- * multiplier and multiplies every heart value on the board before the next spin. When the
+ * lands on reel 5 on a respin (at random, and always when the hearts fill reels 2-4) she expands,
+ * shows a multiplier and multiplies every heart value on the board before the next spin. When the
  * respins run out, every heart pays its value. Jackpot hearts pay their jackpot (not multiplied).
  */
 export function playHeart(grid: number[], plateValues: number[], rng: Rng, details = true): HeartResult {
@@ -261,12 +261,9 @@ export function playHeart(grid: number[], plateValues: number[], rng: Rng, detai
   }
   const multiplyAll = (m: number) => { for (let i = 0; i < CELLS; i++) if (types[i] === HL_HEART && jackpots[i] < 0) values[i] *= m; };
   let mamaCount = 0;
-  let initialMama: MamaLanding | null = null;
-  if (mamaCell >= 0) {
-    initialMama = { cell: mamaCell, mult: rollMamaMultiplier(rng) };
-    multiplyAll(initialMama.mult);
-    mamaCount++;
-  }
+  // The Mama Bonus that starts Heart Link only triggers it; Mama multiplies when she lands on a respin.
+  const initialMama: MamaLanding | null = null;
+  void mamaCell;
   const startValues = values.slice();
   const steps: HeartStep[] = [];
   let respins = HEART.respins;
@@ -291,7 +288,8 @@ export function playHeart(grid: number[], plateValues: number[], rng: Rng, detai
       multiplyAll(mama.mult);
       mamaCount++;
     }
-    respins = landed.length || mama ? HEART.respins : respins - 1;
+    // New hearts reset the respins; Mama resets them too only if HEART.mamaResets is on.
+    respins = landed.length || (mama && HEART.mamaResets) ? HEART.respins : respins - 1;
     if (details) steps.push({ landed, mama, boardFull, values: values.slice(), respinsLeft: respins });
   }
   const collected = heartsOnBoard(types);

@@ -47,7 +47,7 @@ export const BASE_STRIPS: StripSpec[] = [
 /** Dog Park free-spin strips. Jerry and the wilds he leaves are the only wilds; S.FOOD here is
  * non-paying park scenery (bushes and flowers) that keeps the pays in check. */
 const WALK_REEL: StripSpec = {
-  counts: { [S.JERRY]: 6, [S.MAMA]: 3, [S.VEST]: 4, [S.OOH]: 4, [S.BONE]: 32, [S.BALL]: 32, [S.BOWL]: 34, [S.LEASH]: 34, [S.HYDRANT]: 41, [S.PAW]: 1, [S.FOOD]: 304 },
+  counts: { [S.JERRY]: 6, [S.MAMA]: 3, [S.VEST]: 4, [S.OOH]: 4, [S.BONE]: 32, [S.BALL]: 32, [S.BOWL]: 34, [S.LEASH]: 34, [S.HYDRANT]: 41, [S.PAW]: 1, [S.FOOD]: 330 },
 };
 export const WALK_STRIPS: StripSpec[] = [WALK_REEL, WALK_REEL, WALK_REEL, WALK_REEL, WALK_REEL];
 
@@ -78,19 +78,20 @@ export const WALK = {
 
 export const HEART = {
   respins: 3,
-  pHeart: 0.125, // chance an empty square on reels 2-4 lands an Ooh La La heart on a respin
-  values: [1, 2], // heart values (multiple of bet)...
+  pHeart: 0.115, // chance an empty square on reels 2-4 lands an Ooh La La heart on a respin
+  values: [0.5, 1], // heart values (multiple of bet)...
   weights: [85, 15], // ...and how likely each one is
   // Hearts fill reels 2-4 (a full board) in about 1 in 8 Heart Links.
-  // Mama: the Mama Bonus that starts the bonus counts as her first landing; after that she can
-  // land on reel 5 on any respin. Each time she expands and multiplies every heart on the board.
-  pMama: 0.042, // chance Mama lands on a respin (she always lands when hearts fill reels 2-4)
+  // Mama: the Mama Bonus that starts the bonus only triggers it. Mama lands on reel 5 on respins
+  // (about 1.6 times a bonus, none guaranteed except on a full board) and multiplies every heart.
+  pMama: 0.12, // chance Mama lands on a respin (she always lands when hearts fill reels 2-4)
+  mamaResets: true, // does Mama landing reset the respins (like a new heart does)?
   mamaValues: [2, 3, 5, 10],
-  mamaWeights: [90, 8, 1.5, 0.5],
+  mamaWeights: [95, 4, 0.8, 0.2],
 };
 
 export const LUCKY = {
-  chance: 1 / 77, // base-game spins where Jerry dashes across
+  chance: 1 / 100, // base-game spins where Jerry dashes across
   wildCounts: [1, 2, 3],
   wildWeights: [45, 40, 15],
   placementTries: 30,
@@ -124,8 +125,8 @@ export const LIMITS = {
  * a spin divided by the 95% RTP target. `npm run sim` re-measures them.
  */
 export const BUY = {
-  walk: 36.0,
-  heart: 37.0,
+  walk: 33.6,
+  heart: 43.2,
 };
 
 /** Free-play bet steps in credits. */

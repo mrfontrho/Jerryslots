@@ -146,7 +146,7 @@ export class Game {
         <button class="install-chip" data-act="install" hidden>Install app</button>
         <div class="portraits">
           <div class="portrait jerry">${svgWrap(jerryFace('happy'))}</div>
-          <div class="track-wrap"><div class="track"><i></i></div><div class="label">Run to Mama!</div></div>
+          <div class="track-wrap"><div class="track"><i></i></div><div class="label">Run to Mama!</div><div class="track-note"><span class="long">Fill the bar to guarantee a Mama multiplier!</span><span class="short">Full bar = guaranteed Mama!</span></div></div>
           <div class="portrait mama">${svgWrap(mamaFace())}</div>
         </div>
       </section>
@@ -275,7 +275,7 @@ export class Game {
     const fixed = h('.top') + h('.jackpots') + h('.winbar') + h('.controls');
     // Space above the reels: Jerry in the base game; counters in the Walk; counters + portraits in Heart Link.
     const mode = game.dataset.mode;
-    const stageMin = mode === 'heart' ? 112 : mode === 'walk' ? 54 : 64;
+    const stageMin = mode === 'heart' ? 130 : mode === 'walk' ? 54 : 64;
     const machineExtra = 16 + 10; // frame padding + its drop shadow
     const gaps = gap * 5;
     const byHeight = (game.clientHeight - pad - fixed - stageMin - machineExtra - gaps) / 4;
@@ -983,8 +983,8 @@ export class Game {
       <div class="art pair"><div>${svgWrap(jerryFace('happy'))}</div><div>${svgWrap(mamaFace())}</div></div>
       <h2>HEART LINK</h2>
       <p><b>Mama's here, and she's bringing the love!</b></p>
-      <p>Jerry fills reel 1. Ooh La La hearts with values land on reels 2, 3 and 4 and stick. Whenever Mama lands on reel 5 she expands and <b>multiplies every heart on screen</b> by x${HEART.mamaValues.join(', x')}. She can land again and again! When the respins run out, every heart pays.</p>
-      <p>Every heart moves Jerry closer to Mama. <b>Fill every heart square and Mama is guaranteed to land!</b></p>
+      <p>Jerry fills reel 1. Ooh La La hearts with values land on reels 2, 3 and 4 and stick. On any respin Mama may land on reel 5: she expands and <b>multiplies every heart on screen</b> by x${HEART.mamaValues.join(', x')}, and she can land again and again! When the respins run out, every heart pays.</p>
+      <p>Every heart moves Jerry closer to Mama. <b>Fill the bar with hearts and Mama is guaranteed to land!</b></p>
       <p class="fineprint">${HEART.respins} respins, and anything new resets them.</p>
       <button class="btn" data-close>Bring on the love!</button>`);
 
@@ -1102,8 +1102,8 @@ export class Game {
     await this.modal(`
       <div class="art pair${bigLove ? ' love' : ''}"><div>${svgWrap(jerryFace('happy'))}</div><div>${svgWrap(mamaFace())}</div></div>
       ${bigLove ? '<div class="love-say">Mama loves you very much</div>' : ''}
-      <h2>${heart.mamaCount >= 2 ? 'SO MUCH LOVE!' : 'LOVE YOU, JERS!'}</h2>
-      <p>Mama showed up <b>${heart.mamaCount}</b> time${heart.mamaCount === 1 ? '' : 's'} and multiplied the hearts.</p>
+      <h2>${heart.mamaCount >= 2 ? 'SO MUCH LOVE!' : heart.mamaCount === 1 ? 'LOVE YOU, JERS!' : 'HEARTS FOR JERRY!'}</h2>
+      <p>${heart.mamaCount > 0 ? `Mama showed up <b>${heart.mamaCount}</b> time${heart.mamaCount === 1 ? '' : 's'} and multiplied the hearts.` : 'Mama didn\u2019t make it this time, but every heart still pays.'}</p>
       <div class="bigwin" data-c>0.00</div>
       ${toppedUp ? `<p>Mama topped it up to the ${LIMITS.heartFloor}x minimum!</p>` : ''}
       ${capped ? `<p>Bonus maximum of ${LIMITS.bonusCap}x reached!</p>` : ''}
@@ -1332,8 +1332,8 @@ export class Game {
         <div class="pay-item"><div class="pi-art">${cachedArt(S.PLATE, { dish: 'filet' })}</div><div class="pi-pays">Food plates land on reels 2\u20134 and show their value: ${plateList}. They become hearts when Heart Link starts.</div></div>
         <ul><li>Jerry fills all of reel 1 as a wild for the whole bonus. Plates on reels 2\u20134 turn into Ooh La La hearts worth their value.</li>
         <li>Hearts worth ${HEART.values.map((v) => fmt(v * bet)).join(' or ')} land on reels 2, 3 and 4 and stick. You get ${HEART.respins} respins, and anything new resets them.</li>
-        <li>The Mama Bonus that started the bonus is Mama\u2019s first visit, and she can land on reel 5 on any respin after that. Each time, she expands over reel 5, shows a multiplier of x${HEART.mamaValues.join(', x')}, and every heart on screen is multiplied before the next spin. Multipliers stack when she comes back. She usually visits 1 to 3 times.</li>
-        <li>Every heart moves Jerry along the track toward Mama. If the hearts fill every square of reels 2\u20134, Mama is guaranteed to land and multiply them.</li>
+        <li>The Mama Bonus starts the bonus but doesn\u2019t multiply. During the respins Mama can land on reel 5 (about 1.6 times a bonus on average, and some bonuses she doesn\u2019t come at all). Each time, she expands over reel 5, shows a multiplier of x${HEART.mamaValues.join(', x')}, and every heart on screen is multiplied before the next spin. Multipliers stack when she comes back.</li>
+        <li>Every heart moves Jerry along the track toward Mama. Fill the bar (every square of reels 2\u20134) and Mama is guaranteed to land and multiply them.</li>
         <li>When the respins run out, every heart on the board pays its value.</li>
         <li>Heart Link pays at least ${LIMITS.heartFloor}x your bet.</li></ul>
         <h3>Jackpots</h3>
