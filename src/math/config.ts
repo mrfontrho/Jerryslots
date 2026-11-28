@@ -38,9 +38,10 @@ export const BASE_STRIPS: StripSpec[] = [
   baseReel(0, 2, 8, 1),
 ];
 
-/** Hungry Jerry Walk free-spin strips (Jerry is the only wild here). */
+/** Dog Park free-spin strips. Jerry and the wilds he leaves are the only wilds; S.FOOD here is
+ * non-paying park scenery (bushes and flowers) that keeps the pays in check. */
 const WALK_REEL: StripSpec = {
-  counts: { [S.JERRY]: 3, [S.MAMA]: 3, [S.VEST]: 4, [S.OOH]: 4, [S.BONE]: 32, [S.BALL]: 32, [S.BOWL]: 34, [S.LEASH]: 34, [S.HYDRANT]: 41, [S.PAW]: 1, [S.FOOD]: 4 },
+  counts: { [S.JERRY]: 3, [S.MAMA]: 3, [S.VEST]: 4, [S.OOH]: 4, [S.BONE]: 32, [S.BALL]: 32, [S.BOWL]: 34, [S.LEASH]: 34, [S.HYDRANT]: 41, [S.PAW]: 1, [S.FOOD]: 62 },
 };
 export const WALK_STRIPS: StripSpec[] = [WALK_REEL, WALK_REEL, WALK_REEL, WALK_REEL, WALK_REEL];
 
@@ -62,13 +63,10 @@ export const WALK = {
   retriggerPaws: 2, // paws needed during free spins for extra spins
   retriggerSpins: 2,
   maxSpins: 30,
-  maxMultiplier: 25,
-  // Each spin Jerry wanders 0, 1 or 2 squares at random; every square he leaves becomes a
-  // sticky wild for the rest of the bonus. A treat right next to him gets eaten.
+  // Each spin Jerry roams 0, 1 or 2 squares at random; every square he leaves becomes a
+  // sticky wild for the rest of the bonus (so each spin adds 0-2 wilds).
   stepCounts: [0, 1, 2],
-  stepWeights: [81, 15, 4],
-  treatBoosts: [1, 2, 3], // multiplier gained per treat eaten...
-  treatWeights: [55, 28, 17], // ...and how likely each one is
+  stepWeights: [60, 30, 10],
 };
 
 export const HEART = {
@@ -82,7 +80,7 @@ export const HEART = {
 };
 
 export const LUCKY = {
-  chance: 1 / 85, // base-game spins where Jerry dashes across
+  chance: 1 / 77, // base-game spins where Jerry dashes across
   wildCounts: [1, 2, 3],
   wildWeights: [45, 40, 15],
   placementTries: 30,
@@ -117,7 +115,7 @@ export const LIMITS = {
  * a spin divided by the 95% RTP target. `npm run sim` re-measures them.
  */
 export const BUY = {
-  walk: 39.3,
+  walk: 38.4,
   heart: 38.2,
 };
 

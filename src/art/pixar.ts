@@ -713,3 +713,44 @@ export function mamaTilePx(mult: number): string {
 export function jerryPeekPx(): string {
   return svg(jerryHead34('joy'), '20 20 200 170', 'jerry-peek');
 }
+
+/* ------------------------------------------------------------------ */
+/* Dog Park bonus: park scenery (non-paying) and paw-print wilds        */
+/* ------------------------------------------------------------------ */
+
+/** Park scenery on the Dog Park reels: pays nothing (four looks). */
+export function parkDecor3D(variant: number): string {
+  const v = ((variant % 4) + 4) % 4;
+  const art = [
+    // round bush with flowers
+    `<ellipse cx="100" cy="170" rx="66" ry="9" fill="#1f5a14" opacity=".25" filter="url(#pxB3)"/>
+     <circle cx="64" cy="118" r="36" fill="#3fa63a"/><circle cx="136" cy="118" r="36" fill="#3fa63a"/><circle cx="100" cy="96" r="44" fill="#52bf47"/>
+     <circle cx="100" cy="132" r="40" fill="#47b03f"/><ellipse cx="86" cy="76" rx="22" ry="12" fill="#9be887" opacity=".6" filter="url(#pxB3)"/>
+     <g fill="#ff8fb1"><circle cx="72" cy="104" r="7"/><circle cx="118" cy="88" r="7"/><circle cx="130" cy="126" r="7"/><circle cx="92" cy="138" r="7"/></g>
+     <g fill="#ffd23a"><circle cx="72" cy="104" r="2.6"/><circle cx="118" cy="88" r="2.6"/><circle cx="130" cy="126" r="2.6"/><circle cx="92" cy="138" r="2.6"/></g>`,
+    // tulips
+    `<ellipse cx="100" cy="172" rx="58" ry="8" fill="#1f5a14" opacity=".25" filter="url(#pxB3)"/>
+     ${[[70, '#ff5a6a'], [100, '#ffd23a'], [130, '#b98cff']].map(([x, c]) => `<path d="M${x} 168 C${x} 140 ${x} 120 ${x} 100" stroke="#3f9a3a" stroke-width="6" fill="none"/>
+       <path d="M${x} 150 C${(x as number) - 18} 140 ${(x as number) - 20} 128 ${(x as number) - 14} 120 C${(x as number) - 6} 132 ${x} 140 ${x} 150Z" fill="#52bf47"/>
+       <path d="M${(x as number) - 14} 100 C${(x as number) - 16} 76 ${(x as number) - 8} 66 ${x} 72 C${(x as number) + 8} 66 ${(x as number) + 16} 76 ${(x as number) + 14} 100 C${(x as number) + 8} 108 ${(x as number) - 8} 108 ${(x as number) - 14} 100Z" fill="${c}"/>
+       <path d="M${(x as number) - 8} 84 C${(x as number) - 6} 76 ${(x as number) - 2} 74 ${x} 76" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>`).join('')}`,
+    // daisy patch on grass
+    `<ellipse cx="100" cy="150" rx="74" ry="26" fill="#6fd04a"/><ellipse cx="100" cy="146" rx="66" ry="20" fill="#8fe06a"/>
+     ${[[70, 128], [112, 118], [136, 140], [88, 150]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="0" cy="-11" rx="5" ry="10" fill="#fff" transform="rotate(${a})"/>`).join('')}<circle r="6" fill="#ffd23a"/></g>`).join('')}
+     <path d="M40 150 l4 -12 M150 156 l3 -10 M120 160 l-2 -12" stroke="#3f9a3a" stroke-width="3" stroke-linecap="round"/>`,
+    // little tree
+    `<ellipse cx="100" cy="176" rx="50" ry="7" fill="#1f5a14" opacity=".25" filter="url(#pxB3)"/>
+     <rect x="91" y="112" width="18" height="62" rx="6" fill="#8a5a2b"/><path d="M96 120 v46" stroke="#b07a44" stroke-width="3" opacity=".7"/>
+     <circle cx="100" cy="76" r="46" fill="#3fa63a"/><circle cx="70" cy="96" r="28" fill="#47b03f"/><circle cx="130" cy="96" r="28" fill="#47b03f"/>
+     <ellipse cx="84" cy="56" rx="22" ry="12" fill="#9be887" opacity=".6" filter="url(#pxB3)"/>
+     <g fill="#e8343f"><circle cx="78" cy="80" r="5"/><circle cx="118" cy="66" r="5"/><circle cx="124" cy="100" r="5"/></g>`,
+  ][v];
+  return svg(art);
+}
+
+/** Muddy paw prints left on a square Jerry roamed through (overlay on the wild). */
+export function pawPrintsOverlay(): string {
+  const paw = (x: number, y: number, r: number) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(.22)" fill="#7a4a22" opacity=".85">
+    <ellipse cx="0" cy="10" rx="30" ry="25"/><ellipse cx="-34" cy="-20" rx="12" ry="15" transform="rotate(-20 -34 -20)"/><ellipse cx="-12" cy="-38" rx="12" ry="16"/><ellipse cx="12" cy="-38" rx="12" ry="16"/><ellipse cx="34" cy="-20" rx="12" ry="15" transform="rotate(20 34 -20)"/></g>`;
+  return svg(`${paw(36, 150, -20)}${paw(70, 176, 10)}${paw(150, 156, 25)}${paw(176, 132, -10)}`);
+}

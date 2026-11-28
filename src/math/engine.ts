@@ -129,10 +129,10 @@ export function playWalk(paws: number, rng: Rng, details = true): WalkResult {
   let played = 0;
   let pos = randInt(rng, CELLS);
   const startCell = pos;
-  let mult = 1;
+  const mult = 1;
   let rawTotal = 0;
   const spins: WalkSpin[] = [];
-  // Crumb wilds stay on the reels for the rest of the bonus.
+  // Park wilds stay on the reels for the rest of the bonus.
   const sticky = new Set<number>();
 
   while (spinsLeft > 0) {
@@ -141,26 +141,18 @@ export function playWalk(paws: number, rng: Rng, details = true): WalkResult {
     const { grid, stops } = spinReels(walkStrips, rng);
     const finalGrid = grid.slice();
     const from = pos;
-    // Jerry wanders 0, 1 or 2 squares at random. Every square he leaves becomes a sticky wild.
-    // If a treat is right next to him he goes for it, and stops to eat.
+    // Jerry roams the dog park: each spin he trots 0, 1 or 2 squares in a random direction
+    // (preferring squares that aren't wild yet), and every square he leaves becomes a sticky wild.
     const steps = WALK.stepCounts[pickWeighted(rng, WALK.stepWeights)];
     const path: number[] = [];
-    let ate = false;
-    let boost = 0;
+    const ate = false;
+    const boost = 0;
     for (let k = 0; k < steps; k++) {
       const nbrs = neighbours(pos);
-      const food = nbrs.filter((n) => grid[n] === S.FOOD);
       const fresh = nbrs.filter((n) => !sticky.has(n) && !path.includes(n));
-      const pool = food.length ? food : fresh.length ? fresh : nbrs;
-      const next = pool[randInt(rng, pool.length)];
+      const pool = fresh.length ? fresh : nbrs;
       path.push(pos);
-      pos = next;
-      if (grid[pos] === S.FOOD) {
-        ate = true;
-        boost = WALK.treatBoosts[pickWeighted(rng, WALK.treatWeights)];
-        mult = Math.min(WALK.maxMultiplier, mult + boost);
-        break;
-      }
+      pos = pool[randInt(rng, pool.length)];
     }
     for (const c of path) sticky.add(c);
     sticky.delete(pos);

@@ -1,7 +1,7 @@
-import { BREEDS, DEFS, crumbsOverlay, dogRunning, jerryRunning, pawIcon } from './art/art';
+import { BREEDS, DEFS, dogRunning, jerryRunning, pawIcon } from './art/art';
 import { PARK_SCENE } from './art/park';
 import {
-  Mood, jerryHead34, jerryPeekPx, jerrySitting, jerryTallPx, mamaFace3D, mamaTilePx, ooh3D, wildBadge,
+  Mood, jerryHead34, jerryPeekPx, jerrySitting, jerryTallPx, mamaFace3D, mamaTilePx, ooh3D, pawPrintsOverlay, wildBadge,
 } from './art/pixar';
 
 /* Pixar-style art for everything the game draws. */
@@ -32,7 +32,7 @@ const QUIPS_IDLE = [
   'Treats aren’t free, you know.',
   'Mama says I’m a good boy.',
   'Find my Ooh La La!',
-  'Three paws = snack time.',
+  'Three paws = dog park time!',
   'Six plates and Mama comes!',
 ];
 const QUIPS_WIN = ['Bills: paid!', 'Kibble money!', 'Good boy points!', 'Wag wag wag!', 'Ooh la la!'];
@@ -351,7 +351,7 @@ export class Game {
     sound.spinStart();
 
     const result = buy ? playBuyRound(buy, rng) : this.nextRound();
-    if (buy) this.setWinbar(buy === 'walk' ? 'Bought: Hungry Jerry Walk!' : 'Bought: Heart Link!');
+    if (buy) this.setWinbar(buy === 'walk' ? 'Bought: Doggy Park!' : 'Bought: Heart Link!');
     const info = this.baseInfo(result.plateValues);
     // On a Lucky Run the reels keep spinning while the dog-park pack runs through.
     let releaseHold = () => {};
@@ -394,7 +394,7 @@ export class Game {
       const trigCells = [...Array(CELLS).keys()].filter((i) => (result.walk && result.grid[i] === S.PAW) || (result.heart && result.grid[i] === S.PLATE));
       this.reels.showWins(trigCells);
       sound.special();
-      await this.victoryLap(result.walk ? 'SNACK TIME!' : 'MAMA’S HERE!');
+      await this.victoryLap(result.walk ? 'TO THE DOG PARK!' : 'MAMA’S HERE!');
       this.reels.clearWins();
     }
     if (result.walk) await this.walkBonus(result.walk, bet);
@@ -641,7 +641,7 @@ export class Game {
   }
 
   /* ------------------------------------------------------------ */
-  /* Bonus 1: Hungry Jerry Walk                                    */
+  /* Bonus 1: Doggy Park (internally "walk")                      */
   /* ------------------------------------------------------------ */
 
   private featureBar(items: { k: string; v: string; id: string }[]) {
@@ -663,43 +663,42 @@ export class Game {
     setTimeout(() => f.remove(), 1200);
   }
 
+  /** The Dog Park bonus (internally "walk"): Jerry roams the park leaving 0-2 sticky wilds a spin. */
   private async walkBonus(walk: WalkResult, bet: number): Promise<number> {
     await this.modal(`
       <div class="art">${wildSymbol()}</div>
-      <h2>HUNGRY JERRY WALK</h2>
+      <h2>DOGGY PARK</h2>
       <p><b>${walk.startSpins} free spins!</b></p>
-      <p>Jerry is a walking wild. Each spin he wanders 0, 1 or 2 squares at random, and every square he leaves becomes a <b>crumb wild that stays for the whole bonus</b>. If a treat is right next to him, he goes for it. Every treat adds <b>+1, +2 or +3</b> to his appetite multiplier (up to x${WALK.maxMultiplier}), and it multiplies <b>every</b> win.</p>
-      <button class="btn" data-close>Let’s eat!</button>`, undefined, this.autoLeft > 0 ? 2500 : 0);
+      <p>Jerry is off the leash and roaming the dog park as a wild. Each spin he romps 0, 1 or 2 squares in a random direction, and every square he leaves becomes a <b>sticky wild that stays for the whole bonus</b>. The more he roams, the more wilds pile up.</p>
+      <button class="btn" data-close>Off the leash!</button>`, undefined, this.autoLeft > 0 ? 2500 : 0);
 
     const game = this.root.querySelector('.game') as HTMLElement;
     game.dataset.mode = 'walk';
     this.refit();
     sound.startMusic('walk');
     let total = 0;
-    let treats = 0;
     this.featureBar([
       { k: 'Free spin', v: `0 / ${walk.startSpins}`, id: 'spin' },
-      { k: 'Appetite', v: 'x1', id: 'mult' },
-      { k: 'Crumb wilds', v: '0', id: 'crumbs' },
+      { k: 'Park wilds', v: '0', id: 'crumbs' },
       { k: 'Bonus win', v: fmt(0), id: 'win' },
     ]);
-    this.setWinbar('Jerry is hungry...');
+    this.setWinbar('Jerry is off the leash!');
     // Neutral starting reels from the free-spin strips.
     this.reels.edgeStrips = walkStrips;
     const startGrid = walk.spins[0].grid.map((_, i) => walkStrips[Math.floor(i / ROWS)][(i * 7) % walkStrips[0].length]);
-    this.reels.render(startGrid.map((s) => (s === S.FOOD || s === S.PAW ? S.BONE : s)));
+    this.reels.render(startGrid.map((s) => (s === S.PAW ? S.BONE : s)), (i, sym) => (sym === S.FOOD ? { variant: i % 4 } : {}));
 
     const fx = this.reels.fx;
     fx.innerHTML = '';
     const token = el('div', 'slot jerry-token');
     fx.appendChild(token);
-    const place = (cell: number, mult: number) => {
+    const place = (cell: number) => {
       const p = Reels.slotPos(cell);
       token.style.left = `${p.left}%`;
       token.style.top = `${p.top}%`;
-      token.innerHTML = wildSymbol(mult);
+      token.innerHTML = wildSymbol();
     };
-    place(walk.startCell, 1);
+    place(walk.startCell);
     await wait(700);
     let shownSpins = walk.startSpins;
 
@@ -715,25 +714,20 @@ export class Game {
       speed.hurry = false;
       await wait(250);
 
-      // Jerry trots toward the treat; every square he leaves becomes a crumb wild that stays put.
-      // One hop per square he trots.
-      const before = s.multiplier - (s.ate ? s.boost : 0);
-      for (const cell of [...s.path.slice(1), ...(s.to !== s.from ? [s.to] : [])]) {
+      // Jerry romps 0-2 squares; each square he leaves becomes a sticky park wild.
+      const hops = [...s.path.slice(1), ...(s.to !== s.from ? [s.to] : [])];
+      for (const cell of hops) {
         sound.step();
         token.classList.remove('hop'); void token.offsetWidth; token.classList.add('hop');
-        place(cell, before);
+        place(cell);
         await wait(460);
       }
+      const added = s.path.length;
       this.syncCrumbs(s.crumbs);
-      if (s.ate) {
-        treats++;
-        sound.munch();
-        token.classList.remove('hop', 'munch'); void token.offsetWidth; token.classList.add('munch');
-        await wait(360);
-        place(s.to, s.multiplier);
-        this.floatText(s.to, s.boost > 1 ? `+${s.boost}! x${s.multiplier}` : `x${s.multiplier}`);
-        this.fb('mult', `x${s.multiplier}`, true);
-        if (s.boost >= 3) { sound.win('medium'); this.setWinbar('A whole steak! +3'); }
+      if (added > 0) {
+        sound.special();
+        if (added === 2) sound.bark(0.1, 1.15);
+        this.floatText(s.from, added === 2 ? '+2 WILDS!' : '+1 WILD');
       }
       // The square under Jerry is his wild.
       this.reels.setCell(s.to, -1);
@@ -751,7 +745,7 @@ export class Game {
         await countUp(this.$.fbar.querySelector('[data-fb="win"]') as HTMLElement, before, total, 600);
         await wait(700);
       } else {
-        this.setWinbar(s.ate ? 'Nom nom nom!' : s.to !== s.from ? 'Sniff sniff...' : 'No treats in sight...');
+        this.setWinbar(added === 2 ? 'Zoomies! Two new wilds!' : added === 1 ? 'Jerry trotted off. New wild!' : 'Jerry stops to sniff the grass...');
         await wait(350);
       }
       if (s.extraSpins > 0) {
@@ -765,10 +759,11 @@ export class Game {
     this.reels.clearWins();
     const final = cents(walk.total * bet);
     const capped = walk.rawTotal > LIMITS.bonusCap;
+    const wildsLeft = walk.spins[walk.spins.length - 1].crumbs.length;
     await this.modal(`
       <div class="art">${svgWrap(jerryFace('happy'))}</div>
-      <h2>${final >= 1 * bet ? 'JERRY IS STUFFED!' : 'EMPTY-PAWED...'}</h2>
-      <p>He ate <b>${treats}</b> treat${treats === 1 ? '' : 's'} and reached <b>x${walk.spins[walk.spins.length - 1].multiplier}</b>.</p>
+      <h2>${final >= 1 * bet ? 'WHAT A ROMP!' : 'BACK ON THE LEASH...'}</h2>
+      <p>Jerry left <b>${wildsLeft}</b> wild${wildsLeft === 1 ? '' : 's'} around the dog park.</p>
       <div class="bigwin" data-c>0.00</div>
       ${capped ? `<p>Bonus maximum of ${LIMITS.bonusCap}x reached!</p>` : ''}
       <button class="btn" data-close>Collect</button>`,
@@ -782,7 +777,7 @@ export class Game {
     return final;
   }
 
-  /** Show exactly these crumb wilds (they float above the reels and stay through every spin). */
+  /** Show exactly these park wilds (they float above the reels and stay through every spin). */
   private syncCrumbs(cells: number[]) {
     const fx = this.reels.fx;
     const want = new Set(cells);
@@ -790,7 +785,7 @@ export class Game {
     for (const c of cells) {
       if (fx.querySelector(`.sticky-wild[data-cell="${c}"]`)) continue;
       const p = Reels.slotPos(c);
-      const n = el('div', 'slot sticky-wild', wildSymbol() + `<div class="crumbs">${crumbsOverlay()}</div>`);
+      const n = el('div', 'slot sticky-wild', wildSymbol() + `<div class="crumbs">${pawPrintsOverlay()}</div>`);
       n.dataset.cell = String(c);
       n.style.left = `${p.left}%`; n.style.top = `${p.top}%`;
       fx.insertBefore(n, fx.firstChild);
@@ -1133,7 +1128,7 @@ export class Game {
       <h2>BUY A BONUS</h2>
       <p class="fineprint">Skip the wait. You get one real spin that lands the bonus you pick. Prices are set so the buy returns 95%, the same as the game.</p>
       <div class="buy-list">
-        ${option('walk', 'Hungry Jerry Walk', wildSymbol(), `${WALK.spinsForPaws[TRIGGERS.walkPaws]} free spins \u00b7 ${BUY.walk}x bet \u00b7 big swings`)}
+        ${option('walk', 'Doggy Park', wildSymbol(), `${WALK.spinsForPaws[TRIGGERS.walkPaws]} free spins \u00b7 ${BUY.walk}x bet \u00b7 big swings`)}
         ${option('heart', 'Heart Link', oohLaLaHeart(), `Run to Mama \u00b7 ${BUY.heart}x bet \u00b7 Mama multiplies up to x${Math.max(...HEART.mamaValues)}`)}
       </div>
       <button class="btn alt" data-close="0">Cancel</button>`);
@@ -1154,17 +1149,17 @@ export class Game {
       </div>
       <div class="rules">
         <h3>Wild Jerry</h3>
-        <div class="pay-item"><div class="pi-art">${cachedArt(S.WILD)}</div><div class="pi-pays">Jerry in his red vest stands in for every symbol except paws and plates. He never lands on the reels in regular spins: he only appears in features (dropped by the Lucky Run, walking in Hungry Jerry Walk, and filling reel 1 in Heart Link).</div></div>
+        <div class="pay-item"><div class="pi-art">${cachedArt(S.WILD)}</div><div class="pi-pays">Jerry in his red vest stands in for every symbol except paws and plates. He never lands on the reels in regular spins: he only appears in features (dropped by the Lucky Run, roaming in the Doggy Park bonus, and filling reel 1 in Heart Link).</div></div>
         <h3>1024 ways</h3>
         <ul><li>Match symbols on neighbouring reels from the left, in any row. 3, 4 or 5 reels pay.</li>
         <li>Every combination pays: two matching symbols on reel 2 doubles the ways.</li></ul>
         <h3>Luck has arrived!</h3>
         <ul><li>On some spins Jerry dashes across the reels and drops 1–3 wilds. When he shows up, the spin always pays at least your bet.</li></ul>
-        <h3>Hungry Jerry Walk</h3>
+        <h3>Doggy Park</h3>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.PAW)}</div><div class="pi-pays">${TRIGGERS.walkPaws}, 4 or 5 paws anywhere give ${WALK.spinsForPaws[3]}, ${WALK.spinsForPaws[4]} or ${WALK.spinsForPaws[5]} free spins.</div></div>
-        <ul><li>Jerry is a walking wild. Each spin he wanders 0, 1 or 2 squares at random, so each spin adds 0 to 2 crumb wilds. If a treat is right next to him, he heads for it and stops to eat.</li>
-        <li>Every square he leaves becomes a crumb wild that stays on the reels for the rest of the bonus.</li>
-        <li>Each treat he eats adds +1, +2 or +3 to his appetite multiplier, up to x${WALK.maxMultiplier}. The multiplier applies to every win in the bonus and never resets.</li>
+        <ul><li>Jerry is off the leash and roams the dog park as a wild. Each spin he romps 0, 1 or 2 squares in a random direction.</li>
+        <li>Every square he leaves becomes a park wild that stays on the reels for the rest of the bonus, so each spin adds 0 to 2 wilds.</li>
+        <li>Bushes and flowers on the park reels are scenery and pay nothing.</li>
         <li>This bonus swings and has no minimum: it pays exactly what Jerry wins, from almost nothing to ${LIMITS.bonusCap}x.</li>
         <li>${WALK.retriggerPaws} or more paws during the bonus add ${WALK.retriggerSpins} more spins.</li></ul>
         <h3>Heart Link</h3>
@@ -1179,13 +1174,13 @@ export class Game {
         <li>Food plates and Heart Link hearts can show MINI, MINOR or MAJOR instead of a value. A jackpot plate on reels 2\u20134 becomes a jackpot heart when Heart Link starts.</li>
         <li>When a jackpot heart joins Jerry\u2019s chain, you win that jackpot and it starts again from its seed. Mama doesn\u2019t multiply jackpots.</li></ul>
         <h3>Buy a bonus</h3>
-        <ul><li>Hungry Jerry Walk: <b>${fmt(cents(BUY.walk * bet))}</b> (${BUY.walk}x bet) for a spin that lands 3 paws and ${WALK.spinsForPaws[TRIGGERS.walkPaws]} free spins.</li>
+        <ul><li>Doggy Park: <b>${fmt(cents(BUY.walk * bet))}</b> (${BUY.walk}x bet) for a spin that lands 3 paws and ${WALK.spinsForPaws[TRIGGERS.walkPaws]} free spins.</li>
         <li>Heart Link: <b>${fmt(cents(BUY.heart * bet))}</b> (${BUY.heart}x bet) for a spin that lands 6 or more plates.</li>
         <li>Both are priced to return 95%, the same as regular play.</li></ul>
         <h3>Out of credits?</h3>
         <ul><li>Mama pays Jerry\u2019s bills: your balance resets to ${fmt(STARTING_BALANCE)} automatically.</li></ul>
         <h3>Limits</h3>
-        <ul><li>Hungry Jerry Walk has no minimum. Heart Link pays at least ${LIMITS.heartFloor}x your bet. Both pay at most ${LIMITS.bonusCap}x.</li>
+        <ul><li>Doggy Park has no minimum. Heart Link pays at least ${LIMITS.heartFloor}x your bet. Both pay at most ${LIMITS.bonusCap}x.</li>
         <li>No single spin pays more than ${LIMITS.roundCap}x your bet, bonuses included. Jackpots are paid on top.</li>
         <li>Return to player: <b>95.0%</b> (verified over 10 million simulated spins).</li></ul>
       </div>

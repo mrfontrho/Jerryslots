@@ -136,7 +136,7 @@ Every amount is a multiple of the total bet.
 |---|---|---|---|
 | Base game ways wins | ${pct(lineWin / N)} | wins on ${pct(hits / N)} of spins | — |
 | Lucky Run (extra from Jerry's wilds) | ${pct(luckyExtra / N)} | 1 in ${oneIn(luckyCount)} | ${fx(luckyExtra / Math.max(1, luckyCount))} |
-| Bonus 1: Hungry Jerry Walk | ${pct(walkWin / N)} | 1 in ${oneIn(walkCount)} | ${fx(walkWin / Math.max(1, walkCount))} |
+| Bonus 1: Doggy Park | ${pct(walkWin / N)} | 1 in ${oneIn(walkCount)} | ${fx(walkWin / Math.max(1, walkCount))} |
 | Bonus 2: Heart Link | ${pct(heartWin / N)} | 1 in ${oneIn(heartCount)} | ${fx(heartWin / Math.max(1, heartCount))} |
 | Progressive jackpots | ${pct(jpTotal / N)} | 1 in ${oneIn(jpCount.reduce((a, b) => a + b, 0))} | ${fx(jpTotal / Math.max(1, jpCount.reduce((a, b) => a + b, 0)))} |
 | Round cap adjustment | ${pct((total - lineWin - luckyExtra - walkWin - heartWin - jpTotal) / N, 3)} | ${capped} rounds | — |
@@ -154,19 +154,19 @@ ${JACKPOTS.tiers.map((t, i) => `| ${t.name} | ${t.seed}x | ${t.cap}x | ${t.contr
 
 | Buy | Price | Average payout | Buy RTP | Fair price at 95% |
 |---|---|---|---|---|
-${buyStats.map((b) => `| ${b.kind === 'walk' ? 'Hungry Jerry Walk (3 paws, 6 spins)' : 'Heart Link'} | ${b.price}x | ${b.avg.toFixed(2)}x ±${b.ci.toFixed(2)} | ${pct(b.rtp)} | ${b.fair.toFixed(1)}x |`).join('\n')}
+${buyStats.map((b) => `| ${b.kind === 'walk' ? 'Doggy Park (3 paws, 6 spins)' : 'Heart Link'} | ${b.price}x | ${b.avg.toFixed(2)}x ±${b.ci.toFixed(2)} | ${pct(b.rtp)} | ${b.fair.toFixed(1)}x |`).join('\n')}
 
 ## Bonus pay distribution
 
 | Bonus | Min | 10% | 25% | Median | 75% | 90% | 99% | Max |
 |---|---|---|---|---|---|---|---|---|
-| Hungry Jerry Walk ${dist(walkPays)}
+| Doggy Park ${dist(walkPays)}
 | Heart Link ${dist(heartPays)}
 
 Walks paying under 5x (no minimum): ${pct(walkPays.filter((v) => v < 5).length / Math.max(1, walkPays.length))}; that would exceed the 250x cap: ${pct(walkCap / Math.max(1, walkCount), 3)}.
 Heart Links topped up to the ${LIMITS.heartFloor}x minimum: ${pct(heartFloor / Math.max(1, heartCount))}; that would exceed the 250x cap: ${pct(heartCap / Math.max(1, heartCount), 3)}.
 
-| Bonus pays | Hungry Jerry Walk | Heart Link |
+| Bonus pays | Doggy Park | Heart Link |
 |---|---|---|
 ${ranges(walkPays).split('\n').map((l, k) => l + ' ' + ranges(heartPays).split('\n')[k].split('|')[2] + ' |').join('\n')}
 
@@ -191,8 +191,8 @@ Base strip lengths: ${baseStrips.map((s) => s.length).join(', ')}. Free-spin str
 
 ## Feature settings
 
-- Triggers: ${TRIGGERS.walkPaws}+ paws → Hungry Jerry Walk; ${TRIGGERS.heartPlates}+ food plates → Heart Link.
-- Walk: spins ${JSON.stringify(WALK.spinsForPaws)}, +${WALK.retriggerSpins} spins for ${WALK.retriggerPaws}+ paws (max ${WALK.maxSpins}), Jerry wanders ${WALK.stepCounts.join("/")} squares per spin (weights ${WALK.stepWeights.join("/")}), multiplier max x${WALK.maxMultiplier}.
+- Triggers: ${TRIGGERS.walkPaws}+ paws → Doggy Park; ${TRIGGERS.heartPlates}+ food plates → Heart Link.
+- Doggy Park (walk): spins ${JSON.stringify(WALK.spinsForPaws)}, +${WALK.retriggerSpins} spins for ${WALK.retriggerPaws}+ paws (max ${WALK.maxSpins}), Jerry roams ${WALK.stepCounts.join('/')} squares per spin (weights ${WALK.stepWeights.join('/')}), each square left becomes a sticky wild.
 - Heart Link: Jerry fills reel 1; ${HEART.respins} respins (reset on any landing); heart chance ${HEART.pHeart} on reels 2-4 (values ${HEART.values.join('/')}x, weights ${HEART.weights.join('/')}); Mama chance ${HEART.pMama} on reel 5 (x${HEART.mamaValues.join('/x')}, weights ${HEART.mamaWeights.join('/')}); only hearts joined to Jerry pay, joined Mamas multiply them.
 - Plate values: ${PLATES.values.map((v, i) => `${v}x (weight ${PLATES.weights[i]})`).join(', ')}.
 - Lucky Run: chance ${(LUCKY.chance * 100).toFixed(1)}% per base spin, drops ${LUCKY.wildCounts.join('/')} wilds.

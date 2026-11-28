@@ -534,3 +534,12 @@ body { background: linear-gradient(#4fb8ff, #d9f4ff); background-color: #9edcff;
 .game[data-mode='heart'] .portraits { position: static; flex: 1 1 auto; min-height: 0; align-items: center; }
 .game[data-mode='heart'] .portrait { width: auto; height: 100%; max-height: 72px; min-height: 44px; aspect-ratio: 1; }
 .game[data-mode='heart'] .portraits .track-wrap { margin-bottom: 0; }
+
+/* Doggy Park bonus: a green park cabinet */
+.game[data-mode='walk'] { background: radial-gradient(110% 70% at 50% 25%, rgba(120, 220, 90, .35), transparent 70%); }
+.game[data-mode='walk'] .machine { background: linear-gradient(160deg, #8fe06a, #3fa63a 60%, #2a7a26); box-shadow: inset 0 0 0 3px #ffd23a, 0 8px 0 #1f5a14, 0 14px 24px rgba(0, 40, 90, .35); }
+
+/* The message bar keeps one fixed height, so showing a win never moves the reels */
+.winbar { height: 52px; min-height: 52px; flex: none; overflow: hidden; line-height: 1.1; }
+.winbar.win { font-size: 24px; }
+.winbar .small { font-size: 13px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }

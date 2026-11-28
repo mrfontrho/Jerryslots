@@ -11,11 +11,11 @@ It's a mobile-first installable web app (PWA). Open it on a phone and use **Add 
 
 - **5 reels × 4 rows, 1024 ways.** Matching symbols on neighbouring reels from the left pay, in any row.
 - **Premium symbols:** Jerry, Mama, Jerry's red harness vest, the Ooh La La heart. **Low symbols:** bone, tennis ball, food bowl, leash, hydrant.
-- **Wild:** Jerry wearing his red vest. There are **no wilds in regular spins**; he only appears in features: dropped by the Lucky Run, walking in the Hungry Jerry Walk, and filling reel 1 in Heart Link.
+- **Wild:** Jerry wearing his red vest. There are **no wilds in regular spins**; he only appears in features: dropped by the Lucky Run, roaming in the Doggy Park, and filling reel 1 in Heart Link.
 - **Luck has arrived!** Now and then, while the reels are still spinning, Jerry tears across the screen with a random pack from the dog park chasing him (golden retriever, dalmatian, black lab, corgi, husky, poodle, beagle). He drops 1–3 wilds onto the spinning reels, the reels stop under them, and the spin always pays at least the bet. Then he pops his head up over the reels, Mama calls **"Jers!"** from offscreen, and he does his signature head tilt.
 
-### Bonus 1: Hungry Jerry Walk (3+ paws), the volatile one
-6/8/10 free spins. Jerry stands on the reels as a **walking wild** and wanders 0, 1 or 2 squares at random each spin (he goes for a treat if one is right next to him). Every square he leaves becomes a **crumb wild that stays on the reels for the rest of the bonus**, so the reels fill up as he wanders. Each treat adds **+1, +2 or +3** to his appetite multiplier (up to x25), which applies to every win. There is **no minimum**: it pays exactly what Jerry wins (about 5% of Walks pay under 5x) and can reach the 250x cap. 2+ paws add 2 spins.
+### Bonus 1: Doggy Park (3+ paws)
+6/8/10 free spins. Jerry is off the leash and roams the dog park as a **wild**: each spin he romps 0, 1 or 2 squares in a random direction, and every square he leaves becomes a **sticky park wild for the rest of the bonus**, so each spin adds 0 to 2 wilds. Bushes, tulips, daisies and trees on the park reels are scenery and pay nothing. There is **no minimum**: it pays exactly what the wilds win, up to the 250x cap. 2+ paws add 2 spins.
 
 ### Bonus 2: Heart Link (6+ food plates): Jerry runs to Mama
 Jerry fills **all of reel 1** as one tall wild for the whole bonus, and Mama waits on **reel 5**. The trigger plates on reels 2–4 turn into Ooh La La hearts worth their value. Hearts worth 1x or 2x land on reels 2, 3 and 4 and stick over 3 respins (anything new resets them). Hearts join Jerry **reel by reel, left to right**: every heart on reel 2 joins, and the next reel's hearts join once the reel before has one. Glowing love lines show the chain, and only joined hearts pay. If Mama lands on reel 5 (x2, x3, x5 or x10) and reels 2–4 all have hearts, Jerry reaches her and **her multiplier multiplies everything he collected**. About 1 in 4 Heart Links reach Mama. Pays 15x at minimum.
@@ -30,7 +30,7 @@ Three pots show at the top of the screen, scaled to your bet. Every spin adds a 
 | Major | 100x | 250x | 1 in 20,700 spins | 156x |
 
 ### Buy a bonus
-The **BUY** button skips the wait: pick the Hungry Jerry Walk (**39.3x** bet, a spin that lands 3 paws and 6 free spins) or Heart Link (**38.2x** bet, a spin that lands 6+ plates; its price includes its share of the jackpots). Prices are the measured average payout of that spin divided by 95%, so a buy returns the same 95% as regular play (simulated: 95.1% and 95.0%).
+The **BUY** button skips the wait: pick the Doggy Park (**38.4x** bet, a spin that lands 3 paws and 6 free spins) or Heart Link (**38.2x** bet, a spin that lands 6+ plates; its price includes its share of the jackpots). Prices are the measured average payout of that spin divided by 95%, so a buy returns the same 95% as regular play (simulated: 95.1% and 95.0%).
 
 ### Out of credits
 When the balance can't cover the smallest bet, Mama pays Jerry's bills: she slides in, money rains down, and the balance resets to 1,000. If you can't afford your current bet, the bet steps down automatically.
@@ -44,15 +44,15 @@ All numbers are multiples of the bet. Full details are in [`docs/MATH_REPORT.md`
 
 | | Target | Result |
 |---|---|---|
-| RTP | 95% | **95.01%** (±0.41%) |
-| Hit frequency | ~25% | 25.2% |
+| RTP | 95% | **95.06%** (±0.43%) |
+| Hit frequency | ~25% | 25.3% |
 | Any bonus | about 1 in 75 | 1 in 75 (Walk 1 in 126, Heart Link 1 in 188) |
-| Hungry Jerry Walk | volatile | no minimum, median 26x, 1 in 100 over 240x, 250x cap |
+| Doggy Park | volatile | no minimum, median 23x, 1 in 10 over 89x, 250x cap |
 | Heart Link | Jerry runs to Mama | 15x minimum, median 21x, ~1 in 4 reach Mama, 1 in 100 over 200x |
-| Bonus buy | 95% | Walk 39.3x (95.1%), Heart Link 38.2x (95.0%) |
+| Bonus buy | 95% | Doggy Park 38.4x (95.1%), Heart Link 38.2x (95.0%) |
 | Max win per spin | no huge jackpot | 300x cap (jackpots paid on top; Major tops out at 250x), no Grand |
 
-RTP split: base game 41.5%, Lucky Run 3.7%, Hungry Jerry Walk 30.6%, Heart Link 16.8%, jackpots 2.4%.
+RTP split: base game 41.5%, Lucky Run 4.1%, Doggy Park 30.3%, Heart Link 16.7%, jackpots 2.4%.
 
 All tuning lives in [`src/math/config.ts`](src/math/config.ts). After changing it:
 

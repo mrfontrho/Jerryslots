@@ -493,7 +493,7 @@ export function symbolArt(id: number, opts: { dish?: Dish; variant?: number } = 
     case S.HYDRANT: return P.hydrant3D();
     case S.PAW: return P.paw3D();
     case S.PLATE: return P.plateDish3D(opts.dish ?? 'pizza');
-    case S.FOOD: return P.treat3D(opts.variant ?? 0);
+    case S.FOOD: return P.parkDecor3D(opts.variant ?? 0);
     default: return '';
   }
 }

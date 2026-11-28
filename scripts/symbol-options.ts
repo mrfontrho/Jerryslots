@@ -17,7 +17,7 @@ const catalog: { group: string; items: Item[] }[] = [
   {
     group: 'Base game reels',
     items: [
-      { n: 1, name: 'Wild Jerry', art: P.wildOptA(), status: 'new', note: 'Only in features (Lucky Run, Walk, Heart Link), never on regular spins; substitutes for everything except paws and plates' },
+      { n: 1, name: 'Wild Jerry', art: P.wildOptA(), status: 'new', note: 'Only in features (Lucky Run, Doggy Park, Heart Link), never on regular spins; substitutes for everything except paws and plates' },
       { n: 2, name: 'Jerry', art: P.jerryOptA(), status: 'new', note: 'Top-paying symbol', tile: 'jerry' },
       { n: 3, name: 'Mama', art: P.mamaOptA(), status: 'new', note: 'Second-highest symbol', tile: 'mama' },
       { n: 4, name: 'Red Vest', art: P.vest3D(), status: 'new', note: 'Premium symbol', tile: 'vest' },
@@ -32,11 +32,11 @@ const catalog: { group: string; items: Item[] }[] = [
     ],
   },
   {
-    group: 'Hungry Jerry Walk',
+    group: 'Doggy Park bonus',
     items: [
-      { n: 13, name: 'Walking Jerry', art: P.wildOptA().replace('</svg>', '<g><circle cx="166" cy="34" r="26" fill="#2fb563" stroke="#fff" stroke-width="4"/><text x="166" y="44" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="Fredoka, sans-serif">x3</text></g></svg>'), status: 'new', note: 'The wild who wanders the reels, with his appetite multiplier' },
-      { n: 14, name: 'Crumb wild', art: box(strip(A.wildSymbol()) + strip(A.crumbsOverlay())), status: 'old', note: 'Sticky wild left on every square Jerry wanders from' },
-      { n: 15, name: 'Treats', art: box(`<g transform="scale(.5)">${strip(A.treatSymbol(0))}</g><g transform="translate(100 0) scale(.5)">${strip(A.treatSymbol(1))}</g><g transform="translate(0 100) scale(.5)">${strip(A.treatSymbol(2))}</g><g transform="translate(100 100) scale(.5)">${strip(A.treatSymbol(3))}</g>`), status: 'old', note: 'Drumstick, cheese, sausage, biscuit: eaten for +1/+2/+3 appetite' },
+      { n: 13, name: 'Roaming Jerry', art: P.wildOptA(), status: 'new', note: 'The wild who roams the dog park reels' },
+      { n: 14, name: 'Park wild', art: box(strip(P.wildOptA()) + strip(P.pawPrintsOverlay())), status: 'new', note: 'Sticky wild with paw prints, left on every square Jerry roams from' },
+      { n: 15, name: 'Park scenery', art: box(`<g transform="scale(.5)">${strip(P.parkDecor3D(0))}</g><g transform="translate(100 0) scale(.5)">${strip(P.parkDecor3D(1))}</g><g transform="translate(0 100) scale(.5)">${strip(P.parkDecor3D(2))}</g><g transform="translate(100 100) scale(.5)">${strip(P.parkDecor3D(3))}</g>`), status: 'new', note: 'Bush, tulips, daisies, tree: scenery on the park reels, pays nothing' },
     ],
   },
   {

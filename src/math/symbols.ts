@@ -16,7 +16,7 @@ export const S = {
   HYDRANT: 9,
   PAW: 10, // scatter: Hungry Jerry Walk
   PLATE: 11, // food plate with a value: Heart Link
-  FOOD: 12, // free-spins only: a treat for Jerry to eat
+  FOOD: 12, // Dog Park bonus only: park scenery (bushes, flowers), pays nothing
 } as const;
 
 export type SymbolId = (typeof S)[keyof typeof S];
@@ -36,7 +36,7 @@ export const SYMBOL_NAMES: Record<number, string> = {
   [S.HYDRANT]: 'Hydrant',
   [S.PAW]: 'Paw Scatter',
   [S.PLATE]: 'Food Plate',
-  [S.FOOD]: 'Treat',
+  [S.FOOD]: 'Park scenery',
 };
 
 export const cellIndex = (reel: number, row: number) => reel * ROWS + row;
