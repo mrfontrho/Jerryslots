@@ -153,8 +153,8 @@ export class Game {
       </section>
       <section class="machine">
         <div class="trigger-hint" aria-live="polite">
-          <div class="th-slide on"><span class="th-sym">${cachedArt(S.PAW)}</span><span class="th-sym">${cachedArt(S.PAW)}</span><span class="th-sym">${cachedArt(S.PAW)}</span><span>3 paws = <b>Doggy Park</b></span></div>
-          <div class="th-slide"><span class="th-sym">${cachedArt(S.JBONUS)}</span><span>reel 1 +</span><span class="th-sym">${cachedArt(S.MBONUS)}</span><span>reel 5 = <b>Heart Link</b></span></div>
+          <div class="th-slide on"><span class="th-num">3</span><span class="th-sym">${cachedArt(S.PAW)}</span><span>= <b>Doggy Park Bonus</b></span></div>
+          <div class="th-slide"><span class="th-sym">${cachedArt(S.JBONUS)}</span><span>+</span><span class="th-sym">${cachedArt(S.MBONUS)}</span><span>= <b>Heart Link Bonus</b></span></div>
         </div>
       </section>
       <div class="winbar" aria-live="polite">Spin to help Jerry pay his bills!</div>
