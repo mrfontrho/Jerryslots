@@ -47,7 +47,7 @@ export const BASE_STRIPS: StripSpec[] = [
 /** Dog Park free-spin strips. Jerry and the wilds he leaves are the only wilds; S.FOOD here is
  * non-paying park scenery (bushes and flowers) that keeps the pays in check. */
 const WALK_REEL: StripSpec = {
-  counts: { [S.JERRY]: 6, [S.MAMA]: 3, [S.VEST]: 4, [S.OOH]: 4, [S.BONE]: 32, [S.BALL]: 32, [S.BOWL]: 34, [S.LEASH]: 34, [S.HYDRANT]: 41, [S.PAW]: 1, [S.FOOD]: 515 },
+  counts: { [S.JERRY]: 6, [S.MAMA]: 3, [S.VEST]: 4, [S.OOH]: 4, [S.BONE]: 32, [S.BALL]: 32, [S.BOWL]: 34, [S.LEASH]: 34, [S.HYDRANT]: 41, [S.PAW]: 1, [S.FOOD]: 304 },
 };
 export const WALK_STRIPS: StripSpec[] = [WALK_REEL, WALK_REEL, WALK_REEL, WALK_REEL, WALK_REEL];
 
@@ -69,11 +69,11 @@ export const WALK = {
   retriggerPaws: 2, // paws needed during free spins for extra spins
   retriggerSpins: 2,
   maxSpins: 30,
-  // Each spin Jerry roams 0, 1 or 2 squares at random; every square he leaves becomes a
-  // sticky wild for the rest of the bonus (so each spin adds 0-2 wilds).
+  // Each spin Jerry roams up to 2 squares at random (on about 3.5 of 6 spins he moves); every
+  // square he leaves becomes a sticky wild for the rest of the bonus.
   // Every Jerry symbol that lands on the park reels is also wild for that spin.
   stepCounts: [0, 1, 2],
-  stepWeights: [30, 40, 30],
+  stepWeights: [42, 33, 25], // he moves on ~58% of spins (3.5 of 6)
 };
 
 export const HEART = {
@@ -97,16 +97,15 @@ export const LUCKY = {
 };
 
 /**
- * Progressive jackpots (no Grand). Each pot is kept as a multiple of the bet: it starts at
- * `seed`, every paid spin adds `contrib`, it stops growing at `cap`, and it resets to `seed`
- * when won. Plates in the base game and hearts in Heart Link can carry a jackpot label
+ * Jackpots (no Grand): fixed at 10x, 25x and 50x the bet (seed = cap and no growth; the pot
+ * machinery can still make them progressive by raising `cap` and `contrib`). Plates in the base game and hearts in Heart Link can carry a jackpot label
  * (`tokenChance`, per plate or heart) instead of a value; it pays if that heart joins Jerry.
  */
 export const JACKPOTS = {
   tiers: [
-    { name: 'MINI', seed: 5, cap: 15, contrib: 0.002 },
-    { name: 'MINOR', seed: 20, cap: 50, contrib: 0.002 },
-    { name: 'MAJOR', seed: 75, cap: 200, contrib: 0.002 },
+    { name: 'MINI', seed: 10, cap: 10, contrib: 0 },
+    { name: 'MINOR', seed: 25, cap: 25, contrib: 0 },
+    { name: 'MAJOR', seed: 50, cap: 50, contrib: 0 },
   ],
   tokenChance: [0.012, 0.004, 0.001],
 };
@@ -125,7 +124,7 @@ export const LIMITS = {
  */
 export const BUY = {
   walk: 35.9,
-  heart: 37.0,
+  heart: 36.5,
 };
 
 /** Free-play bet steps in credits. */

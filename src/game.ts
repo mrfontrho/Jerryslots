@@ -51,7 +51,7 @@ export class Game {
   private spins = 0;
   private lastBaseGrid: number[] = [];
   private lastPlateValues: number[] = [];
-  /** Progressive jackpot pots (multiples of the bet), kept between visits. */
+  /** Jackpot values (fixed multiples of the bet). */
   private pots = new JackpotPots(load<number[] | undefined>('jhb-pots', undefined));
   /** Jackpot credits won during the current round. */
   private roundJackpot = 0;
@@ -132,7 +132,7 @@ export class Game {
         <h1 class="logo"><span class="l1">JERRY</span><span class="l2">HAS <span class="bill">BILLS</span></span></h1>
         <button class="icon-btn" data-act="sound" aria-label="Sound on or off"></button>
       </header>
-      <div class="jackpots" aria-label="Progressive jackpots">
+      <div class="jackpots" aria-label="Jackpots">
         ${JACKPOTS.tiers.map((t, i) => `<div class="jp jp${i}"><span>${t.name}</span><b data-jp="${i}">0.00</b></div>`).join('')}
       </div>
       <section class="stage">
@@ -706,13 +706,13 @@ export class Game {
     setTimeout(() => f.remove(), 1200);
   }
 
-  /** The Dog Park bonus (internally "walk"): Jerry roams the park leaving 0-2 sticky wilds a spin. */
+  /** The Dog Park bonus (internally "walk"): Jerry roams the park leaving up to 2 sticky wilds a spin. */
   private async walkBonus(walk: WalkResult, bet: number): Promise<number> {
     await this.modal(`
       <div class="art">${wildSymbol()}</div>
       <h2>DOGGY PARK</h2>
       <p><b>${walk.startSpins} free spins!</b></p>
-      <p>Jerry is off the leash and roaming the dog park as a wild. Each spin he romps 0, 1 or 2 squares in a random direction, and every square he leaves becomes a <b>sticky wild that stays for the whole bonus</b>. Every Jerry that lands on the reels is wild too.</p>
+      <p>Jerry is off the leash and roaming the dog park as a wild. Each spin he can romp <b>up to 2 spaces</b> in a random direction, and every square he leaves becomes a <b>sticky wild that stays for the whole bonus</b>. Every Jerry that lands on the reels is wild too.</p>
       <button class="btn" data-close>Off the leash!</button>`);
 
     const game = this.root.querySelector('.game') as HTMLElement;
@@ -758,7 +758,7 @@ export class Game {
       speed.hurry = false;
       await wait(250);
 
-      // Jerry romps 0-2 squares; each square he leaves becomes a sticky park wild.
+      // Jerry romps up to 2 squares; each square he leaves becomes a sticky park wild.
       const hops = [...s.path.slice(1), ...(s.to !== s.from ? [s.to] : [])];
       for (const cell of hops) {
         sound.step();
@@ -1202,8 +1202,8 @@ export class Game {
         <ul><li>On some spins Jerry dashes across the reels and drops 1–3 wilds. When he shows up, the spin always pays at least your bet.</li></ul>
         <h3>Doggy Park</h3>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.PAW)}</div><div class="pi-pays">${TRIGGERS.walkPaws}, 4 or 5 paws anywhere give ${WALK.spinsForPaws[3]}, ${WALK.spinsForPaws[4]} or ${WALK.spinsForPaws[5]} free spins.</div></div>
-        <ul><li>Jerry is off the leash and roams the dog park as a wild. Each spin he romps 0, 1 or 2 squares in a random direction.</li>
-        <li>Every square he leaves becomes a park wild that stays on the reels for the rest of the bonus, so each spin adds 0 to 2 wilds.</li>
+        <ul><li>Jerry is off the leash and roams the dog park as a wild. Each spin he can romp up to 2 spaces in a random direction (some spins he stays put).</li>
+        <li>Every square he leaves becomes a park wild that stays on the reels for the rest of the bonus, so each spin can add up to 2 wilds.</li>
         <li>Every Jerry symbol that lands during the bonus is wild for that spin.</li>
         <li>Bushes and flowers on the park reels are scenery and pay nothing.</li>
         <li>This bonus swings and has no minimum: it pays exactly what Jerry wins, from almost nothing to ${LIMITS.bonusCap}x.</li>
@@ -1217,10 +1217,10 @@ export class Game {
         <li>The Mama Bonus that started the bonus is Mama\u2019s first visit, and she can land on reel 5 on any respin after that. Each time, she expands over reel 5, shows a multiplier of x${HEART.mamaValues.join(', x')}, and every heart on screen is multiplied before the next spin. Multipliers stack when she comes back. She usually visits 1 to 3 times.</li>
         <li>When the respins run out, every heart on the board pays its value.</li>
         <li>Heart Link pays at least ${LIMITS.heartFloor}x your bet.</li></ul>
-        <h3>Progressive jackpots</h3>
-        <ul><li>Three jackpots grow a little with every spin: ${JACKPOTS.tiers.map((t) => `${t.name} starts at ${t.seed}x and tops out at ${t.cap}x`).join(', ')} your bet. The amounts at the top of the screen are for your current bet, in whole dollars.</li>
+        <h3>Jackpots</h3>
+        <ul><li>Three fixed jackpots: ${JACKPOTS.tiers.map((t) => `${t.name} ${t.seed}x`).join(', ')} your bet. The amounts at the top of the screen are for your current bet, in whole dollars.</li>
         <li>Food plates and Heart Link hearts can show MINI, MINOR or MAJOR instead of a value. A jackpot plate on reels 2\u20134 becomes a jackpot heart when Heart Link starts.</li>
-        <li>A jackpot heart on the board at the end of Heart Link wins that jackpot, which then starts again from its seed. Mama doesn\u2019t multiply jackpots.</li></ul>
+        <li>A jackpot heart on the board at the end of Heart Link wins that jackpot. Mama doesn\u2019t multiply jackpots.</li></ul>
         <h3>Buy a bonus</h3>
         <ul><li>Doggy Park: <b>${fmt(cents(BUY.walk * bet))}</b> (${BUY.walk}x bet) for a spin that lands 3 paws and ${WALK.spinsForPaws[TRIGGERS.walkPaws]} free spins.</li>
         <li>Heart Link: <b>${fmt(cents(BUY.heart * bet))}</b> (${BUY.heart}x bet) for a spin that lands the Jerry Bonus and the Mama Bonus.</li>

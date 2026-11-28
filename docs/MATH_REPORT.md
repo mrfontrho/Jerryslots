@@ -7,24 +7,24 @@ Every amount is a multiple of the total bet.
 
 | Measure | Target | Simulated |
 |---|---|---|
-| **Return to player (RTP)** | 95.00% | **95.138%** (95% confidence ±0.453%) |
-| Hit frequency (any win) | ~25% | 25.73% (1 in 3.9) |
+| **Return to player (RTP)** | 95.00% | **94.904%** (95% confidence ±0.451%) |
+| Hit frequency (any win) | ~25% | 25.76% (1 in 3.9) |
 | Any bonus | every 50–150 spins | 1 in 73.0 |
 | Bonus pay range | no minimum–250x (Doggy Park), 15x–250x (Heart Link) | 0.00x – 250.00x |
-| Volatility (std dev per spin) | medium | 7.31 |
-| Biggest single spin | ≤ 300x | 392.00x (round cap hit 1 times) |
+| Volatility (std dev per spin) | medium | 7.28 |
+| Biggest single spin | ≤ 300x | 300.00x (round cap hit 3 times) |
 
 ## Where the RTP comes from
 
 | Part | RTP | How often | Average pay |
 |---|---|---|---|
-| Base game ways wins | 41.75% | wins on 25.73% of spins | — |
-| Lucky Run (extra from Jerry's wilds) | 4.06% | 1 in 107.9 | 4.38x |
-| Bonus 1: Doggy Park | 31.00% | 1 in 118.6 | 36.78x |
-| Bonus 2: Heart Link | 16.90% | 1 in 189.5 | 32.03x |
-| Progressive jackpots | 1.42% | 1 in 1397.2 | 19.91x |
-| Round cap adjustment | -0.001% | 1 rounds | — |
-| **Total** | **95.138%** | | |
+| Base game ways wins | 41.76% | wins on 25.76% of spins | — |
+| Lucky Run (extra from Jerry's wilds) | 4.05% | 1 in 107.8 | 4.36x |
+| Bonus 1: Doggy Park | 31.12% | 1 in 118.4 | 36.86x |
+| Bonus 2: Heart Link | 16.86% | 1 in 189.8 | 32.01x |
+| Progressive jackpots | 1.12% | 1 in 1395.5 | 15.64x |
+| Round cap adjustment | -0.001% | 3 rounds | — |
+| **Total** | **94.904%** | | |
 
 ## Progressive jackpots
 
@@ -32,54 +32,54 @@ Shown at the top of the game as pot x bet. Plates and Heart Link hearts can carr
 
 | Jackpot | Seed | Cap | Grows per spin | Won | Average win | Biggest win | RTP |
 |---|---|---|---|---|---|---|---|
-| MINI | 5x | 15x | 0.002x | 1 in 1960.8 spins | 8.58x | 15.00x | 0.44% |
-| MINOR | 20x | 50x | 0.002x | 1 in 6009.6 spins | 30.89x | 50.00x | 0.51% |
-| MAJOR | 75x | 200x | 0.002x | 1 in 25445.3 spins | 120.29x | 200.00x | 0.47% |
+| MINI | 10x | 10x | 0x | 1 in 1954.7 spins | 10.00x | 10.00x | 0.51% |
+| MINOR | 25x | 25x | 0x | 1 in 6016.8 spins | 25.00x | 25.00x | 0.42% |
+| MAJOR | 50x | 50x | 0x | 1 in 25773.2 spins | 50.00x | 50.00x | 0.19% |
 
 ## Bonus buy
 
 | Buy | Price | Average payout | Buy RTP | Fair price at 95% |
 |---|---|---|---|---|
-| Doggy Park (3 paws, 6 spins) | 35.9x | 34.12x ±0.30 | 95.04% | 35.9x |
-| Heart Link | 37x | 35.16x ±0.22 | 95.03% | 37.0x |
+| Doggy Park (3 paws, 6 spins) | 35.9x | 34.14x ±0.30 | 95.09% | 35.9x |
+| Heart Link | 36.5x | 34.68x ±0.22 | 95.01% | 36.5x |
 
 ## Bonus pay distribution
 
 | Bonus | Min | 10% | 25% | Median | 75% | 90% | 99% | Max |
 |---|---|---|---|---|---|---|---|---|
-| Doggy Park | 0.00x | 0.00x | 4.30x | 16.39x | 45.00x | 100.30x | 250.00x | 250.00x |
-| Heart Link | 15.00x | 15.00x | 15.00x | 19.00x | 32.00x | 60.00x | 246.00x | 250.00x |
+| Doggy Park | 0.00x | 0.74x | 4.95x | 16.00x | 44.40x | 100.00x | 250.00x | 250.00x |
+| Heart Link | 15.00x | 15.00x | 15.00x | 19.00x | 32.00x | 60.00x | 247.00x | 250.00x |
 
-Walks paying under 5x (no minimum): 26.52%; that would exceed the 250x cap: 2.003%.
-Heart Links topped up to the 15x minimum: 35.18%; that would exceed the 250x cap: 0.972%.
+Walks paying under 5x (no minimum): 25.08%; that would exceed the 250x cap: 2.086%.
+Heart Links topped up to the 15x minimum: 35.26%; that would exceed the 250x cap: 0.985%.
 
 | Bonus pays | Doggy Park | Heart Link |
 |---|---|---|
-| under 5x | 26.6% |  0.0%  |
-| 5–15x | 21.2% |  38.8%  |
-| 15–25x | 12.9% |  26.6%  |
-| 25–50x | 16.7% |  21.5%  |
-| 50–100x | 12.6% |  8.7%  |
-| 100–150x | 4.7% |  2.1%  |
-| 150–250x | 5.4% |  2.2%  |
+| under 5x | 25.2% |  0.0%  |
+| 5–15x | 23.4% |  38.9%  |
+| 15–25x | 12.5% |  26.6%  |
+| 25–50x | 16.5% |  21.5%  |
+| 50–100x | 12.4% |  8.7%  |
+| 100–150x | 4.5% |  2.1%  |
+| 150–250x | 5.5% |  2.3%  |
 
 Spins between bonuses: median 51, 75% within 101, 90% within 168.
-Both bonuses on the same spin: 66 times.
+Both bonuses on the same spin: 64 times.
 
 ## Spin outcome spread
 
 | Spin pays | Share of spins |
 |---|---|
-| nothing | 74.272% |
-| under 1x | 15.791% |
-| 1x – 2x | 3.539% |
-| 2x – 5x | 3.061% |
-| 5x – 10x | 1.433% |
-| 10x – 20x | 0.981% |
+| nothing | 74.242% |
+| under 1x | 15.795% |
+| 1x – 2x | 3.542% |
+| 2x – 5x | 3.070% |
+| 5x – 10x | 1.446% |
+| 10x – 20x | 0.985% |
 | 20x – 50x | 0.619% |
-| 50x – 100x | 0.188% |
-| 100x – 250x | 0.093% |
-| 250x – up | 0.022% |
+| 50x – 100x | 0.187% |
+| 100x – 250x | 0.089% |
+| 250x – up | 0.023% |
 
 ## Paytable (pay per way, multiple of total bet)
 
@@ -97,12 +97,12 @@ Both bonuses on the same spin: 66 times.
 
 ## Reel strips
 
-Base strip lengths: 78, 82, 82, 82, 78. Free-spin strip lengths: 706, 706, 706, 706, 706.
+Base strip lengths: 78, 82, 82, 82, 78. Free-spin strip lengths: 495, 495, 495, 495, 495.
 
 ## Feature settings
 
 - Triggers: 3+ paws → Doggy Park; Jerry Bonus on reel 1 + Mama Bonus on reel 5 → Heart Link (plates on reels 2-4 become its starting hearts).
-- Doggy Park (walk): spins {"3":6,"4":8,"5":10}, +2 spins for 2+ paws (max 30), Jerry roams 0/1/2 squares per spin (weights 30/40/30), each square left becomes a sticky wild.
+- Doggy Park (walk): spins {"3":6,"4":8,"5":10}, +2 spins for 2+ paws (max 30), Jerry roams 0/1/2 squares per spin (weights 42/33/25), each square left becomes a sticky wild.
 - Heart Link: Jerry fills reel 1; 3 respins (reset on any landing); heart chance 0.098 on reels 2-4 (values 1/2x, weights 85/15); Mama lands on the trigger and then with chance 0.055 per respin, multiplying every heart by x2/x3/x5/x10 (weights 82/15/2.5/0.5); every heart pays at the end.
 - Plate values: 2x (weight 44), 3x (weight 30), 4x (weight 15), 6x (weight 8), 8x (weight 3).
 - Lucky Run: chance 1.3% per base spin, drops 1/2/3 wilds.
