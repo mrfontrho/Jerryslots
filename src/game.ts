@@ -396,8 +396,8 @@ export class Game {
     // Luck has arrived: always on a Lucky Run (with its wilds), and on about 1 in 3 bonus
     // triggers as a teaser (no wilds). Jerry's dog-park dash or Mama popping up, 50/50.
     const bonusComing = !!(result.walk || result.heart);
-    // Lucky moments only ever play on a spin that triggers a bonus (about 1 in 3 of them).
-    const luckStyle: 'jerry' | 'mama' | null = bonusComing && (this.forcedLuck || Math.random() < 1 / 3)
+    // Lucky moments only ever play on a regular (not bought) spin that triggers a bonus, about 1 in 3.
+    const luckStyle: 'jerry' | 'mama' | null = bonusComing && !buy && (this.forcedLuck || Math.random() < 1 / 3)
       ? (this.forcedLuck ?? (Math.random() < 0.5 ? 'jerry' : 'mama')) : null;
     this.forcedLuck = null;
     const hold = luckStyle ? new Promise<void>((res) => { releaseHold = res; }) : undefined;
@@ -1353,7 +1353,7 @@ export class Game {
         <li>Every combination pays: two matching symbols on reel 2 doubles the ways.</li></ul>
         <h3>Lucky moments</h3>
         <ul><li>A lucky moment only happens when a bonus is on its way: the reel box glows and Jerry dashes across the reels with the dog-park pack (then peeks up as Mama calls \u201cJerry with a vest!\u201d), or Mama pops up in the middle of the reels asking \u201cWhere\u2019s my poodle at?\u201d.</li>
-        <li>About 1 in 3 bonuses arrive with a lucky moment.</li></ul>
+        <li>About 1 in 3 bonuses won on regular spins arrive with a lucky moment (bought bonuses don\u2019t).</li></ul>
         <h3>Doggy Park</h3>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.PAW)}</div><div class="pi-pays">${TRIGGERS.walkPaws}, 4 or 5 paws anywhere give ${WALK.spinsForPaws[3]}, ${WALK.spinsForPaws[4]} or ${WALK.spinsForPaws[5]} free spins.</div></div>
         <ul><li>Jerry is off the leash and roams the dog park as a wild. Each spin he can romp up to 2 spaces in a random direction (some spins he stays put).</li>
