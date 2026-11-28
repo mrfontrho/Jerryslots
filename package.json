@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "exact": "tsx scripts/exact.ts",
     "sim": "tsx scripts/simulate.ts",
-    "sim:quick": "tsx scripts/simulate.ts 1000000"
+    "sim:quick": "tsx scripts/simulate.ts 1000000 20261128 10000"
   },
   "devDependencies": {
     "@types/node": "^22.15.3",
