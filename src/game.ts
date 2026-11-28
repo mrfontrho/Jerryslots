@@ -13,11 +13,12 @@ const jerryPeek = jerryPeekPx;
 const jerryTall = jerryTallPx;
 const mamaTile = mamaTilePx;
 import { sound } from './audio';
-import { BET_STEPS, BUY, HEART, LIMITS, PAYTABLE, PLATES, STARTING_BALANCE, TRIGGERS, WALK } from './math/config';
+import { BET_STEPS, BUY, HEART, JACKPOTS, LIMITS, PAYTABLE, PLATES, STARTING_BALANCE, TRIGGERS, WALK } from './math/config';
 import {
-  BuyKind, HL_EMPTY, HL_HEART, HL_JERRY, HL_MAMA, HeartResult, connectedToJerry, RoundResult, WalkResult, baseStrips, playBuyRound, playRound, walkStrips,
+  BuyKind, HL_EMPTY, HL_HEART, HL_JERRY, HL_MAMA, HeartResult, connectedToJerry, plateJackpot, RoundResult, WalkResult, baseStrips, playBuyRound, playRound, walkStrips,
 } from './math/engine';
 import { cryptoRng } from './math/rng';
+import { JackpotPots } from './math/jackpots';
 import { CELLS, PAYING, REELS, ROWS, S, SYMBOL_NAMES } from './math/symbols';
 import { cachedArt } from './art/art';
 import { countUp, cents, el, fmt, load, save, sleep, speed, wait } from './ui/dom';
@@ -46,6 +47,10 @@ export class Game {
   private spins = 0;
   private lastBaseGrid: number[] = [];
   private lastPlateValues: number[] = [];
+  /** Progressive jackpot pots (multiples of the bet), kept between visits. */
+  private pots = new JackpotPots(load<number[] | undefined>('jhb-pots', undefined));
+  /** Jackpot credits won during the current round. */
+  private roundJackpot = 0;
   /** Demo mode (?demo=walk|heart|lucky|big): the next spins show that feature. */
   private demo: string[] = (new URLSearchParams(location.search).get('demo') ?? '').split(',').filter(Boolean);
 
@@ -123,6 +128,9 @@ export class Game {
         <h1 class="logo"><span class="l1">JERRY</span><span class="l2">HAS <span class="bill">BILLS</span></span></h1>
         <button class="icon-btn" data-act="sound" aria-label="Sound on or off"></button>
       </header>
+      <div class="jackpots" aria-label="Progressive jackpots">
+        ${JACKPOTS.tiers.map((t, i) => `<div class="jp jp${i}"><span>${t.name}</span><b data-jp="${i}">0.00</b></div>`).join('')}
+      </div>
       <section class="stage">
         <div class="feature-bar"></div>
         <div class="mascot">${jerrySitting('joy')}</div>
@@ -169,7 +177,12 @@ export class Game {
     this.reels.edgeStrips = baseStrips;
     // Tapping the reels while they spin stops them, like tapping the spin button.
     this.reels.root.addEventListener('pointerdown', () => { if (this.reels.spinning) { speed.hurry = true; this.reels.hurry(); } });
-    window.addEventListener('resize', () => this.reels.relayout());
+    const refit = () => { this.fit(); this.reels.relayout(); };
+    window.addEventListener('resize', refit);
+    window.visualViewport?.addEventListener('resize', refit);
+    window.addEventListener('orientationchange', () => setTimeout(refit, 250));
+    requestAnimationFrame(refit);
+    document.fonts?.ready.then(refit).catch(() => {});
     this.root.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest('[data-act]') as HTMLElement | null;
       if (!btn || (btn as HTMLButtonElement).disabled) return;
@@ -222,7 +235,45 @@ export class Game {
     this.$.spin.setAttribute('aria-label', this.autoLeft > 0 ? 'Stop autoplay' : this.busy ? 'Stop reels' : 'Spin');
     save('jhb-balance', this.balance);
     save('jhb-bet', this.betIndex);
+    this.renderJackpots();
   }
+
+  /**
+   * Size the reels to the space that is really left once the header, jackpots, message bar
+   * and controls are placed, so nothing is ever cut off at the bottom of the screen.
+   */
+  private fit() {
+    const game = this.root.querySelector('.game') as HTMLElement;
+    if (!game) return;
+    const h = (sel: string) => (this.root.querySelector(sel) as HTMLElement | null)?.getBoundingClientRect().height ?? 0;
+    const cs = getComputedStyle(game);
+    const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const gap = parseFloat(cs.rowGap || cs.gap || '8') || 8;
+    const fixed = h('.top') + h('.jackpots') + h('.winbar') + h('.controls');
+    // Space above the reels: Jerry in the base game; counters in the Walk; counters + portraits in Heart Link.
+    const mode = game.dataset.mode;
+    const stageMin = mode === 'heart' ? 112 : mode === 'walk' ? 54 : 64;
+    const machineExtra = 16 + 10; // frame padding + its drop shadow
+    const gaps = gap * 5;
+    const byHeight = (game.clientHeight - pad - fixed - stageMin - machineExtra - gaps) / 4;
+    const byWidth = (game.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 16) / 5;
+    const cell = Math.max(44, Math.floor(Math.min(byHeight, byWidth, 92)));
+    game.style.setProperty('--cell', `${cell}px`);
+  }
+
+  private refit() { this.fit(); this.reels.relayout(); }
+
+  /** Show each pot at the current bet. */
+  private renderJackpots(pulse = -1) {
+    this.root.querySelectorAll<HTMLElement>('[data-jp]').forEach((n) => {
+      const i = Number(n.dataset.jp);
+      n.textContent = fmt(cents(this.pots.values[i] * this.bet));
+      if (i === pulse) { const box = n.parentElement!; box.classList.remove('hit'); void box.offsetWidth; box.classList.add('hit'); }
+    });
+    save('jhb-pots', this.pots.values);
+  }
+
+  private jackpotLabel(tier: number) { return JACKPOTS.tiers[tier].name; }
 
   private say(text: string, ms = 2600) {
     const b = this.$.bubble;
@@ -239,10 +290,17 @@ export class Game {
 
   private plateLabel(value: number) { return fmt(value * this.bet); }
 
+  /** A plate shows its value, or a jackpot tag (which becomes a jackpot heart in Heart Link). */
+  private plateInfo(value: number): CellInfo {
+    const jp = plateJackpot(value);
+    if (jp >= 0) return { dish: 'steak', label: this.jackpotLabel(jp), cls: `jpc jpc${jp}` };
+    return { dish: dishFor(value), label: this.plateLabel(value) };
+  }
+
   /** Cell info for base-game cells (plate values, dishes). */
   private baseInfo(values: number[]) {
     return (i: number, sym: number): CellInfo => {
-      if (sym === S.PLATE) return { dish: dishFor(values[i]), label: this.plateLabel(values[i]) };
+      if (sym === S.PLATE) return this.plateInfo(values[i]);
       return {};
     };
   }
@@ -284,6 +342,8 @@ export class Game {
     this.busy = true;
     speed.hurry = false;
     this.balance = cents(this.balance - cost);
+    this.roundJackpot = 0;
+    this.pots.contribute(buy ? BUY[buy] : 1);
     this.spins++;
     this.updateHud();
     this.reels.clearWins();
@@ -340,7 +400,7 @@ export class Game {
     if (result.walk) await this.walkBonus(result.walk, bet);
     if (result.heart) await this.heartBonus(result.heart, bet);
 
-    const total = cents(result.total * bet);
+    const total = cents(result.total * bet + this.roundJackpot);
     if (result.capped) this.say(`Max win reached: ${LIMITS.roundCap}x!`, 3500);
     this.balance = cents(this.balance + total);
     if (total > 0) {
@@ -372,7 +432,7 @@ export class Game {
     const want = this.demo.shift();
     if (!want) return playRound(rng);
     const ok = (r: RoundResult) =>
-      want === 'walk' ? !!r.walk : want === 'heart' ? !!r.heart && !r.walk : want === 'mama' ? !!r.heart && !r.walk && r.heart.mamaMultiplier > 1 : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : true;
+      want === 'walk' ? !!r.walk : want === 'heart' ? !!r.heart && !r.walk : want === 'mama' ? !!r.heart && !r.walk && r.heart.mamaMultiplier > 1 : want === 'jackpot' ? !!r.heart && !r.walk && r.heart.wonJackpots.length > 0 : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : true;
     for (let i = 0; i < 2_000_000; i++) { const r = playRound(rng); if (ok(r)) return r; }
     return playRound(rng);
   }
@@ -613,6 +673,7 @@ export class Game {
 
     const game = this.root.querySelector('.game') as HTMLElement;
     game.dataset.mode = 'walk';
+    this.refit();
     sound.startMusic('walk');
     let total = 0;
     let treats = 0;
@@ -715,6 +776,7 @@ export class Game {
       this.autoLeft > 0 ? 3000 : 0);
     fx.innerHTML = '';
     game.dataset.mode = 'base';
+    this.refit();
     this.reels.edgeStrips = baseStrips;
     this.restoreBase();
     return final;
@@ -738,7 +800,7 @@ export class Game {
 
   private restoreBase() {
     const vals = this.lastPlateValues;
-    this.reels.render(this.lastBaseGrid, (i, sym) => (sym === S.PLATE && vals[i] ? { dish: dishFor(vals[i]), label: this.plateLabel(vals[i]) } : {}));
+    this.reels.render(this.lastBaseGrid, (i, sym) => (sym === S.PLATE && vals[i] ? this.plateInfo(vals[i]) : {}));
   }
 
   /* ------------------------------------------------------------ */
@@ -748,14 +810,16 @@ export class Game {
   /* Heart Link board drawing ------------------------------------------------ */
 
   /** Draw one Heart Link square (reel 1 is covered by tall Jerry). */
-  private drawHeartCell(i: number, types: number[], values: number[], bet: number, cls = '') {
+  private drawHeartCell(i: number, types: number[], values: number[], bet: number, cls = '', jackpots: number[] = []) {
     const cell = this.reels.cell(i);
     const reel = Math.floor(i / ROWS);
     const t = types[i];
     cell.className = `cell hl ${cls}`;
     if (reel === 0) { cell.innerHTML = ''; return; }
     if (t === HL_HEART) {
-      cell.innerHTML = `${oohLaLaHeart(true)}<span class="val">${fmt(values[i] * bet)}</span>`;
+      const jp = jackpots[i] ?? -1;
+      if (jp >= 0) cell.classList.add('jpc', `jpc${jp}`);
+      cell.innerHTML = `${oohLaLaHeart(true)}<span class="val">${jp >= 0 ? this.jackpotLabel(jp) : fmt(values[i] * bet)}</span>`;
     } else if (t === HL_MAMA) {
       cell.innerHTML = mamaTile(values[i]);
     } else {
@@ -764,10 +828,10 @@ export class Game {
     }
   }
 
-  private drawHeartBoard(types: number[], values: number[], bet: number) {
+  private drawHeartBoard(types: number[], values: number[], bet: number, jackpots: number[] = []) {
     const blank = { above: cellHtml(-1), below: cellHtml(-1) };
     this.reels.render(new Array(CELLS).fill(-1), undefined, new Array(REELS).fill(blank));
-    for (let i = 0; i < CELLS; i++) this.drawHeartCell(i, types, values, bet);
+    for (let i = 0; i < CELLS; i++) this.drawHeartCell(i, types, values, bet, '', jackpots);
   }
 
   /** Glowing love lines from Jerry through every joined heart to Mama. */
@@ -815,13 +879,15 @@ export class Game {
 
     const game = this.root.querySelector('.game') as HTMLElement;
     game.dataset.mode = 'heart';
+    this.refit();
     game.classList.remove('linked');
     this.$.trackLabel.textContent = 'Run to Mama!';
     sound.startMusic('heart');
     const types = new Array<number>(CELLS).fill(HL_EMPTY);
     const values = new Array<number>(CELLS).fill(0);
     for (let row = 0; row < ROWS; row++) types[row] = HL_JERRY;
-    for (const p of heart.initial) { types[p.cell] = HL_HEART; values[p.cell] = p.value; }
+    const jackpots = new Array<number>(CELLS).fill(-1);
+    for (const p of heart.initial) { types[p.cell] = HL_HEART; values[p.cell] = p.value; jackpots[p.cell] = p.jackpot; }
     const hearts = (n: number) => '♥'.repeat(n) + '♡'.repeat(HEART.respins - n);
     const collected = (conn: number[]) => conn.reduce((s, c) => s + (types[c] === HL_HEART ? values[c] : 0), 0);
     const mamaMult = (conn: number[]) => { const m = conn.reduce((s, c) => s + (types[c] === HL_MAMA ? values[c] : 0), 0); return m > 0 ? m : 1; };
@@ -835,7 +901,7 @@ export class Game {
     const fx = this.reels.fx;
     fx.innerHTML = '';
     fx.insertAdjacentHTML('beforeend', `<div class="tall-jerry">${jerryTall()}</div>`);
-    this.drawHeartBoard(types, values, bet);
+    this.drawHeartBoard(types, values, bet, jackpots);
     // The trigger plates turn into hearts.
     for (const p of heart.initial) this.reels.cell(p.cell).classList.add('hl-new');
     sound.heart();
@@ -860,8 +926,9 @@ export class Game {
       for (const i of shuffle(empties)) {
         await wait(40 + Math.random() * 80);
         const l = landedAt.get(i);
-        if (l) { types[i] = l.type; values[i] = l.value; }
-        this.drawHeartCell(i, types, values, bet, l ? 'hl-new' : 'hl-stop');
+        if (l) { types[i] = l.type; values[i] = l.value; jackpots[i] = l.jackpot; }
+        this.drawHeartCell(i, types, values, bet, l ? 'hl-new' : 'hl-stop', jackpots);
+        if (l && l.jackpot >= 0) this.floatText(i, `${this.jackpotLabel(l.jackpot)}!`);
         if (l) { if (l.type === HL_MAMA) sound.link(); else sound.heart(); } else sound.tick();
       }
       connected = step.connected;
@@ -897,21 +964,36 @@ export class Game {
     else this.setWinbar('Jerry collects the hearts...');
     let running = 0;
     winEl.textContent = fmt(0);
+    let jpWon = 0;
     for (const c of heart.order) {
       this.reels.cell(c).classList.add('win');
-      this.floatText(c, fmt(values[c] * bet));
-      sound.plate();
       const before = running;
-      running += values[c] * bet;
-      await countUp(winEl, before, running, 200);
+      if (jackpots[c] >= 0) {
+        // A joined jackpot heart: pay that pot and reset it.
+        const tier = jackpots[c];
+        const amount = cents(this.pots.award(tier) * bet);
+        jpWon += amount;
+        this.roundJackpot = cents(this.roundJackpot + amount);
+        this.renderJackpots(tier);
+        sound.win('big'); sound.bark(0.2, 1.1);
+        this.confetti(36);
+        await this.banner(`${this.jackpotLabel(tier)} JACKPOT!<small>${fmt(amount)}</small>`, 1800);
+        running += amount;
+        await countUp(winEl, before, running, 900, fmt, () => sound.tick());
+      } else {
+        this.floatText(c, fmt(values[c] * bet));
+        sound.plate();
+        running += values[c] * bet;
+        await countUp(winEl, before, running, 200);
+      }
       await wait(90);
     }
     if (heart.mamaMultiplier > 1) {
       for (const c of heart.connected) if (types[c] === HL_MAMA) this.reels.cell(c).classList.add('win');
-      await this.banner(`MAMA x${heart.mamaMultiplier}!`, 1100);
+      await this.banner(`MAMA x${heart.mamaMultiplier}!<small>Jackpots aren\u2019t multiplied</small>`, 1100);
       sound.win('big');
       const before = running;
-      running = heart.heartSum * heart.mamaMultiplier * bet;
+      running = heart.heartSum * heart.mamaMultiplier * bet + jpWon;
       await countUp(winEl, before, running, 1200, fmt, () => sound.tick());
     }
     const final = cents(heart.total * bet);
@@ -926,12 +1008,14 @@ export class Game {
       <div class="bigwin" data-c>0.00</div>
       ${toppedUp ? `<p>Mama topped it up to the ${LIMITS.heartFloor}x minimum!</p>` : ''}
       ${capped ? `<p>Bonus maximum of ${LIMITS.bonusCap}x reached!</p>` : ''}
+      ${jpWon > 0 ? `<p>Includes <b>${fmt(jpWon)}</b> in jackpots!</p>` : ''}
       <button class="btn" data-close>Collect</button>`,
-      async (card) => { sound.win('big'); await countUp(card.querySelector('[data-c]') as HTMLElement, 0, final, 1500, fmt, () => sound.tick()); },
+      async (card) => { sound.win('big'); await countUp(card.querySelector('[data-c]') as HTMLElement, 0, cents(final + jpWon), 1500, fmt, () => sound.tick()); },
       this.autoLeft > 0 ? 3000 : 0);
     fx.innerHTML = '';
     this.reels.root.querySelector('.love-lines')?.remove();
     game.dataset.mode = 'base';
+    this.refit();
     game.classList.remove('linked');
     this.$.track.style.width = '';
     this.restoreBase();
@@ -1090,6 +1174,10 @@ export class Game {
         <li>Hearts join Jerry reel by reel: every heart on reel 2 joins, and hearts on the next reel join once the reel before has one. Only joined hearts pay.</li>
         <li>Mama can land on reel 5 with a multiplier of x${HEART.mamaValues.join(', x')}. When reels 2, 3 and 4 all have hearts, Jerry reaches her and she multiplies everything he collected. Two Mamas add their multipliers.</li>
         <li>Heart Link pays at least ${LIMITS.heartFloor}x your bet.</li></ul>
+        <h3>Progressive jackpots</h3>
+        <ul><li>Three jackpots grow a little with every spin: ${JACKPOTS.tiers.map((t) => `${t.name} starts at ${t.seed}x and tops out at ${t.cap}x`).join(', ')} your bet. The amounts at the top of the screen are for your current bet.</li>
+        <li>Food plates and Heart Link hearts can show MINI, MINOR or MAJOR instead of a value. A jackpot plate on reels 2\u20134 becomes a jackpot heart when Heart Link starts.</li>
+        <li>When a jackpot heart joins Jerry\u2019s chain, you win that jackpot and it starts again from its seed. Mama doesn\u2019t multiply jackpots.</li></ul>
         <h3>Buy a bonus</h3>
         <ul><li>Hungry Jerry Walk: <b>${fmt(cents(BUY.walk * bet))}</b> (${BUY.walk}x bet) for a spin that lands 3 paws and ${WALK.spinsForPaws[TRIGGERS.walkPaws]} free spins.</li>
         <li>Heart Link: <b>${fmt(cents(BUY.heart * bet))}</b> (${BUY.heart}x bet) for a spin that lands 6 or more plates.</li>
@@ -1098,7 +1186,7 @@ export class Game {
         <ul><li>Mama pays Jerry\u2019s bills: your balance resets to ${fmt(STARTING_BALANCE)} automatically.</li></ul>
         <h3>Limits</h3>
         <ul><li>Hungry Jerry Walk has no minimum. Heart Link pays at least ${LIMITS.heartFloor}x your bet. Both pay at most ${LIMITS.bonusCap}x.</li>
-        <li>No single spin pays more than ${LIMITS.roundCap}x your bet, bonuses included.</li>
+        <li>No single spin pays more than ${LIMITS.roundCap}x your bet, bonuses included. Jackpots are paid on top.</li>
         <li>Return to player: <b>95.0%</b> (verified over 10 million simulated spins).</li></ul>
       </div>
       <p class="fineprint">Free play for fun. Credits have no cash value and can’t be bought or cashed out.</p>

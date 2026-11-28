@@ -33,7 +33,7 @@ const baseReel = (wild: number, paw: number, plate: number, platePairs: number):
 export const BASE_STRIPS: StripSpec[] = [
   baseReel(0, 2, 8, 1),
   baseReel(3, 2, 8, 1),
-  baseReel(3, 2, 8, 1),
+  baseReel(2, 2, 8, 1),
   baseReel(3, 2, 8, 1),
   baseReel(0, 2, 8, 1),
 ];
@@ -82,11 +82,26 @@ export const HEART = {
 };
 
 export const LUCKY = {
-  chance: 1 / 59, // base-game spins where Jerry dashes across
+  chance: 1 / 53, // base-game spins where Jerry dashes across
   wildCounts: [1, 2, 3],
   wildWeights: [45, 40, 15],
   placementTries: 30,
   minWin: 1, // when Jerry shows up, the spin pays at least this (multiple of bet)
+};
+
+/**
+ * Progressive jackpots (no Grand). Each pot is kept as a multiple of the bet: it starts at
+ * `seed`, every paid spin adds `contrib`, it stops growing at `cap`, and it resets to `seed`
+ * when won. Plates in the base game and hearts in Heart Link can carry a jackpot label
+ * (`tokenChance`, per plate or heart) instead of a value; it pays if that heart joins Jerry.
+ */
+export const JACKPOTS = {
+  tiers: [
+    { name: 'MINI', seed: 10, cap: 30, contrib: 0.004 },
+    { name: 'MINOR', seed: 25, cap: 75, contrib: 0.003 },
+    { name: 'MAJOR', seed: 100, cap: 250, contrib: 0.003 },
+  ],
+  tokenChance: [0.012, 0.004, 0.001],
 };
 
 export const LIMITS = {
@@ -102,8 +117,8 @@ export const LIMITS = {
  * a spin divided by the 95% RTP target. `npm run sim` re-measures them.
  */
 export const BUY = {
-  walk: 32.6,
-  heart: 33.6,
+  walk: 32.8,
+  heart: 37.8,
 };
 
 /** Free-play bet steps in credits. */

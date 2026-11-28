@@ -5,7 +5,8 @@
  * Writes docs/MATH_REPORT.md.
  */
 import { writeFileSync } from 'node:fs';
-import { BUY, HEART, LIMITS, LUCKY, PAYTABLE, PLATES, TRIGGERS, WALK } from '../src/math/config';
+import { BUY, HEART, JACKPOTS, LIMITS, LUCKY, PAYTABLE, PLATES, TRIGGERS, WALK } from '../src/math/config';
+import { JackpotPots } from '../src/math/jackpots';
 import { baseStrips, isBuyRound, playRound, walkStrips } from '../src/math/engine';
 import { seededRng } from '../src/math/rng';
 import { PAYING, SYMBOL_NAMES } from '../src/math/symbols';
@@ -27,11 +28,22 @@ let maxWin = 0;
 const buckets = [0, 0, 1, 2, 5, 10, 20, 50, 100, 250, Infinity];
 const bucketCounts = new Array(buckets.length - 1).fill(0);
 let walkFloor = 0, walkCap = 0, heartFloor = 0, heartCap = 0;
+// Progressive jackpots: pots grow every spin and reset when won (paid on top of the round cap).
+const pots = new JackpotPots();
+const jpCount = JACKPOTS.tiers.map(() => 0), jpWin = JACKPOTS.tiers.map(() => 0), jpMax = JACKPOTS.tiers.map(() => 0);
+let jpTotal = 0;
 
 const t0 = Date.now();
 for (let i = 0; i < N; i++) {
   const r = playRound(rng, false);
-  const w = r.total;
+  pots.contribute(1);
+  let jp = 0;
+  if (r.heart) for (const tier of r.heart.wonJackpots) {
+    const v = pots.award(tier);
+    jp += v; jpCount[tier]++; jpWin[tier] += v; if (v > jpMax[tier]) jpMax[tier] = v;
+  }
+  jpTotal += jp;
+  const w = r.total + jp;
   total += w; sumSq += w * w;
   if (w > 0) hits++;
   if (r.capped) capped++;
@@ -71,7 +83,9 @@ const buyStats = (['walk', 'heart'] as const).map((kind) => {
   const brng = seededRng(SEED + (kind === 'walk' ? 1 : 2));
   let n = 0, sum = 0, sq = 0;
   while (n < BUYS) { const r = playRound(brng, false); if (!isBuyRound(r, kind)) continue; n++; sum += r.total; sq += r.total * r.total; }
-  const avg = sum / n;
+  // A bought Heart Link also has its share of jackpots, at the pots' average size from the main run.
+  const jpPerHeart = kind === 'heart' && heartCount ? jpTotal / heartCount : 0;
+  const avg = sum / n + jpPerHeart;
   const ci = 1.96 * Math.sqrt(sq / n - avg * avg) / Math.sqrt(n);
   return { kind, avg, ci, price: BUY[kind], rtp: avg / BUY[kind], fair: avg / 0.95 };
 });
@@ -124,8 +138,17 @@ Every amount is a multiple of the total bet.
 | Lucky Run (extra from Jerry's wilds) | ${pct(luckyExtra / N)} | 1 in ${oneIn(luckyCount)} | ${fx(luckyExtra / Math.max(1, luckyCount))} |
 | Bonus 1: Hungry Jerry Walk | ${pct(walkWin / N)} | 1 in ${oneIn(walkCount)} | ${fx(walkWin / Math.max(1, walkCount))} |
 | Bonus 2: Heart Link | ${pct(heartWin / N)} | 1 in ${oneIn(heartCount)} | ${fx(heartWin / Math.max(1, heartCount))} |
-| Round cap adjustment | ${pct((total - lineWin - luckyExtra - walkWin - heartWin) / N, 3)} | ${capped} rounds | — |
+| Progressive jackpots | ${pct(jpTotal / N)} | 1 in ${oneIn(jpCount.reduce((a, b) => a + b, 0))} | ${fx(jpTotal / Math.max(1, jpCount.reduce((a, b) => a + b, 0)))} |
+| Round cap adjustment | ${pct((total - lineWin - luckyExtra - walkWin - heartWin - jpTotal) / N, 3)} | ${capped} rounds | — |
 | **Total** | **${pct(rtp, 3)}** | | |
+
+## Progressive jackpots
+
+Shown at the top of the game as pot x bet. Plates and Heart Link hearts can carry a jackpot label; it pays when that heart joins Jerry. Paid on top of the round cap.
+
+| Jackpot | Seed | Cap | Grows per spin | Won | Average win | Biggest win | RTP |
+|---|---|---|---|---|---|---|---|
+${JACKPOTS.tiers.map((t, i) => `| ${t.name} | ${t.seed}x | ${t.cap}x | ${t.contrib}x | 1 in ${oneIn(jpCount[i])} spins | ${fx(jpWin[i] / Math.max(1, jpCount[i]))} | ${fx(jpMax[i])} | ${pct(jpWin[i] / N)} |`).join('\n')}
 
 ## Bonus buy
 

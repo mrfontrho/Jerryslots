@@ -20,8 +20,17 @@ It's a mobile-first installable web app (PWA). Open it on a phone and use **Add 
 ### Bonus 2: Heart Link (6+ food plates): Jerry runs to Mama
 Jerry fills **all of reel 1** as one tall wild for the whole bonus, and Mama waits on **reel 5**. The trigger plates on reels 2–4 turn into Ooh La La hearts worth their value. Hearts worth 1x or 2x land on reels 2, 3 and 4 and stick over 3 respins (anything new resets them). Hearts join Jerry **reel by reel, left to right**: every heart on reel 2 joins, and the next reel's hearts join once the reel before has one. Glowing love lines show the chain, and only joined hearts pay. If Mama lands on reel 5 (x2, x3, x5 or x10) and reels 2–4 all have hearts, Jerry reaches her and **her multiplier multiplies everything he collected**. About 1 in 4 Heart Links reach Mama. Pays 15x at minimum.
 
+### Progressive jackpots (Mini, Minor, Major)
+Three pots show at the top of the screen, scaled to your bet. Every spin adds a little to each; a pot tops out at its cap and resets to its seed when won. Food plates and Heart Link hearts can show **MINI**, **MINOR** or **MAJOR** instead of a value; a jackpot plate on reels 2–4 becomes a jackpot heart when Heart Link starts, and the jackpot pays when that heart joins Jerry's chain (Mama doesn't multiply jackpots). No Grand.
+
+| Jackpot | Seed | Cap | Won about | Average win |
+|---|---|---|---|---|
+| Mini | 10x | 30x | 1 in 1,440 spins | 16x |
+| Minor | 25x | 75x | 1 in 4,450 spins | 38x |
+| Major | 100x | 250x | 1 in 17,400 spins | 149x |
+
 ### Buy a bonus
-The **BUY** button skips the wait: pick the Hungry Jerry Walk (**32.6x** bet, a spin that lands 3 paws and 6 free spins) or Heart Link (**33.6x** bet, a spin that lands 6+ plates). Prices are the measured average payout of that spin divided by 95%, so a buy returns the same 95% as regular play (simulated: 94.9% and 94.9%).
+The **BUY** button skips the wait: pick the Hungry Jerry Walk (**32.8x** bet, a spin that lands 3 paws and 6 free spins) or Heart Link (**37.8x** bet, a spin that lands 6+ plates; its price includes its share of the jackpots). Prices are the measured average payout of that spin divided by 95%, so a buy returns the same 95% as regular play (simulated: 95.0% and 94.9%).
 
 ### Out of credits
 When the balance can't cover the smallest bet, Mama pays Jerry's bills: she slides in, money rains down, and the balance resets to 1,000. If you can't afford your current bet, the bet steps down automatically.
@@ -35,15 +44,15 @@ All numbers are multiples of the bet. Full details are in [`docs/MATH_REPORT.md`
 
 | | Target | Result |
 |---|---|---|
-| RTP | 95% | **95.04%** (±0.40%) |
-| Hit frequency | ~25% | 25.1% |
+| RTP | 95% | **95.01%** (±0.41%) |
+| Hit frequency | ~25% | 23.9% |
 | Any bonus | every 50–150 spins | 1 in 66 (median gap 45 spins) |
 | Hungry Jerry Walk | volatile | no minimum, median 20x, 1 in 100 over 220x, 250x cap |
 | Heart Link | Jerry runs to Mama | 15x minimum, median 21x, ~1 in 4 reach Mama, 1 in 100 over 200x |
-| Bonus buy | 95% | Walk 32.6x (94.9%), Heart Link 33.6x (94.9%) |
-| Max win per spin | no huge jackpot | 300x cap, no grand prize |
+| Bonus buy | 95% | Walk 32.8x (95.0%), Heart Link 37.8x (94.9%) |
+| Max win per spin | no huge jackpot | 300x cap (jackpots paid on top; Major tops out at 250x), no Grand |
 
-RTP split: base game 41.8%, Lucky Run 4.3%, Hungry Jerry Walk 28.8%, Heart Link 20.0%.
+RTP split: base game 38.4%, Lucky Run 4.8%, Hungry Jerry Walk 28.9%, Heart Link 20.2%, jackpots 2.8%.
 
 All tuning lives in [`src/math/config.ts`](src/math/config.ts). After changing it:
 
@@ -73,7 +82,7 @@ npm run build        # static build in dist/, including the offline service work
 npm run preview      # serve the build (offline mode and updates work here)
 ```
 
-**Demo mode** (for showing off or testing): add `?demo=walk`, `?demo=heart`, `?demo=mama` (Heart Link that reaches Mama), `?demo=lucky` or `?demo=big` to the URL and the next spin shows that feature. Chain them like `?demo=lucky,walk,heart`.
+**Demo mode** (for showing off or testing): add `?demo=walk`, `?demo=heart`, `?demo=mama` (Heart Link that reaches Mama), `?demo=jackpot` (Heart Link that wins a jackpot), `?demo=lucky` or `?demo=big` to the URL and the next spin shows that feature. Chain them like `?demo=lucky,walk,heart`.
 
 ## Project layout
 

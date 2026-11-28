@@ -501,3 +501,36 @@ body { background: linear-gradient(#4fb8ff, #d9f4ff); background-color: #9edcff;
 @media (prefers-reduced-motion: reduce) { .park .cloud, .mascot .tail, .mascot .ear-near { animation: none; } }
 .portraits .label { color: #fff; text-shadow: 0 2px 3px rgba(120, 20, 60, .6); }
 .portraits .track { background: rgba(255, 255, 255, .4); }
+
+/* Progressive jackpots: pills at the top and tags on plates/hearts */
+.jackpots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.jp { position: relative; border-radius: 12px; padding: 3px 6px 4px; text-align: center; line-height: 1.05; color: #fff; box-shadow: 0 3px 0 rgba(0, 30, 70, .35), inset 0 0 0 2px rgba(255, 255, 255, .55); overflow: hidden; }
+.jp span { display: block; font-size: 11px; letter-spacing: 1.6px; font-weight: 700; opacity: .95; }
+.jp b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.jp0 { background: linear-gradient(#5fd98a, #2e9e57); }
+.jp1 { background: linear-gradient(#6cc2ff, #2b7fd8); }
+.jp2 { background: linear-gradient(#ff7a7a, #d62a36); box-shadow: 0 3px 0 rgba(0, 30, 70, .35), inset 0 0 0 2px #ffd23a; }
+.jp::after { content: ''; position: absolute; top: 0; bottom: 0; width: 30%; left: -40%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent); animation: shine 4s ease-in-out infinite; }
+.jp1::after { animation-delay: 1.3s; } .jp2::after { animation-delay: 2.6s; }
+.jp.hit { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) 3; }
+@keyframes shine { 0%, 60% { left: -40% } 100% { left: 120% } }
+.cell.jpc .val { font-size: calc(var(--cell) * .16); letter-spacing: .5px; padding: 3px 5px; }
+.cell.jpc0 .val { background: #2e9e57; box-shadow: 0 2px 0 #1b6a3a, 0 0 0 2px #fff; }
+.cell.jpc1 .val { background: #2b7fd8; box-shadow: 0 2px 0 #174f8f, 0 0 0 2px #fff; }
+.cell.jpc2 .val { background: #d62a36; box-shadow: 0 2px 0 #8a1420, 0 0 0 2px #ffd23a; }
+.cell.jpc::after { content: ''; position: absolute; inset: 6%; border-radius: 50%; box-shadow: 0 0 14px 4px rgba(255, 210, 58, .7); z-index: 0; pointer-events: none; animation: glow .8s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .jp::after, .cell.jpc::after { animation: none; } }
+
+/* Fit everything on screen: the stage gives up space first, Jerry shrinks with it. */
+.stage { min-height: 64px; flex: 1 1 0; }
+.mascot { height: min(122px, 100%); width: auto; aspect-ratio: 240 / 320; }
+.mascot svg { width: 100%; height: 100%; }
+.bubble { top: 4px; bottom: auto; max-height: calc(100% - 8px); overflow: hidden; }
+.bubble::after { bottom: auto; top: 14px; }
+
+/* Bonus modes: counters on top, then (Heart Link) the Jerry-to-Mama portraits, stacked so they never overlap */
+.game[data-mode='walk'] .stage, .game[data-mode='heart'] .stage { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; }
+.game[data-mode='walk'] .feature-bar, .game[data-mode='heart'] .feature-bar { position: static; }
+.game[data-mode='heart'] .portraits { position: static; flex: 1 1 auto; min-height: 0; align-items: center; }
+.game[data-mode='heart'] .portrait { width: auto; height: 100%; max-height: 72px; min-height: 44px; aspect-ratio: 1; }
+.game[data-mode='heart'] .portraits .track-wrap { margin-bottom: 0; }
