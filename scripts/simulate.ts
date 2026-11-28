@@ -170,7 +170,7 @@ Base strip lengths: ${baseStrips.map((s) => s.length).join(', ')}. Free-spin str
 
 - Triggers: ${TRIGGERS.walkPaws}+ paws → Hungry Jerry Walk; ${TRIGGERS.heartPlates}+ food plates → Heart Link.
 - Walk: spins ${JSON.stringify(WALK.spinsForPaws)}, +${WALK.retriggerSpins} spins for ${WALK.retriggerPaws}+ paws (max ${WALK.maxSpins}), Jerry walks ${WALK.maxSteps} square per spin, multiplier max x${WALK.maxMultiplier}.
-- Heart Link: ${HEART.respins} respins (reset on any landing), plate chance ${HEART.pPlate}, heart chance ${HEART.pHeart}, linked plates x${HEART.linkMultiplier}.
+- Heart Link: Jerry fills reel 1; ${HEART.respins} respins (reset on any landing); heart chance ${HEART.pHeart} on reels 2-4 (values ${HEART.values.join('/')}x, weights ${HEART.weights.join('/')}); Mama chance ${HEART.pMama} on reel 5 (x${HEART.mamaValues.join('/x')}, weights ${HEART.mamaWeights.join('/')}); only hearts joined to Jerry pay, joined Mamas multiply them.
 - Plate values: ${PLATES.values.map((v, i) => `${v}x (weight ${PLATES.weights[i]})`).join(', ')}.
 - Lucky Run: chance ${(LUCKY.chance * 100).toFixed(1)}% per base spin, drops ${LUCKY.wildCounts.join('/')} wilds.
 - Limits: Walk pays up to ${LIMITS.bonusCap}x with no minimum, Heart Link ${LIMITS.heartFloor}x–${LIMITS.bonusCap}x; a round never pays more than ${LIMITS.roundCap}x.

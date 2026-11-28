@@ -182,95 +182,105 @@ export function playWalk(paws: number, rng: Rng, details = true): WalkResult {
 }
 
 /* ------------------------------------------------------------------ */
-/* Bonus 2: Heart Link (Jerry & Mama)                                  */
+/* Bonus 2: Heart Link — Jerry runs to Mama                            */
 /* ------------------------------------------------------------------ */
 
-export const HL_EMPTY = 0, HL_PLATE = 1, HL_HEART = 2;
+/** Board cell types in Heart Link. */
+export const HL_EMPTY = 0, HL_HEART = 1, HL_MAMA = 2, HL_JERRY = 3;
 
 export interface HeartStep {
-  landed: { cell: number; type: number; value: number }[];
+  landed: { cell: number; type: number; value: number }[]; // value: heart credits or Mama's multiplier
   respinsLeft: number; // after this respin
-  linked: number[]; // cells currently on a Mama-to-Jerry chain
+  connected: number[]; // hearts and Mamas currently joined to Jerry
 }
 
 export interface HeartResult {
   kind: 'heart';
-  initial: { cell: number; value: number }[];
+  initial: { cell: number; value: number }[]; // trigger plates on reels 2-4 become hearts
   steps: HeartStep[];
   types: number[]; // final board
   values: number[];
-  linked: number[]; // final linked cells
-  plateSum: number;
-  linkedBonus: number; // extra paid for linked plates
+  connected: number[]; // final chain (hearts and Mamas joined to Jerry)
+  order: number[]; // connected hearts in the order Jerry reaches them (for the payout)
+  heartSum: number; // value of connected hearts
+  mamaMultiplier: number; // total multiplier of connected Mamas (1 if none)
   rawTotal: number;
   total: number; // after floor and cap
 }
 
-/** Cells in any 4-connected group that touches both reel 1 (Mama's side) and reel 5 (Jerry's side). */
-export function findLinked(types: ArrayLike<number>): number[] {
-  const seen = new Uint8Array(CELLS);
-  const linked: number[] = [];
-  for (let start = 0; start < ROWS; start++) {
-    if (types[start] === HL_EMPTY || seen[start]) continue;
-    const group: number[] = [];
-    const stack = [start];
-    seen[start] = 1;
-    let touchesRight = false;
-    while (stack.length) {
-      const c = stack.pop()!;
-      group.push(c);
-      const r = cellReel(c), w = cellRow(c);
-      if (r === REELS - 1) touchesRight = true;
-      const nbrs = [r > 0 ? c - ROWS : -1, r < REELS - 1 ? c + ROWS : -1, w > 0 ? c - 1 : -1, w < ROWS - 1 ? c + 1 : -1];
-      for (const nb of nbrs) {
-        if (nb >= 0 && !seen[nb] && types[nb] !== HL_EMPTY) { seen[nb] = 1; stack.push(nb); }
-      }
-    }
-    if (touchesRight) linked.push(...group);
+const isHeartCol = (c: number) => { const r = cellReel(c); return r >= 1 && r <= REELS - 2; };
+const isMamaCol = (c: number) => cellReel(c) === REELS - 1;
+
+/**
+ * Everything joined to Jerry (who fills reel 1), reel by reel from left to right: every heart
+ * on reel 2 is joined; hearts on the next reel join once the reel before has a joined heart;
+ * Mamas on reel 5 join once reels 2, 3 and 4 all have hearts. Returned in reach order.
+ */
+export function connectedToJerry(types: ArrayLike<number>): number[] {
+  const order: number[] = [];
+  for (let r = 1; r < REELS; r++) {
+    const want = r === REELS - 1 ? HL_MAMA : HL_HEART;
+    const found: number[] = [];
+    for (let row = 0; row < ROWS; row++) if (types[r * ROWS + row] === want) found.push(r * ROWS + row);
+    if (!found.length) break;
+    order.push(...found);
   }
-  return linked.sort((a, b) => a - b);
+  return order;
+}
+
+export function rollHeartValue(rng: Rng): number {
+  return HEART.values[pickWeighted(rng, HEART.weights)];
+}
+
+export function rollMamaMultiplier(rng: Rng): number {
+  return HEART.mamaValues[pickWeighted(rng, HEART.mamaWeights)];
 }
 
 export function playHeart(grid: number[], plateValues: number[], rng: Rng, details = true): HeartResult {
   const types = new Array<number>(CELLS).fill(HL_EMPTY);
   const values = new Array<number>(CELLS).fill(0);
+  for (let row = 0; row < ROWS; row++) types[row] = HL_JERRY;
   const initial: { cell: number; value: number }[] = [];
   for (let i = 0; i < CELLS; i++) {
-    if (grid[i] === S.PLATE) {
-      types[i] = HL_PLATE;
+    if (grid[i] === S.PLATE && isHeartCol(i)) {
+      types[i] = HL_HEART;
       values[i] = plateValues[i];
       initial.push({ cell: i, value: plateValues[i] });
     }
   }
   const steps: HeartStep[] = [];
   let respins = HEART.respins;
-  let filled = initial.length;
-  while (respins > 0 && filled < CELLS) {
+  const open = () => types.some((t, i) => t === HL_EMPTY && (isHeartCol(i) || isMamaCol(i)));
+  while (respins > 0 && open()) {
     const landed: { cell: number; type: number; value: number }[] = [];
-    for (let i = 0; i < CELLS; i++) {
+    for (let i = ROWS; i < CELLS; i++) {
       if (types[i] !== HL_EMPTY) continue;
-      const r = rng();
-      if (r < HEART.pPlate) {
-        const v = rollPlateValue(rng);
-        types[i] = HL_PLATE; values[i] = v;
-        landed.push({ cell: i, type: HL_PLATE, value: v });
-      } else if (r < HEART.pPlate + HEART.pHeart) {
-        types[i] = HL_HEART;
-        landed.push({ cell: i, type: HL_HEART, value: 0 });
+      if (isHeartCol(i)) {
+        if (rng() < HEART.pHeart) {
+          const v = rollHeartValue(rng);
+          types[i] = HL_HEART; values[i] = v;
+          landed.push({ cell: i, type: HL_HEART, value: v });
+        }
+      } else if (rng() < HEART.pMama) {
+        const m = rollMamaMultiplier(rng);
+        types[i] = HL_MAMA; values[i] = m;
+        landed.push({ cell: i, type: HL_MAMA, value: m });
       }
     }
-    filled += landed.length;
     respins = landed.length ? HEART.respins : respins - 1;
-    if (details) steps.push({ landed, respinsLeft: respins, linked: findLinked(types) });
+    if (details) steps.push({ landed, respinsLeft: respins, connected: connectedToJerry(types) });
   }
-  const linked = findLinked(types);
-  let plateSum = 0;
-  for (let i = 0; i < CELLS; i++) if (types[i] === HL_PLATE) plateSum += values[i];
-  let linkedBonus = 0;
-  for (const c of linked) if (types[c] === HL_PLATE) linkedBonus += values[c] * (HEART.linkMultiplier - 1);
-  const rawTotal = plateSum + linkedBonus;
+  const connected = connectedToJerry(types);
+  let heartSum = 0, mamaSum = 0;
+  const order: number[] = [];
+  for (const c of connected) {
+    if (types[c] === HL_HEART) { heartSum += values[c]; order.push(c); }
+    else if (types[c] === HL_MAMA) mamaSum += values[c];
+  }
+  const mamaMultiplier = mamaSum > 0 ? mamaSum : 1;
+  const rawTotal = heartSum * mamaMultiplier;
   const total = Math.min(LIMITS.bonusCap, Math.max(LIMITS.heartFloor, rawTotal));
-  return { kind: 'heart', initial, steps, types, values, linked, plateSum, linkedBonus, rawTotal, total };
+  return { kind: 'heart', initial, steps, types, values, connected, order, heartSum, mamaMultiplier, rawTotal, total };
 }
 
 /* ------------------------------------------------------------------ */

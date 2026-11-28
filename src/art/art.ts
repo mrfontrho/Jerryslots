@@ -233,6 +233,37 @@ export function dogRunning(b: Breed): string {
     </g>`, '-10 -10 270 180', 'jerry-run dog-run');
 }
 
+/** Jerry sitting up tall in his vest: the wild that fills all of reel 1 in Heart Link. */
+export function jerryTall(): string {
+  return svg(`
+    <rect x="6" y="6" width="188" height="788" rx="26" fill="url(#gGold)" stroke="#a65f00" stroke-width="8"/>
+    <rect x="22" y="22" width="156" height="756" rx="18" fill="#fff6e0" opacity=".55"/>
+    <path d="M150 520 C196 500 196 440 168 430 C150 424 142 444 156 452" stroke="${FAWN}" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M52 330 C40 420 44 560 60 640 L140 640 C156 560 160 420 148 330Z" fill="url(#gFawn)"/>
+    <ellipse cx="100" cy="560" rx="38" ry="70" fill="${FAWN_LIGHT}" opacity=".55"/>
+    <path d="M46 300 C60 270 140 270 154 300 C164 340 160 400 150 440 C120 456 80 456 50 440 C40 400 36 340 46 300Z" fill="url(#pSequin)" stroke="#c9341f" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M62 292 C80 312 120 312 138 292" stroke="#2b56b3" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <circle cx="72" cy="360" r="13" fill="#f4f4f6" stroke="#d9d9de" stroke-width="3"/>
+    <circle cx="100" cy="322" r="7" fill="none" stroke="#cfd4dc" stroke-width="4"/>
+    <circle cx="101" cy="342" r="13" fill="#f2e04a" stroke="#c9b21e" stroke-width="3"/>
+    <rect x="62" y="470" width="26" height="200" rx="13" fill="url(#gFawn)"/>
+    <rect x="112" y="470" width="26" height="200" rx="13" fill="url(#gFawn)"/>
+    <ellipse cx="74" cy="672" rx="20" ry="12" fill="${FAWN_LIGHT}"/><ellipse cx="126" cy="672" rx="20" ry="12" fill="${FAWN_LIGHT}"/>
+    <path d="M66 676 v-8 M74 678 v-9 M82 676 v-8 M118 676 v-8 M126 678 v-9 M134 676 v-8" stroke="#9b6534" stroke-width="2.5" stroke-linecap="round"/>
+    <g transform="translate(0 60)">${jerryFace('happy')}</g>
+    <path d="M14 708 L186 708 L176 734 L186 760 L14 760 L24 734Z" fill="url(#gGold)" stroke="#9a5b00" stroke-width="4"/>
+    <text x="100" y="747" text-anchor="middle" font-size="36" font-weight="900" fill="#7a2a00" letter-spacing="4" font-family="Fredoka, sans-serif">WILD</text>`, '0 0 200 800', 'jerry-tall');
+}
+
+/** Mama waiting on reel 5 with her multiplier. */
+export function mamaTile(mult: number): string {
+  return svg(`
+    <circle cx="100" cy="96" r="88" fill="#ffe3ec" stroke="#e0336e" stroke-width="7"/>
+    <g transform="translate(14 8) scale(.86)">${mamaFace()}</g>
+    <g><rect x="52" y="150" width="96" height="44" rx="22" fill="#e0336e" stroke="#fff" stroke-width="4"/>
+    <text x="100" y="183" text-anchor="middle" font-size="32" font-weight="800" fill="#fff" font-family="Fredoka, sans-serif">x${mult}</text></g>`);
+}
+
 /** Jerry's head on its own, for the "Jers!" peek (ears are animated separately). */
 export function jerryPeek(): string {
   return svg(jerryFace('worried'), '0 20 200 165', 'jerry-peek');

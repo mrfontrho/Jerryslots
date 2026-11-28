@@ -71,9 +71,12 @@ export const WALK = {
 
 export const HEART = {
   respins: 3,
-  pPlate: 0.02, // chance an empty cell lands a food plate on a respin
-  pHeart: 0.04, // chance an empty cell lands an Ooh La La heart on a respin
-  linkMultiplier: 1.5, // plates on a Mama-to-Jerry chain pay x1.5
+  pHeart: 0.12, // chance an empty square on reels 2-4 lands an Ooh La La heart on a respin
+  values: [1, 2], // heart values (multiple of bet)...
+  weights: [55, 45], // ...and how likely each one is
+  pMama: 0.0075, // chance an empty square on reel 5 lands Mama on a respin
+  mamaValues: [2, 3, 5, 10], // Mama's multiplier when the chain reaches her...
+  mamaWeights: [50, 30, 15, 5], // ...and how likely each one is (several Mamas add up)
 };
 
 export const LUCKY = {
@@ -98,7 +101,7 @@ export const LIMITS = {
  */
 export const BUY = {
   walk: 32.8,
-  heart: 33.5,
+  heart: 33.6,
 };
 
 /** Free-play bet steps in credits. */

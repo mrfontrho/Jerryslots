@@ -1,16 +1,16 @@
 import {
-  BREEDS, DEFS, crumbsOverlay, dogRunning, jerryFace, jerryPeek, jerryRunning, mamaFace, oohLaLaHeart, pawIcon, wildSymbol,
+  BREEDS, DEFS, crumbsOverlay, dogRunning, jerryFace, jerryPeek, jerryRunning, jerryTall, mamaFace, mamaTile, oohLaLaHeart, pawIcon, wildSymbol,
 } from './art/art';
 import { sound } from './audio';
 import { BET_STEPS, BUY, HEART, LIMITS, PAYTABLE, PLATES, STARTING_BALANCE, TRIGGERS, WALK } from './math/config';
 import {
-  BuyKind, HL_EMPTY, HL_HEART, HL_PLATE, HeartResult, RoundResult, WalkResult, baseStrips, playBuyRound, playRound, walkStrips,
+  BuyKind, HL_EMPTY, HL_HEART, HL_JERRY, HL_MAMA, HeartResult, connectedToJerry, RoundResult, WalkResult, baseStrips, playBuyRound, playRound, walkStrips,
 } from './math/engine';
 import { cryptoRng } from './math/rng';
-import { CELLS, PAYING, ROWS, S, SYMBOL_NAMES } from './math/symbols';
+import { CELLS, PAYING, REELS, ROWS, S, SYMBOL_NAMES } from './math/symbols';
 import { cachedArt } from './art/art';
 import { countUp, cents, el, fmt, load, save, sleep, speed, wait } from './ui/dom';
-import { CellInfo, Reels, dishFor } from './ui/reels';
+import { CellInfo, Reels, cellHtml, dishFor } from './ui/reels';
 
 const rng = cryptoRng();
 
@@ -120,9 +120,9 @@ export class Game {
         <div class="call" aria-live="polite"><span>Jers!</span><small>Mama</small></div>
         <button class="install-chip" data-act="install" hidden>Install app</button>
         <div class="portraits">
-          <div class="portrait mama">${svgWrap(mamaFace())}</div>
-          <div class="track-wrap"><div class="track"><i></i></div><div class="label">Reach Mama!</div></div>
           <div class="portrait jerry">${svgWrap(jerryFace('happy'))}</div>
+          <div class="track-wrap"><div class="track"><i></i></div><div class="label">Run to Mama!</div></div>
+          <div class="portrait mama">${svgWrap(mamaFace())}</div>
         </div>
       </section>
       <section class="machine">
@@ -361,7 +361,7 @@ export class Game {
     const want = this.demo.shift();
     if (!want) return playRound(rng);
     const ok = (r: RoundResult) =>
-      want === 'walk' ? !!r.walk : want === 'heart' ? !!r.heart : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : true;
+      want === 'walk' ? !!r.walk : want === 'heart' ? !!r.heart && !r.walk : want === 'mama' ? !!r.heart && !r.walk && r.heart.mamaMultiplier > 1 : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : true;
     for (let i = 0; i < 2_000_000; i++) { const r = playRound(rng); if (ok(r)) return r; }
     return playRound(rng);
   }
@@ -734,140 +734,192 @@ export class Game {
   /* Bonus 2: Heart Link                                           */
   /* ------------------------------------------------------------ */
 
-  private hlCell(types: number[], values: number[], i: number, extra = ''): CellInfo & { sym: number } {
-    if (types[i] === HL_PLATE) return { sym: S.PLATE, dish: dishFor(values[i]), label: this.plateLabel(values[i]), cls: extra };
-    if (types[i] === HL_HEART) return { sym: -2, cls: extra };
-    return { sym: -1, cls: `hl-empty ${extra}` };
-  }
+  /* Heart Link board drawing ------------------------------------------------ */
 
-  private renderHeartBoard(types: number[], values: number[], linked: Set<number>, fresh: Set<number> = new Set(), spinning = false) {
-    const grid = types.map((t) => (t === HL_PLATE ? S.PLATE : -1));
-    this.reels.render(grid, (i) => {
-      const c = this.hlCell(types, values, i, `${linked.has(i) ? 'hl-linked' : ''} ${fresh.has(i) ? 'hl-new' : ''} ${spinning && types[i] === HL_EMPTY ? 'hl-spin' : ''}`);
-      return c;
-    });
-    // Hearts and spinning placeholders are drawn here (they are not reel symbols).
-    for (let i = 0; i < CELLS; i++) {
-      const cell = this.reels.cell(i);
-      if (types[i] === HL_HEART) cell.innerHTML = oohLaLaHeart(true);
+  /** Draw one Heart Link square (reel 1 is covered by tall Jerry). */
+  private drawHeartCell(i: number, types: number[], values: number[], bet: number, cls = '') {
+    const cell = this.reels.cell(i);
+    const reel = Math.floor(i / ROWS);
+    const t = types[i];
+    cell.className = `cell hl ${cls}`;
+    if (reel === 0) { cell.innerHTML = ''; return; }
+    if (t === HL_HEART) {
+      cell.innerHTML = `${oohLaLaHeart(true)}<span class="val">${fmt(values[i] * bet)}</span>`;
+    } else if (t === HL_MAMA) {
+      cell.innerHTML = mamaTile(values[i]);
+    } else {
+      cell.classList.add(reel === REELS - 1 ? 'hl-mama-slot' : 'hl-empty');
+      cell.innerHTML = reel === REELS - 1 ? '<span class="slot-label">MAMA?</span>' : '';
     }
   }
 
-  /** A spinning strip of hearts, plates and blanks for one Heart Link square. */
-  private miniReel(): string {
-    const tiles = shuffle([oohLaLaHeart(true), cachedArt(S.PLATE, { dish: dishFor(PLATES.values[Math.floor(Math.random() * PLATES.values.length)]) }), '', oohLaLaHeart(true), '', cachedArt(S.PLATE, { dish: 'burger' })]);
-    const html = tiles.map((t) => `<div>${t}</div>`).join('');
-    return `<div class="mini" style="animation-delay:-${(Math.random() * 0.4).toFixed(2)}s">${html}${html}</div>`;
+  private drawHeartBoard(types: number[], values: number[], bet: number) {
+    const blank = { above: cellHtml(-1), below: cellHtml(-1) };
+    this.reels.render(new Array(CELLS).fill(-1), undefined, new Array(REELS).fill(blank));
+    for (let i = 0; i < CELLS; i++) this.drawHeartCell(i, types, values, bet);
   }
 
-  /** Draw one Heart Link square in its settled state. */
-  private setHeartCell(i: number, types: number[], values: number[], cls = '') {
-    const c = this.hlCell(types, values, i, cls);
-    this.reels.setCell(i, c.sym, c);
-    if (types[i] === HL_HEART) this.reels.cell(i).insertAdjacentHTML('afterbegin', oohLaLaHeart(true));
+  /** Glowing love lines from Jerry through every joined heart to Mama. */
+  private drawLoveLines(types: number[], connected: number[]) {
+    this.reels.root.querySelector('.love-lines')?.remove();
+    const joined = new Set(connected);
+    for (let i = 0; i < CELLS; i++) this.reels.cell(i).classList.toggle('hl-linked', joined.has(i));
+    const cx = (c: number) => (Math.floor(c / ROWS) + 0.5) * 20;
+    const cy = (c: number) => ((c % ROWS) + 0.5) * 25;
+    let lines = '';
+    for (const c of connected) {
+      const r = Math.floor(c / ROWS);
+      let from: number;
+      if (r === 1) from = c - ROWS; // straight across from tall Jerry
+      else {
+        const prev = connected.filter((p) => Math.floor(p / ROWS) === r - 1);
+        from = prev.reduce((best, p) => (Math.abs((p % ROWS) - (c % ROWS)) < Math.abs((best % ROWS) - (c % ROWS)) ? p : best), prev[0]);
+      }
+      const x1 = r === 1 ? 14 : cx(from);
+      lines += `<line x1="${x1}" y1="${cy(from)}" x2="${cx(c)}" y2="${cy(c)}"/>`;
+    }
+    void types;
+    // Drawn behind the reels so the chain shows through the hearts it joins.
+    const svgEl = `<svg class="love-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>`;
+    this.reels.root.insertAdjacentHTML('afterbegin', svgEl);
+    const cols = new Set(connected.map((c) => Math.floor(c / ROWS))).size;
+    this.$.track.style.width = `${Math.round((cols / (REELS - 1)) * 100)}%`;
+  }
+
+  /** A spinning strip for one empty square: hearts on reels 2-4, Mama on reel 5. */
+  private miniReel(reel: number): string {
+    const pics = reel === REELS - 1 ? [mamaTile(2), '', '', mamaTile(5), '', ''] : [oohLaLaHeart(true), '', oohLaLaHeart(true), '', '', oohLaLaHeart(true)];
+    const html = shuffle(pics).map((t) => `<div>${t}</div>`).join('');
+    return `<div class="mini" style="animation-delay:-${(Math.random() * 0.4).toFixed(2)}s">${html}${html}</div>`;
   }
 
   private async heartBonus(heart: HeartResult, bet: number): Promise<number> {
     await this.modal(`
-      <div class="art pair"><div>${svgWrap(mamaFace())}</div><div>${svgWrap(jerryFace('happy'))}</div></div>
+      <div class="art pair"><div>${svgWrap(jerryFace('happy'))}</div><div>${svgWrap(mamaFace())}</div></div>
       <h2>HEART LINK</h2>
-      <p><b>Help Jerry reach Mama!</b></p>
-      <p>Food plates and Ooh La La hearts stick. You have ${HEART.respins} respins, and anything new resets them. Connect Mama’s side (left) to Jerry’s side (right) with touching tiles and every plate on the chain pays <b>x${HEART.linkMultiplier}</b>.</p>
+      <p><b>Jerry is running to Mama!</b></p>
+      <p>Jerry fills reel 1. Ooh La La hearts with values land on reels 2, 3 and 4 and stick. Hearts join the chain reel by reel from Jerry, and only joined hearts pay. If the chain reaches reel 5 and Mama lands there, her multiplier (up to x${Math.max(...HEART.mamaValues)}) multiplies everything!</p>
+      <p class="fineprint">${HEART.respins} respins, and anything new resets them.</p>
       <button class="btn" data-close>Go find Mama!</button>`, undefined, this.autoLeft > 0 ? 2500 : 0);
 
     const game = this.root.querySelector('.game') as HTMLElement;
     game.dataset.mode = 'heart';
     game.classList.remove('linked');
-    this.$.trackLabel.textContent = 'Reach Mama!';
+    this.$.trackLabel.textContent = 'Run to Mama!';
     sound.startMusic('heart');
     const types = new Array<number>(CELLS).fill(HL_EMPTY);
     const values = new Array<number>(CELLS).fill(0);
-    for (const p of heart.initial) { types[p.cell] = HL_PLATE; values[p.cell] = p.value; }
-    const plateSum = () => types.reduce((s, t, i) => s + (t === HL_PLATE ? values[i] : 0), 0);
+    for (let row = 0; row < ROWS; row++) types[row] = HL_JERRY;
+    for (const p of heart.initial) { types[p.cell] = HL_HEART; values[p.cell] = p.value; }
     const hearts = (n: number) => '♥'.repeat(n) + '♡'.repeat(HEART.respins - n);
+    const collected = (conn: number[]) => conn.reduce((s, c) => s + (types[c] === HL_HEART ? values[c] : 0), 0);
+    const mamaMult = (conn: number[]) => { const m = conn.reduce((s, c) => s + (types[c] === HL_MAMA ? values[c] : 0), 0); return m > 0 ? m : 1; };
     this.featureBar([
       { k: 'Respins', v: hearts(HEART.respins), id: 'rs' },
-      { k: 'Plates', v: fmt(plateSum() * bet), id: 'sum' },
-      { k: 'Link', v: 'none', id: 'link' },
+      { k: 'Joined', v: fmt(0), id: 'sum' },
+      { k: 'Mama', v: '—', id: 'mama' },
     ]);
-    this.setWinbar('Mama is on the left, Jerry on the right.');
-    let linked = new Set<number>();
-    this.renderHeartBoard(types, values, linked);
-    await wait(900);
-    let wasLinked = false;
+
+    // Tall Jerry fills reel 1.
+    const fx = this.reels.fx;
+    fx.innerHTML = '';
+    fx.insertAdjacentHTML('beforeend', `<div class="tall-jerry">${jerryTall()}</div>`);
+    this.drawHeartBoard(types, values, bet);
+    // The trigger plates turn into hearts.
+    for (const p of heart.initial) this.reels.cell(p.cell).classList.add('hl-new');
+    sound.heart();
+    let connected = connectedToJerry(types);
+    this.drawLoveLines(types, connected);
+    this.fb('sum', fmt(collected(connected) * bet));
+    this.setWinbar('Hearts join from Jerry, reel by reel.');
+    await wait(1100);
+    let mamaJoined = false;
 
     for (const step of heart.steps) {
       speed.hurry = false;
-      // Every empty square spins on its own, then they stop one by one in random order.
-      const empties = [...Array(CELLS).keys()].filter((i) => types[i] === HL_EMPTY);
+      const empties = [...Array(CELLS).keys()].filter((i) => i >= ROWS && types[i] === HL_EMPTY);
       for (const i of empties) {
         const cell = this.reels.cell(i);
-        cell.className = 'cell hl-empty hl-spin';
-        cell.innerHTML = this.miniReel();
+        cell.className = 'cell hl hl-spin';
+        cell.innerHTML = this.miniReel(Math.floor(i / ROWS));
       }
       sound.spinStart();
       await wait(550);
       const landedAt = new Map(step.landed.map((l) => [l.cell, l]));
       for (const i of shuffle(empties)) {
-        await wait(45 + Math.random() * 85);
+        await wait(40 + Math.random() * 80);
         const l = landedAt.get(i);
         if (l) { types[i] = l.type; values[i] = l.value; }
-        this.setHeartCell(i, types, values, l ? 'hl-new' : 'hl-stop');
-        if (l) { if (l.type === HL_PLATE) sound.plate(); else sound.heart(); } else sound.tick();
+        this.drawHeartCell(i, types, values, bet, l ? 'hl-new' : 'hl-stop');
+        if (l) { if (l.type === HL_MAMA) sound.link(); else sound.heart(); } else sound.tick();
       }
-      linked = new Set(step.linked);
-      for (let i = 0; i < CELLS; i++) this.reels.cell(i).classList.toggle('hl-linked', linked.has(i));
+      connected = step.connected;
+      this.drawLoveLines(types, connected);
       this.fb('rs', hearts(step.respinsLeft), step.landed.length > 0);
-      this.fb('sum', fmt(plateSum() * bet), step.landed.some((l) => l.type === HL_PLATE));
-      const filledCount = types.filter((t) => t !== HL_EMPTY).length;
-      this.$.track.style.width = linked.size ? '100%' : `${Math.round((filledCount / CELLS) * 80)}%`;
-      if (linked.size && !wasLinked) {
-        wasLinked = true;
+      this.fb('sum', fmt(collected(connected) * bet), step.landed.some((l) => l.type === HL_HEART));
+      const m = mamaMult(connected);
+      if (m > 1) this.fb('mama', `x${m}`, true);
+      if (m > 1 && !mamaJoined) {
+        mamaJoined = true;
         game.classList.add('linked');
-        this.$.trackLabel.textContent = 'Together!';
-        this.fb('link', `x${HEART.linkMultiplier} ON`, true);
+        this.$.trackLabel.textContent = 'Jerry found Mama!';
         sound.link();
-        this.confetti(20);
-        await this.banner(`LINKED!<small>Plates on the chain pay x${HEART.linkMultiplier}</small>`, 1400);
+        sound.bark(0.3, 1.1);
+        this.confetti(24);
+        await this.banner(`MAMA x${m}!<small>Jerry made it to Mama</small>`, 1500);
+      } else if (step.landed.some((l) => l.type === HL_MAMA) && m === 1) {
+        this.setWinbar('Mama is waiting! Fill reels 2, 3 and 4 to reach her.');
+        await wait(600);
       } else {
-        this.setWinbar(step.landed.length ? (step.landed.length > 1 ? 'More love is landing!' : 'Something landed!') : `Respins left: ${step.respinsLeft}`);
-        await wait(500);
+        this.setWinbar(step.landed.length ? 'Love is landing!' : `Respins left: ${step.respinsLeft}`);
+        await wait(450);
       }
     }
 
-    // Pay out every plate, doubling the ones on the chain.
+    // Payout: Jerry collects the chain reel by reel, then Mama multiplies it.
     sound.stopMusic();
-    this.setWinbar('Serving up the plates...');
     const winEl = this.$.fbar.querySelector('[data-fb="sum"]') as HTMLElement;
-    const kEl = winEl.previousElementSibling as HTMLElement;
-    kEl.textContent = 'Bonus win';
+    (winEl.previousElementSibling as HTMLElement).textContent = 'Bonus win';
+    const joined = new Set(heart.connected);
+    for (let i = ROWS; i < CELLS; i++) if (types[i] === HL_HEART && !joined.has(i)) this.reels.cell(i).classList.add('hl-lost');
+    if (!heart.order.length) this.setWinbar('No hearts joined Jerry this time.');
+    else this.setWinbar('Jerry collects the hearts...');
     let running = 0;
     winEl.textContent = fmt(0);
-    const linkedFinal = new Set(heart.linked);
-    for (let i = 0; i < CELLS; i++) {
-      if (types[i] !== HL_PLATE) continue;
-      const m = linkedFinal.has(i) ? HEART.linkMultiplier : 1;
-      const v = values[i] * m * bet;
-      this.reels.cell(i).classList.add('win');
-      this.floatText(i, m > 1 ? `x${m} ${fmt(v)}` : fmt(v));
+    for (const c of heart.order) {
+      this.reels.cell(c).classList.add('win');
+      this.floatText(c, fmt(values[c] * bet));
       sound.plate();
       const before = running;
-      running += v;
-      await countUp(winEl, before, running, 220);
-      await wait(120);
+      running += values[c] * bet;
+      await countUp(winEl, before, running, 200);
+      await wait(90);
+    }
+    if (heart.mamaMultiplier > 1) {
+      for (const c of heart.connected) if (types[c] === HL_MAMA) this.reels.cell(c).classList.add('win');
+      await this.banner(`MAMA x${heart.mamaMultiplier}!`, 1100);
+      sound.win('big');
+      const before = running;
+      running = heart.heartSum * heart.mamaMultiplier * bet;
+      await countUp(winEl, before, running, 1200, fmt, () => sound.tick());
     }
     const final = cents(heart.total * bet);
     const toppedUp = heart.rawTotal < LIMITS.heartFloor;
-    await wait(400);
+    const capped = heart.rawTotal > LIMITS.bonusCap;
+    await wait(500);
+    const reunited = heart.mamaMultiplier > 1;
     await this.modal(`
-      <div class="art pair"><div>${svgWrap(mamaFace())}</div><div>${svgWrap(jerryFace('happy'))}</div></div>
-      <h2>${linkedFinal.size ? 'REUNITED!' : 'DINNER IS SERVED!'}</h2>
-      <p>${linkedFinal.size ? `Jerry made it to Mama. Plates on the chain paid x${HEART.linkMultiplier}!` : 'Jerry didn’t quite reach Mama this time, but dinner still pays.'}</p>
+      <div class="art pair"><div>${svgWrap(jerryFace('happy'))}</div><div>${svgWrap(mamaFace())}</div></div>
+      <h2>${reunited ? 'REUNITED!' : 'SO CLOSE, JERS!'}</h2>
+      <p>${reunited ? `Jerry ran all the way to Mama: x${heart.mamaMultiplier}!` : 'Jerry didn’t reach Mama this time, but he kept the hearts he collected.'}</p>
       <div class="bigwin" data-c>0.00</div>
       ${toppedUp ? `<p>Mama topped it up to the ${LIMITS.heartFloor}x minimum!</p>` : ''}
+      ${capped ? `<p>Bonus maximum of ${LIMITS.bonusCap}x reached!</p>` : ''}
       <button class="btn" data-close>Collect</button>`,
       async (card) => { sound.win('big'); await countUp(card.querySelector('[data-c]') as HTMLElement, 0, final, 1500, fmt, () => sound.tick()); },
       this.autoLeft > 0 ? 3000 : 0);
+    fx.innerHTML = '';
+    this.reels.root.querySelector('.love-lines')?.remove();
     game.dataset.mode = 'base';
     game.classList.remove('linked');
     this.$.track.style.width = '';
@@ -987,7 +1039,7 @@ export class Game {
       <p class="fineprint">Skip the wait. You get one real spin that lands the bonus you pick. Prices are set so the buy returns 95%, the same as the game.</p>
       <div class="buy-list">
         ${option('walk', 'Hungry Jerry Walk', wildSymbol(), `${WALK.spinsForPaws[TRIGGERS.walkPaws]} free spins \u00b7 ${BUY.walk}x bet \u00b7 big swings`)}
-        ${option('heart', 'Heart Link', oohLaLaHeart(), `Reach Mama \u00b7 ${BUY.heart}x bet \u00b7 steady pays`)}
+        ${option('heart', 'Heart Link', oohLaLaHeart(), `Run to Mama \u00b7 ${BUY.heart}x bet \u00b7 Mama multiplies up to x${Math.max(...HEART.mamaValues)}`)}
       </div>
       <button class="btn alt" data-close="0">Cancel</button>`);
     if (pick === 'walk' || pick === 'heart') void this.spin(pick);
@@ -1022,9 +1074,11 @@ export class Game {
         <li>${WALK.retriggerPaws} or more paws during the bonus add ${WALK.retriggerSpins} more spins.</li></ul>
         <h3>Heart Link</h3>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.PLATE, { dish: 'burger' })}</div><div class="pi-pays">${TRIGGERS.heartPlates} or more food plates anywhere start Heart Link. Plates show their value: ${plateList}.</div></div>
-        <ul><li>Plates and Ooh La La hearts stick. You get ${HEART.respins} respins, and anything new resets them.</li>
-        <li>Mama waits on the left, Jerry on the right. A chain of touching tiles from reel 1 to reel 5 links them, and every plate on that chain pays x${HEART.linkMultiplier}.</li>
-        <li>At the end, every plate pays.</li></ul>
+        <ul><li>Jerry fills all of reel 1 as a wild for the whole bonus. Plates on reels 2\u20134 turn into Ooh La La hearts worth their value.</li>
+        <li>Hearts worth ${HEART.values.map((v) => fmt(v * bet)).join(' or ')} land on reels 2, 3 and 4 and stick. You get ${HEART.respins} respins, and anything new resets them.</li>
+        <li>Hearts join Jerry reel by reel: every heart on reel 2 joins, and hearts on the next reel join once the reel before has one. Only joined hearts pay.</li>
+        <li>Mama can land on reel 5 with a multiplier of x${HEART.mamaValues.join(', x')}. When reels 2, 3 and 4 all have hearts, Jerry reaches her and she multiplies everything he collected. Two Mamas add their multipliers.</li>
+        <li>Heart Link pays at least ${LIMITS.heartFloor}x your bet.</li></ul>
         <h3>Buy a bonus</h3>
         <ul><li>Hungry Jerry Walk: <b>${fmt(cents(BUY.walk * bet))}</b> (${BUY.walk}x bet) for a spin that lands 3 paws and ${WALK.spinsForPaws[TRIGGERS.walkPaws]} free spins.</li>
         <li>Heart Link: <b>${fmt(cents(BUY.heart * bet))}</b> (${BUY.heart}x bet) for a spin that lands 6 or more plates.</li>
