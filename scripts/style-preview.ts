@@ -93,7 +93,7 @@ const cells = (t: Theme) => {
   const plain = (art: string, extra = '') => `<div class="c">${art}${extra}</div>`;
   const val = (v: string) => `<span class="val">${v}</span>`;
   return [
-    plain(P.wild3D()), tile(t.tiles[0], P.jerry3D('worried')), tile(t.tiles[1], P.mama3D()), tile(t.tiles[2], P.vest3D()), tile(t.tiles[3], P.ooh3D()),
+    plain(P.wildJerry()), tile(t.tiles[0], P.jerryBust('worried')), tile(t.tiles[1], P.mama3D()), tile(t.tiles[2], P.vest3D()), tile(t.tiles[3], P.ooh3D()),
     plain(P.paw3D()), plain(P.plate3D(), val('3.00')), plain(P.bone3D()), plain(P.ball3D()), plain(P.bowl3D()),
   ].join('');
 };
@@ -104,7 +104,7 @@ const card = (t: Theme, i: number) => `
   <div class="phone" style="background:${t.scene}">
     <svg class="scene" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${t.sceneSvg}</svg>
     <div class="logo"><span class="l1">JERRY</span><span class="l2">HAS <b>BILLS</b></span></div>
-    <div class="heroes"><div class="hero-jerry">${P.jerry3D('happy')}</div><div class="hero-mama">${P.mama3D()}</div></div>
+    <div class="heroes"><div class="hero-jerry">${P.jerrySitting('happy')}</div><div class="hero-mama">${P.mama3D()}</div></div>
     <div class="frame"><div class="win">${cells(t)}</div></div>
     <div class="ctrl"><div class="pill"><small>BALANCE</small>1,000.00</div><div class="spin">SPIN</div><div class="pill"><small>BET</small>1.00</div></div>
   </div>
@@ -136,7 +136,7 @@ body { background: var(--bg); color: var(--fg); font-family: 'Fredoka', system-u
 .logo b { display: inline-block; background: var(--bill); color: #fff; padding: 0 8px; border-radius: 8px; transform: rotate(-4deg); box-shadow: 0 4px 0 var(--bill-sh); text-shadow: 0 2px 0 var(--bill-sh); font-weight: inherit; }
 .heroes { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 2%; width: 100%; height: 27%; }
 .heroes svg { width: 100%; height: 100%; overflow: visible; }
-.hero-jerry { width: 44%; height: 100%; filter: drop-shadow(0 8px 10px rgba(0,0,0,.3)); }
+.hero-jerry { width: 40%; height: 118%; margin-bottom: -4%; filter: drop-shadow(0 8px 10px rgba(0,0,0,.3)); }
 .hero-mama { width: 28%; height: 72%; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 40% 30%, #fff0f6, #ffb8cf); border: 4px solid #fff; box-shadow: 0 6px 12px rgba(0,0,0,.3); }
 .frame { position: relative; width: 100%; padding: 2.4%; border-radius: 18px; background: var(--frame); box-shadow: inset 0 0 0 3px var(--edge), 0 8px 0 rgba(0,0,0,.25), 0 12px 22px rgba(0,0,0,.35); }
 .win { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--win); border-radius: 12px; overflow: hidden; position: relative; }
@@ -164,7 +164,7 @@ ${P.PX_DEFS}
 <div class="wrap">
   <div class="intro">
     <h1>Pick Jerry’s look</h1>
-    <p>All five use the new Pixar-style art: rounder, softer shading, big glossy eyes and rim lighting that picks up each theme’s colour. Each mock-up shows Jerry, Mama, the wild, the vest, the Ooh La La heart, the paw scatter, a food plate and the everyday symbols. Tell me the number you like, or mix and match (for example, “the park’s cabinet with the diner’s font”).</p>
+    <p>Jerry is redrawn from scratch as a whole dog: a three-quarter view with his domed head, folded rose ears, black-masked snout, vest and curly tail. All five themes share the new Pixar-style art (soft shading, big glossy eyes, rim lighting in each theme’s colour). Each mock-up shows Jerry, Mama, the wild, the vest, the Ooh La La heart, the paw scatter, a food plate and the everyday symbols. Tell me the number you like, or mix and match (for example, “the park’s cabinet with the diner’s font”).</p>
   </div>
   <div class="grid">${T.map(card).join('')}</div>
 </div>`;

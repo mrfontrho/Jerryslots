@@ -311,3 +311,116 @@ export function bowl3D(): string {
     <path d="M52 112 C60 140 70 152 80 156" stroke="#fff" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round"/>
     <text x="100" y="140" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" letter-spacing="2" font-family="var(--font-display, Fredoka), sans-serif">JERRY</text>`);
 }
+
+/* ------------------------------------------------------------------ */
+/* Jerry, redrawn as a whole dog (3/4 view, facing a little left)      */
+/* ------------------------------------------------------------------ */
+
+function eye34(cx: number, cy: number, rx: number, ry: number): string {
+  return `
+    <ellipse cx="${cx}" cy="${cy + 1}" rx="${rx + 6}" ry="${ry + 5}" fill="#5e3618" opacity=".55" filter="url(#pxB3)"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#120804"/>
+    <ellipse cx="${cx - rx * 0.12}" cy="${cy + ry * 0.12}" rx="${rx * 0.8}" ry="${ry * 0.8}" fill="url(#pxIris)"/>
+    <ellipse cx="${cx - rx * 0.15}" cy="${cy + ry * 0.15}" rx="${rx * 0.42}" ry="${ry * 0.42}" fill="#070302"/>
+    <path d="M${cx - rx} ${cy} A${rx} ${ry} 0 0 1 ${cx + rx} ${cy} A${rx} ${ry * 0.7} 0 0 0 ${cx - rx} ${cy}Z" fill="#000" opacity=".3"/>
+    <ellipse cx="${cx - rx * 0.38}" cy="${cy - ry * 0.4}" rx="${rx * 0.34}" ry="${ry * 0.3}" fill="#fff"/>
+    <circle cx="${cx + rx * 0.35}" cy="${cy + ry * 0.42}" r="${rx * 0.14}" fill="#fff" opacity=".85"/>`;
+}
+
+/** Jerry's head in 3/4 view. Local box roughly 30..215 x 30..175. */
+export function jerryHead34(mood: 'worried' | 'happy' | 'munch' = 'happy'): string {
+  const mouth =
+    mood === 'happy'
+      ? `<path d="M72 136 Q86 152 110 145 Q101 162 86 161 Q73 156 72 136Z" fill="#4e121c"/>
+         <path d="M80 150 Q83 175 96 173 Q106 169 101 151 Q91 155 80 150Z" fill="url(#pxTongue)"/>
+         <path d="M90 156 V169" stroke="#c63e5a" stroke-width="2" stroke-linecap="round" opacity=".6"/>`
+      : mood === 'munch'
+        ? `<path d="M72 138 Q86 150 108 146 Q99 158 85 156 Q74 152 72 138Z" fill="#4e121c"/><path d="M79 146 l20 -2" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`
+        : `<path d="M72 137 Q86 149 108 144" stroke="#0e0807" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  return `
+  <g class="jerry-head">
+    <path class="ear-far" d="M80 50 C60 36 38 42 32 64 C30 84 40 100 56 108 C56 88 62 68 80 50Z" fill="url(#pxEar)"/>
+    <path d="M120 34 C164 32 190 64 190 102 C190 138 166 164 130 170 C100 174 76 162 68 142 C58 120 60 86 74 64 C86 46 102 36 120 34Z" fill="url(#pxHead)"/>
+    <ellipse cx="128" cy="56" rx="40" ry="16" fill="#fff4dc" opacity=".55" filter="url(#pxB10)"/>
+    <ellipse cx="158" cy="140" rx="26" ry="20" fill="#f6cc96" opacity=".6" filter="url(#pxB6)"/>
+    <path d="M100 66 Q118 58 138 63" stroke="#9a6030" stroke-width="5" fill="none" stroke-linecap="round" opacity=".3" filter="url(#pxB3)"/>
+    <path d="M119 62 Q122 74 117 86" stroke="#9a6030" stroke-width="5" fill="none" stroke-linecap="round" opacity=".28" filter="url(#pxB3)"/>
+    ${eye34(96, 98, 12, 14)}${eye34(146, 98, 17, 18)}
+    <path d="M80 80 Q90 72 108 74" stroke="#4e2c14" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M168 80 Q156 70 132 72" stroke="#4e2c14" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M116 100 C104 96 84 102 72 112 C60 124 62 142 74 150 C88 158 112 156 124 146 C132 134 130 112 116 100Z" fill="#7a5236" opacity=".55" filter="url(#pxB6)"/>
+    <path d="M112 106 C100 102 82 106 70 116 C60 126 62 142 72 150 C86 158 110 156 122 146 C128 136 126 116 112 106Z" fill="url(#pxMuzzle)"/>
+    <path d="M78 114 C88 108 102 106 112 110" stroke="#8e766c" stroke-width="4" fill="none" opacity=".45" stroke-linecap="round" filter="url(#pxB1)"/>
+    <path d="M110 92 C116 98 118 106 114 112" stroke="#2a1d18" stroke-width="7" fill="none" opacity=".5" filter="url(#pxB3)"/>
+    <ellipse cx="96" cy="116" rx="20" ry="7" fill="#9a8078" opacity=".35" filter="url(#pxB3)" transform="rotate(-18 96 116)"/>
+    <path d="M82 150 Q100 162 120 148 Q112 162 99 164 Q88 162 82 150Z" fill="#c4bbb4" opacity=".85"/>
+    <g fill="#1a1110" opacity=".6"><circle cx="90" cy="134" r="1.5"/><circle cx="97" cy="139" r="1.5"/><circle cx="104" cy="133" r="1.5"/><circle cx="111" cy="138" r="1.5"/></g>
+    <path d="M60 119 C60 110 75 108 79 116 C82 124 74 129 67 128 C62 127 60 123 60 119Z" fill="url(#pxNose)"/>
+    <ellipse cx="68" cy="114" rx="5" ry="3" fill="#fff" opacity=".6"/>
+    <ellipse cx="66" cy="123" rx="2.1" ry="1.8" fill="#140b0a"/><ellipse cx="75" cy="124" rx="2.3" ry="1.8" fill="#140b0a"/>
+    ${mouth}
+    <g class="ear-near"><path d="M158 48 C182 36 208 50 210 76 C210 96 198 110 180 116 C182 98 176 78 158 66Z" fill="url(#pxEar)"/>
+      <path d="M166 56 C184 50 200 62 200 80" stroke="#7c5644" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/>
+      <path d="M182 40 C196 42 206 52 209 66" stroke="${RIM}" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/></g>
+    <path d="M128 36 C162 36 186 60 189 96" stroke="${RIM}" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round" filter="url(#pxB1)"/>
+  </g>`;
+}
+
+const vestTorso = `
+  <path d="M78 196 C96 176 160 176 178 196 C184 220 182 244 174 256 C146 266 108 266 84 256 C76 240 74 218 78 196Z" fill="url(#pxMesh)" stroke="#c9341f" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M86 206 C98 192 120 186 140 186" stroke="#ffb6a2" stroke-width="3.5" fill="none" opacity=".55" stroke-linecap="round"/>
+  <path d="M150 272 C164 264 174 248 176 226" stroke="#8a1a0c" stroke-width="6" fill="none" opacity=".3" filter="url(#pxB3)"/>
+  <circle cx="100" cy="232" r="12" fill="#f6f6f8" stroke="#d6d6dc" stroke-width="2.5"/><circle cx="96" cy="228" r="4" fill="#fff"/>
+  <path d="M92 176 Q126 196 162 176" stroke="#2b56b3" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <circle cx="127" cy="194" r="6" fill="none" stroke="#d8dce4" stroke-width="3.5"/>
+  <circle cx="128" cy="210" r="12" fill="url(#pxGold)" stroke="#c9a21e" stroke-width="2.5"/>
+  <ellipse cx="124" cy="205" rx="4" ry="2.6" fill="#fffbd8" opacity=".9"/>`;
+
+/** Jerry sitting, full body, 3/4 view. viewBox 0 0 240 320. */
+export function jerrySittingArt(mood: 'worried' | 'happy' | 'munch' = 'happy'): string {
+  return `
+  <g class="jerry-sit">
+    <ellipse cx="130" cy="306" rx="86" ry="11" fill="#2a1404" opacity=".28" filter="url(#pxB3)"/>
+    <g class="tail"><path d="M180 238 C214 228 224 196 206 186 C192 180 182 196 194 206" stroke="url(#pxHead)" stroke-width="17" fill="none" stroke-linecap="round"/>
+      <path d="M182 232 C206 224 216 204 208 192" stroke="${RIM}" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/></g>
+    <ellipse cx="166" cy="262" rx="44" ry="40" fill="url(#pxHead)"/>
+    <path d="M150 230 C170 226 190 236 198 254" stroke="#9a5f2e" stroke-width="5" fill="none" opacity=".35" filter="url(#pxB3)"/>
+    <ellipse cx="192" cy="300" rx="24" ry="10" fill="#e6b47a"/>
+    <path d="M92 158 C74 200 72 252 86 294 L168 294 C182 252 178 200 160 158Z" fill="url(#pxHead)"/>
+    <ellipse cx="118" cy="226" rx="30" ry="46" fill="#f6d2a2" opacity=".6" filter="url(#pxB6)"/>
+    <path d="M86 226 C82 252 84 280 88 298 L114 298 C116 280 116 252 112 226Z" fill="url(#pxHead)"/>
+    <path d="M126 228 C124 254 126 280 128 298 L154 298 C156 280 156 254 152 228Z" fill="url(#pxHead)"/>
+    <path d="M92 240 C90 262 92 282 94 294 M132 242 C131 262 132 282 134 294" stroke="#fff0d4" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round" filter="url(#pxB1)"/>
+    <ellipse cx="101" cy="300" rx="18" ry="9" fill="#f2c88f"/><ellipse cx="141" cy="300" rx="18" ry="9" fill="#f2c88f"/>
+    <path d="M94 303 v-5 M101 304 v-6 M108 303 v-5 M134 303 v-5 M141 304 v-6 M148 303 v-5" stroke="#9b6534" stroke-width="2" stroke-linecap="round"/>
+    ${vestTorso}
+    <g transform="translate(-4 2)">${jerryHead34(mood)}</g>
+  </g>`;
+}
+
+export const jerrySitting = (mood: 'worried' | 'happy' | 'munch' = 'happy') => svg(jerrySittingArt(mood), '0 0 240 320', 'jerry-sitting');
+
+/** Head and shoulders in his vest: the reel symbol (no banner). viewBox 0 0 200 200. */
+export function jerryBustArt(mood: 'worried' | 'happy' | 'munch' = 'worried'): string {
+  return `
+    <ellipse cx="104" cy="196" rx="70" ry="8" fill="#2a1404" opacity=".22" filter="url(#pxB3)"/>
+    <g transform="translate(-14 -8) scale(.96)">
+      <path d="M86 150 C76 180 72 210 70 240 L192 240 C188 206 180 176 166 152Z" fill="url(#pxHead)"/>
+      <ellipse cx="126" cy="212" rx="34" ry="30" fill="#f6d2a2" opacity=".6" filter="url(#pxB6)"/>
+      <path d="M70 206 C90 190 168 190 192 208 L196 240 L66 240Z" fill="url(#pxMesh)" stroke="#c9341f" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M90 178 Q128 198 168 178" stroke="#2b56b3" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <circle cx="129" cy="196" r="5.5" fill="none" stroke="#d8dce4" stroke-width="3.5"/>
+      <circle cx="130" cy="212" r="11" fill="url(#pxGold)" stroke="#c9a21e" stroke-width="2.5"/>
+      <circle cx="94" cy="224" r="9" fill="#f6f6f8" stroke="#d6d6dc" stroke-width="2"/>
+      ${jerryHead34(mood)}
+    </g>`;
+}
+
+export const jerryBust = (mood: 'worried' | 'happy' | 'munch' = 'worried') => svg(jerryBustArt(mood));
+
+/** The wild: Jerry's head and shoulders with a WILD banner. */
+export function wildJerry(mult?: number): string {
+  const badge = mult && mult > 1
+    ? `<g filter="url(#pxShadow)"><circle cx="168" cy="32" r="26" fill="#2fb563" stroke="#fff" stroke-width="4"/><text x="168" y="42" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="var(--font-display, Fredoka), sans-serif">x${mult}</text></g>` : '';
+  return svg(`<g transform="translate(14 -4) scale(.86)">${jerryBustArt('happy')}</g>${banner('WILD')}${badge}`);
+}

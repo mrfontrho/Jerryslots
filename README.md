@@ -13,13 +13,13 @@ It's a mobile-first installable web app (PWA). Open it on a phone and use **Add 
 - **Luck has arrived!** Now and then, while the reels are still spinning, Jerry tears across the screen with a random pack from the dog park chasing him (golden retriever, dalmatian, black lab, corgi, husky, poodle, beagle). He drops 1–3 wilds onto the spinning reels, the reels stop under them, and the spin always pays at least the bet. Then he pops his head up over the reels, Mama calls **"Jers!"** from offscreen, and he does his signature head tilt.
 
 ### Bonus 1: Hungry Jerry Walk (3+ paws), the volatile one
-6/8/10 free spins. Jerry stands on the reels as a **walking wild** and trots one square per spin toward the nearest treat. Every square he leaves becomes a **crumb wild that stays on the reels for the rest of the bonus**, so the reels fill up as he wanders. Each treat adds **+1, +2 or +3** to his appetite multiplier (up to x25), which applies to every win. There is **no minimum**: it pays exactly what Jerry wins (about 5% of Walks pay under 5x) and can reach the 250x cap. 2+ paws add 2 spins.
+6/8/10 free spins. Jerry stands on the reels as a **walking wild** and wanders 0, 1 or 2 squares at random each spin (he goes for a treat if one is right next to him). Every square he leaves becomes a **crumb wild that stays on the reels for the rest of the bonus**, so the reels fill up as he wanders. Each treat adds **+1, +2 or +3** to his appetite multiplier (up to x25), which applies to every win. There is **no minimum**: it pays exactly what Jerry wins (about 5% of Walks pay under 5x) and can reach the 250x cap. 2+ paws add 2 spins.
 
 ### Bonus 2: Heart Link (6+ food plates): Jerry runs to Mama
 Jerry fills **all of reel 1** as one tall wild for the whole bonus, and Mama waits on **reel 5**. The trigger plates on reels 2–4 turn into Ooh La La hearts worth their value. Hearts worth 1x or 2x land on reels 2, 3 and 4 and stick over 3 respins (anything new resets them). Hearts join Jerry **reel by reel, left to right**: every heart on reel 2 joins, and the next reel's hearts join once the reel before has one. Glowing love lines show the chain, and only joined hearts pay. If Mama lands on reel 5 (x2, x3, x5 or x10) and reels 2–4 all have hearts, Jerry reaches her and **her multiplier multiplies everything he collected**. About 1 in 4 Heart Links reach Mama. Pays 15x at minimum.
 
 ### Buy a bonus
-The **BUY** button skips the wait: pick the Hungry Jerry Walk (**32.8x** bet, a spin that lands 3 paws and 6 free spins) or Heart Link (**33.6x** bet, a spin that lands 6+ plates). Prices are the measured average payout of that spin divided by 95%, so a buy returns the same 95% as regular play (simulated: 95.0% and 95.0%).
+The **BUY** button skips the wait: pick the Hungry Jerry Walk (**32.6x** bet, a spin that lands 3 paws and 6 free spins) or Heart Link (**33.6x** bet, a spin that lands 6+ plates). Prices are the measured average payout of that spin divided by 95%, so a buy returns the same 95% as regular play (simulated: 94.9% and 94.9%).
 
 ### Out of credits
 When the balance can't cover the smallest bet, Mama pays Jerry's bills: she slides in, money rains down, and the balance resets to 1,000. If you can't afford your current bet, the bet steps down automatically.
@@ -33,15 +33,15 @@ All numbers are multiples of the bet. Full details are in [`docs/MATH_REPORT.md`
 
 | | Target | Result |
 |---|---|---|
-| RTP | 95% | **95.07%** (±0.39%) |
+| RTP | 95% | **95.04%** (±0.40%) |
 | Hit frequency | ~25% | 25.1% |
 | Any bonus | every 50–150 spins | 1 in 66 (median gap 45 spins) |
-| Hungry Jerry Walk | volatile | no minimum, median 21x, 1 in 100 over 190x, 250x cap |
+| Hungry Jerry Walk | volatile | no minimum, median 20x, 1 in 100 over 220x, 250x cap |
 | Heart Link | Jerry runs to Mama | 15x minimum, median 21x, ~1 in 4 reach Mama, 1 in 100 over 200x |
-| Bonus buy | 95% | Walk 32.8x (95.0%), Heart Link 33.6x (95.0%) |
+| Bonus buy | 95% | Walk 32.6x (94.9%), Heart Link 33.6x (94.9%) |
 | Max win per spin | no huge jackpot | 300x cap, no grand prize |
 
-RTP split: base game 41.8%, Lucky Run 4.5%, Hungry Jerry Walk 28.8%, Heart Link 20.0%.
+RTP split: base game 41.8%, Lucky Run 4.3%, Hungry Jerry Walk 28.8%, Heart Link 20.0%.
 
 All tuning lives in [`src/math/config.ts`](src/math/config.ts). After changing it:
 

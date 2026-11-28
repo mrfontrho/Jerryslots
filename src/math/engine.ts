@@ -96,36 +96,15 @@ export interface WalkResult {
   total: number; // after floor and cap
 }
 
-function nearestFood(grid: number[], from: number, rng: Rng): number {
-  let best = -1;
-  let bestD = Infinity;
-  let ties = 0;
-  const fr = cellReel(from), fw = cellRow(from);
-  for (let i = 0; i < CELLS; i++) {
-    if (i === from || grid[i] !== S.FOOD) continue;
-    const d = Math.abs(cellReel(i) - fr) + Math.abs(cellRow(i) - fw);
-    if (d < bestD) { bestD = d; best = i; ties = 1; }
-    else if (d === bestD) { ties++; if (rng() * ties < 1) best = i; }
-  }
-  return best;
-}
-
-/** Walk across reels first, then along rows. Returns cells left behind (start included, destination excluded). */
-function walkPath(from: number, to: number): number[] {
-  const path: number[] = [];
-  let r = cellReel(from), w = cellRow(from);
-  const tr = cellReel(to), tw = cellRow(to);
-  while (r !== tr || w !== tw) {
-    path.push(r * ROWS + w);
-    if (r !== tr) r += Math.sign(tr - r);
-    else w += Math.sign(tw - w);
-  }
-  return path;
-}
-
-/** The cell reached after `steps` steps along a path (path[i] is the cell left on step i+1). */
-function stepAlong(path: number[], steps: number, target: number): number {
-  return steps < path.length ? path[steps] : target;
+/** Squares next to `c` (up, down, left, right). */
+function neighbours(c: number): number[] {
+  const r = cellReel(c), w = cellRow(c);
+  const out: number[] = [];
+  if (r > 0) out.push(c - ROWS);
+  if (r < REELS - 1) out.push(c + ROWS);
+  if (w > 0) out.push(c - 1);
+  if (w < ROWS - 1) out.push(c + 1);
+  return out;
 }
 
 export function playWalk(paws: number, rng: Rng, details = true): WalkResult {
@@ -146,17 +125,26 @@ export function playWalk(paws: number, rng: Rng, details = true): WalkResult {
     const { grid, stops } = spinReels(walkStrips, rng);
     const finalGrid = grid.slice();
     const from = pos;
-    const target = nearestFood(grid, from, rng);
-    let path: number[] = [];
+    // Jerry wanders 0, 1 or 2 squares at random. Every square he leaves becomes a sticky wild.
+    // If a treat is right next to him he goes for it, and stops to eat.
+    const steps = WALK.stepCounts[pickWeighted(rng, WALK.stepWeights)];
+    const path: number[] = [];
     let ate = false;
     let boost = 0;
-    if (target >= 0) {
-      const full = walkPath(from, target);
-      path = full.slice(0, WALK.maxSteps);
-      ate = full.length <= WALK.maxSteps;
-      // Without reaching the food he still trots part of the way there.
-      pos = ate ? target : stepAlong(full, WALK.maxSteps, target);
-      if (ate) { boost = WALK.treatBoosts[pickWeighted(rng, WALK.treatWeights)]; mult = Math.min(WALK.maxMultiplier, mult + boost); }
+    for (let k = 0; k < steps; k++) {
+      const nbrs = neighbours(pos);
+      const food = nbrs.filter((n) => grid[n] === S.FOOD);
+      const fresh = nbrs.filter((n) => !sticky.has(n) && !path.includes(n));
+      const pool = food.length ? food : fresh.length ? fresh : nbrs;
+      const next = pool[randInt(rng, pool.length)];
+      path.push(pos);
+      pos = next;
+      if (grid[pos] === S.FOOD) {
+        ate = true;
+        boost = WALK.treatBoosts[pickWeighted(rng, WALK.treatWeights)];
+        mult = Math.min(WALK.maxMultiplier, mult + boost);
+        break;
+      }
     }
     for (const c of path) sticky.add(c);
     sticky.delete(pos);

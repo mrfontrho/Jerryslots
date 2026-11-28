@@ -63,8 +63,10 @@ export const WALK = {
   retriggerSpins: 2,
   maxSpins: 30,
   maxMultiplier: 25,
-  maxSteps: 1, // squares Jerry trots per spin; he eats a treat only when he reaches it.
-  // Every square he leaves becomes a crumb wild that stays for the rest of the bonus.
+  // Each spin Jerry wanders 0, 1 or 2 squares at random; every square he leaves becomes a
+  // sticky wild for the rest of the bonus. A treat right next to him gets eaten.
+  stepCounts: [0, 1, 2],
+  stepWeights: [68, 25, 7],
   treatBoosts: [1, 2, 3], // multiplier gained per treat eaten...
   treatWeights: [55, 28, 17], // ...and how likely each one is
 };
@@ -80,7 +82,7 @@ export const HEART = {
 };
 
 export const LUCKY = {
-  chance: 1 / 57, // base-game spins where Jerry dashes across
+  chance: 1 / 59, // base-game spins where Jerry dashes across
   wildCounts: [1, 2, 3],
   wildWeights: [45, 40, 15],
   placementTries: 30,
@@ -100,7 +102,7 @@ export const LIMITS = {
  * a spin divided by the 95% RTP target. `npm run sim` re-measures them.
  */
 export const BUY = {
-  walk: 32.8,
+  walk: 32.6,
   heart: 33.6,
 };
 

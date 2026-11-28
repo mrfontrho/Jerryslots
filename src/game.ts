@@ -597,7 +597,7 @@ export class Game {
       <div class="art">${wildSymbol()}</div>
       <h2>HUNGRY JERRY WALK</h2>
       <p><b>${walk.startSpins} free spins!</b></p>
-      <p>Jerry is a walking wild. Each spin he trots one square toward the nearest treat, and every square he leaves becomes a <b>crumb wild that stays for the whole bonus</b>. Every treat adds <b>+1, +2 or +3</b> to his appetite multiplier (up to x${WALK.maxMultiplier}), and it multiplies <b>every</b> win.</p>
+      <p>Jerry is a walking wild. Each spin he wanders 0, 1 or 2 squares at random, and every square he leaves becomes a <b>crumb wild that stays for the whole bonus</b>. If a treat is right next to him, he goes for it. Every treat adds <b>+1, +2 or +3</b> to his appetite multiplier (up to x${WALK.maxMultiplier}), and it multiplies <b>every</b> win.</p>
       <button class="btn" data-close>Let’s eat!</button>`, undefined, this.autoLeft > 0 ? 2500 : 0);
 
     const game = this.root.querySelector('.game') as HTMLElement;
@@ -1067,7 +1067,7 @@ export class Game {
         <ul><li>On some spins Jerry dashes across the reels and drops 1–3 wilds. When he shows up, the spin always pays at least your bet.</li></ul>
         <h3>Hungry Jerry Walk</h3>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.PAW)}</div><div class="pi-pays">${TRIGGERS.walkPaws}, 4 or 5 paws anywhere give ${WALK.spinsForPaws[3]}, ${WALK.spinsForPaws[4]} or ${WALK.spinsForPaws[5]} free spins.</div></div>
-        <ul><li>Jerry is a walking wild. Each spin he trots one square toward the nearest treat.</li>
+        <ul><li>Jerry is a walking wild. Each spin he wanders 0, 1 or 2 squares at random, so each spin adds 0 to 2 crumb wilds. If a treat is right next to him, he heads for it and stops to eat.</li>
         <li>Every square he leaves becomes a crumb wild that stays on the reels for the rest of the bonus.</li>
         <li>Each treat he eats adds +1, +2 or +3 to his appetite multiplier, up to x${WALK.maxMultiplier}. The multiplier applies to every win in the bonus and never resets.</li>
         <li>This bonus swings and has no minimum: it pays exactly what Jerry wins, from almost nothing to ${LIMITS.bonusCap}x.</li>
