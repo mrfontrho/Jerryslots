@@ -78,16 +78,16 @@ export const WALK = {
 
 export const HEART = {
   respins: 3,
-  pHeart: 0.115, // chance an empty square on reels 2-4 lands an Ooh La La heart on a respin
+  pHeart: 0.13, // chance an empty square on reels 2-4 lands an Ooh La La heart on a respin
   values: [0.5, 1], // heart values (multiple of bet)...
-  weights: [85, 15], // ...and how likely each one is
+  weights: [80, 20], // ...and how likely each one is
   // Hearts fill reels 2-4 (a full board) in about 1 in 8 Heart Links.
   // Mama: the Mama Bonus that starts the bonus only triggers it. Mama lands on reel 5 on respins
   // (about 1.6 times a bonus, none guaranteed except on a full board) and multiplies every heart.
-  pMama: 0.12, // chance Mama lands on a respin (she always lands when hearts fill reels 2-4)
-  mamaResets: true, // does Mama landing reset the respins (like a new heart does)?
+  pMama: 0.145, // chance Mama lands on a respin (she always lands when hearts fill reels 2-4)
+  mamaResets: false, // Mama landing alone does not reset the respins; only a new heart does
   mamaValues: [2, 3, 5, 10],
-  mamaWeights: [95, 4, 0.8, 0.2],
+  mamaWeights: [93, 5.5, 1.2, 0.3],
 };
 
 export const LUCKY = {
@@ -126,7 +126,7 @@ export const LIMITS = {
  */
 export const BUY = {
   walk: 33.6,
-  heart: 43.2,
+  heart: 42.9,
 };
 
 /** Free-play bet steps in credits. */
