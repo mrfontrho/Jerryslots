@@ -30,7 +30,7 @@ const catalog: { group: string; items: Item[] }[] = [
       { n: 11, name: 'Paw scatter', art: P.paw3D(), status: 'new', note: '3+ trigger the Doggy Park' },
       { n: 12, name: 'Food plate', art: P.plate3D() + val('3.00'), status: 'new', note: 'Reels 2–4 only. Shows a value; the dish changes with it (pizza, ice cream, pasta, shrimp, steak). Becomes a heart when Heart Link starts' },
       { n: 23, name: 'Jerry Bonus', art: P.jerryBonus3D(), status: 'new', note: 'Reel 1 only. With a Mama Bonus, starts Heart Link' },
-      { n: 24, name: 'Mama Bonus', art: P.mamaBonus3D(), status: 'new', note: 'Reel 5 only. With a Jerry Bonus, starts Heart Link; Mama stays as the multiplier' },
+      { n: 24, name: 'Mama Bonus', art: P.mamaBonus3D(), status: 'new', note: 'Reel 5 only. With a Jerry Bonus, starts Heart Link and counts as Mama\u2019s first visit' },
     ],
   },
   {
@@ -46,7 +46,7 @@ const catalog: { group: string; items: Item[] }[] = [
     items: [
       { n: 16, name: 'Tall Jerry wild', art: `<div class="tall">${A.jerryTall()}</div>`, status: 'old', note: 'Fills all of reel 1 for the whole bonus' },
       { n: 17, name: 'Heart with value', art: P.ooh3D(true) + val('2.00'), status: 'new', note: 'Lands on reels 2–4; joined hearts pay their value' },
-      { n: 18, name: 'Mama multiplier', art: A.mamaTile(5), status: 'old', note: 'The Mama Bonus becomes Mama with x2, x3 or x4' },
+      { n: 18, name: 'Mama multiplier', art: `<div class="tall">${P.mamaTallPx(5)}</div>`, status: 'new', note: 'Lands on reel 5 (first with the Mama Bonus), expands and multiplies every heart by x2, x3, x5 or x10' },
     ],
   },
   {

@@ -700,6 +700,20 @@ export function jerryTallPx(): string {
     <text x="100" y="721" text-anchor="middle" font-size="38" font-weight="900" fill="#7a2a00" letter-spacing="4" font-family="var(--font-display, Fredoka), sans-serif">WILD</text>`, '0 0 200 800', 'jerry-tall');
 }
 
+/** Mama expanded over all of reel 5 in Heart Link, showing her multiplier. viewBox 0 0 200 800. */
+export function mamaTallPx(mult: number): string {
+  return svg(`
+    <rect x="6" y="6" width="188" height="788" rx="26" fill="url(#pxPink)" stroke="#e0336e" stroke-width="8"/>
+    <rect x="20" y="20" width="160" height="760" rx="18" fill="#fff" opacity=".35"/>
+    <g fill="#fff" opacity=".9"><path d="M40 90 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z"/><path d="M156 170 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/><path d="M46 560 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/></g>
+    <g fill="#ff8fb1" opacity=".6"><path d="M140 600 c0-9 14-9 14 0 c0-9 14-9 14 0 c0 9-14 16-14 20 c0-4-14-11-14-20Z"/><path d="M30 250 c0-7 11-7 11 0 c0-7 11-7 11 0 c0 7-11 12-11 16 c0-4-11-9-11-16Z"/></g>
+    <g transform="translate(-4 190) scale(1.04)">${mamaFace3D()}</g>
+    <g filter="url(#pxShadow)"><rect x="24" y="470" width="152" height="96" rx="48" fill="#e0336e" stroke="#fff" stroke-width="6"/>
+    <text x="100" y="540" text-anchor="middle" font-size="68" font-weight="900" fill="#fff" font-family="var(--font-display, Fredoka), sans-serif">x${mult}</text></g>
+    <path d="M14 680 L186 680 L176 708 L186 736 L14 736 L24 708Z" fill="url(#pxGoldBar)" stroke="#9a5b00" stroke-width="4"/>
+    <text x="100" y="721" text-anchor="middle" font-size="36" font-weight="900" fill="#7a2a00" letter-spacing="3" font-family="var(--font-display, Fredoka), sans-serif">MAMA</text>`, '0 0 200 800', 'mama-tall');
+}
+
 /** Mama waiting on reel 5 with her multiplier. */
 export function mamaTilePx(mult: number): string {
   return svg(`

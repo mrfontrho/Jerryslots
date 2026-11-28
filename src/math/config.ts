@@ -78,12 +78,14 @@ export const WALK = {
 
 export const HEART = {
   respins: 3,
-  pHeart: 0.12, // chance an empty square on reels 2-4 lands an Ooh La La heart on a respin
+  pHeart: 0.098, // chance an empty square on reels 2-4 lands an Ooh La La heart on a respin
   values: [1, 2], // heart values (multiple of bet)...
-  weights: [75, 25], // ...and how likely each one is
-  pMama: 0, // chance an empty square on reel 5 lands another Mama on a respin
-  mamaValues: [2, 3, 4], // Mama's multiplier when the chain reaches her...
-  mamaWeights: [70, 22, 8], // ...and how likely each one is (several Mamas add up)
+  weights: [85, 15], // ...and how likely each one is
+  // Mama: the Mama Bonus that starts the bonus counts as her first landing; after that she can
+  // land on reel 5 on any respin. Each time she expands and multiplies every heart on the board.
+  pMama: 0.055, // chance Mama lands on a respin
+  mamaValues: [2, 3, 5, 10],
+  mamaWeights: [82, 15, 2.5, 0.5],
 };
 
 export const LUCKY = {
@@ -111,7 +113,7 @@ export const JACKPOTS = {
 
 export const LIMITS = {
   walkFloor: 0, // Doggy Park has no minimum: it pays exactly what Jerry wins
-  heartFloor: 20, // Heart Link pays at least this (steady bonus)
+  heartFloor: 15, // Heart Link pays at least this (steady bonus)
   bonusCap: 250, // and at most this
   roundCap: 300, // nothing in one paid spin (base + bonuses) pays more
 };
@@ -122,8 +124,8 @@ export const LIMITS = {
  * a spin divided by the 95% RTP target. `npm run sim` re-measures them.
  */
 export const BUY = {
-  walk: 35.8,
-  heart: 36.7,
+  walk: 35.9,
+  heart: 37.0,
 };
 
 /** Free-play bet steps in credits. */

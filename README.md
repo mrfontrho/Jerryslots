@@ -17,11 +17,13 @@ It's a mobile-first installable web app (PWA). Open it on a phone and use **Add 
 ### Bonus 1: Doggy Park (3+ paws)
 6/8/10 free spins. Jerry is off the leash and roams the dog park as a **wild**: each spin he romps 0, 1 or 2 squares in a random direction, and every square he leaves becomes a **sticky park wild for the rest of the bonus**, so each spin adds 0 to 2 wilds. **Every Jerry that lands on the park reels is wild** for that spin. Bushes, tulips, daisies and trees on the park reels are scenery and pay nothing. This is the swingy bonus: there is **no minimum**: it pays exactly what the wilds win, up to the 250x cap. 2+ paws add 2 spins.
 
-### Bonus 2: Heart Link (Jerry Bonus + Mama Bonus): Jerry runs to Mama
-Two special bonus symbols start it: the **Jerry Bonus**, which only lands on reel 1, and the **Mama Bonus**, which only lands on reel 5. Land both in one spin (a Jerry Bonus on reel 1 makes reel 5 spin longer). Jerry fills **all of reel 1** as one tall wild for the whole bonus, and Mama stays on **reel 5** where she landed, with a multiplier. Food plates land on reels 2–4 only; any showing when the bonus starts turn into Ooh La La hearts worth their value. Hearts worth 1x or 2x land on reels 2, 3 and 4 and stick over 3 respins (anything new resets them). Hearts join Jerry **reel by reel, left to right**: every heart on reel 2 joins, and the next reel's hearts join once the reel before has one. Glowing love lines show the chain, and only joined hearts pay. Mama's multiplier is x2, x3 or x4; once reels 2–4 all have hearts, Jerry reaches her and **her multiplier multiplies everything he collected** (about 9 in 10 Heart Links get there). This is the steady bonus: it pays 20x at minimum and usually 20x–50x.
+### Bonus 2: Heart Link (Jerry Bonus + Mama Bonus): Mama multiplies the love
+Two special bonus symbols start it: the **Jerry Bonus**, which only lands on reel 1, and the **Mama Bonus**, which only lands on reel 5. Land both in one spin (a Jerry Bonus on reel 1 makes reel 5 spin longer). Jerry fills **all of reel 1** as one tall wild for the whole bonus. Food plates land on reels 2–4 only; any showing when the bonus starts turn into Ooh La La hearts worth their value. Hearts worth 1x or 2x land on reels 2, 3 and 4 and stick over 3 respins (anything new resets them).
+
+**Mama is the multiplier.** The Mama Bonus that started the bonus is her first visit, and she can land on reel 5 on any respin after that. Each time she expands over reel 5, shows a random **x2, x3, x5 or x10**, and **every heart on screen is multiplied** before the next spin, so her visits stack. She visits once in about 58% of Heart Links, twice in 29%, three times in 10%, and more in 3%. When the respins run out, every heart pays its value. Pays 15x at minimum.
 
 ### Progressive jackpots (Mini, Minor, Major)
-Three pots show at the top of the screen, scaled to your bet and shown in whole dollars. Every spin adds a little to each; a pot tops out at its cap and resets to its seed when won. Food plates and Heart Link hearts can show **MINI**, **MINOR** or **MAJOR** instead of a value; a jackpot plate on reels 2–4 becomes a jackpot heart when Heart Link starts, and the jackpot pays when that heart joins Jerry's chain (Mama doesn't multiply jackpots). No Grand.
+Three pots show at the top of the screen, scaled to your bet and shown in whole dollars. Every spin adds a little to each; a pot tops out at its cap and resets to its seed when won. Food plates and Heart Link hearts can show **MINI**, **MINOR** or **MAJOR** instead of a value; a jackpot plate on reels 2–4 becomes a jackpot heart when Heart Link starts, and a jackpot heart on the board at the end pays its jackpot (Mama doesn't multiply jackpots). No Grand.
 
 | Jackpot | Seed | Cap | Won about | Average win |
 |---|---|---|---|---|
@@ -30,7 +32,7 @@ Three pots show at the top of the screen, scaled to your bet and shown in whole 
 | Major | 75x | 200x | 1 in 22,800 spins | 119x |
 
 ### Buy a bonus
-The **BUY** button skips the wait: pick the Doggy Park (**35.8x** bet, a spin that lands 3 paws and 6 free spins) or Heart Link (**36.7x** bet, a spin that lands the Jerry Bonus and Mama Bonus; its price includes its share of the jackpots). Prices are the measured average payout of that spin divided by 95%, so a buy returns the same 95% as regular play (simulated: 95.2% and 95.1%).
+The **BUY** button skips the wait: pick the Doggy Park (**35.9x** bet, a spin that lands 3 paws and 6 free spins) or Heart Link (**37.0x** bet, a spin that lands the Jerry Bonus and Mama Bonus; its price includes its share of the jackpots). Prices are the measured average payout of that spin divided by 95%, so a buy returns the same 95% as regular play (simulated: 95.0% and 95.0%).
 
 ### Out of credits
 When the balance can't cover the smallest bet, Mama pays Jerry's bills: she slides in, money rains down, and the balance resets to 1,000. If you can't afford your current bet, the bet steps down automatically.
@@ -44,15 +46,15 @@ All numbers are multiples of the bet. Full details are in [`docs/MATH_REPORT.md`
 
 | | Target | Result |
 |---|---|---|
-| RTP | 95% | **94.96%** (±0.43%) |
+| RTP | 95% | **95.14%** (±0.45%) |
 | Hit frequency | ~25% | 25.7% |
 | Any bonus | about 1 in 75 | 1 in 73 (Doggy Park 1 in 119, Heart Link 1 in 190) |
 | Doggy Park | more volatile | no minimum, 1 in 10 pay nothing, median 16x, 1 in 10 over 100x, 250x cap |
-| Heart Link | less volatile | 20x minimum, median 28x, 9 in 10 under 48x, max seen 112x |
-| Bonus buy | 95% | Doggy Park 35.8x (95.2%), Heart Link 36.7x (95.1%) |
+| Heart Link | less volatile | 15x minimum, median 19x, 9 in 10 under 60x, 250x cap; Mama visits 1–3 times in 97% |
+| Bonus buy | 95% | Doggy Park 35.9x, Heart Link 37.0x (both 95%) |
 | Max win per spin | no huge jackpot | 300x cap (jackpots paid on top; Major tops out at 200x), no Grand |
 
-RTP split: base game 41.8%, Lucky Run 4.1%, Doggy Park 31.1%, Heart Link 16.5%, jackpots 1.5%.
+RTP split: base game 41.8%, Lucky Run 4.1%, Doggy Park 31.0%, Heart Link 16.9%, jackpots 1.4%.
 
 All tuning lives in [`src/math/config.ts`](src/math/config.ts). After changing it:
 
@@ -82,7 +84,7 @@ npm run build        # static build in dist/, including the offline service work
 npm run preview      # serve the build (offline mode and updates work here)
 ```
 
-**Demo mode** (for showing off or testing): add `?demo=walk`, `?demo=heart`, `?demo=mama` (Heart Link that reaches Mama), `?demo=jackpot` (Heart Link that wins a jackpot), `?demo=lucky` or `?demo=big` to the URL and the next spin shows that feature. Chain them like `?demo=lucky,walk,heart`.
+**Demo mode** (for showing off or testing): add `?demo=walk`, `?demo=heart`, `?demo=mama` (Heart Link where Mama visits twice or more), `?demo=jerry` (Doggy Park with a wild Jerry), `?demo=jackpot` (Heart Link that wins a jackpot), `?demo=lucky` or `?demo=big` to the URL and the next spin shows that feature. Chain them like `?demo=lucky,walk,heart`.
 
 ## Project layout
 

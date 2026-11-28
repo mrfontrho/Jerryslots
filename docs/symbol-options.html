@@ -807,7 +807,7 @@ p.lede { color: var(--muted); max-width: 66ch; line-height: 1.45; margin: 0 0 8p
     <ellipse cx="66" cy="34" rx="30" ry="11" fill="#fff" opacity=".45" filter="url(#pxB3)" transform="rotate(-25 66 34)"/></svg></div>
       <div class="top"><span class="n">24</span><b>Mama Bonus</b></div>
       <span class="chip new">New art</span>
-      <p>Reel 5 only. With a Jerry Bonus, starts Heart Link; Mama stays as the multiplier</p></div></div><h3>Doggy Park bonus</h3><div class="cat">
+      <p>Reel 5 only. With a Jerry Bonus, starts Heart Link and counts as Mama’s first visit</p></div></div><h3>Doggy Park bonus</h3><div class="cat">
     <div class="it"><div class="art" ><svg viewBox="0 0 200 200" class="" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(14 -4) scale(.86)">
     <ellipse cx="104" cy="196" rx="70" ry="8" fill="#2a1404" opacity=".22" filter="url(#pxB3)"/>
     <g transform="translate(-14 -8) scale(.96)">
@@ -1033,45 +1033,64 @@ p.lede { color: var(--muted); max-width: 66ch; line-height: 1.45; margin: 0 0 8p
       <div class="top"><span class="n">17</span><b>Heart with value</b></div>
       <span class="chip new">New art</span>
       <p>Lands on reels 2–4; joined hearts pay their value</p></div>
-    <div class="it"><div class="art" ><svg viewBox="0 0 200 200" class="" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <circle cx="100" cy="96" r="88" fill="#ffe3ec" stroke="#e0336e" stroke-width="7"/>
-    <g transform="translate(14 8) scale(.86)">
+    <div class="it"><div class="art" ><div class="tall"><svg viewBox="0 0 200 800" class="mama-tall" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="6" y="6" width="188" height="788" rx="26" fill="url(#pxPink)" stroke="#e0336e" stroke-width="8"/>
+    <rect x="20" y="20" width="160" height="760" rx="18" fill="#fff" opacity=".35"/>
+    <g fill="#fff" opacity=".9"><path d="M40 90 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z"/><path d="M156 170 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/><path d="M46 560 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/></g>
+    <g fill="#ff8fb1" opacity=".6"><path d="M140 600 c0-9 14-9 14 0 c0-9 14-9 14 0 c0 9-14 16-14 20 c0-4-14-11-14-20Z"/><path d="M30 250 c0-7 11-7 11 0 c0-7 11-7 11 0 c0 7-11 12-11 16 c0-4-11-9-11-16Z"/></g>
+    <g transform="translate(-4 190) scale(1.04)">
   <g class="mama">
-    <path d="M36 196 C26 128 34 50 100 38 C166 50 174 128 164 196Z" fill="url(#gHair)"/>
-    <path d="M28 200 C36 166 66 152 100 152 C134 152 164 166 172 200Z" fill="url(#gShirt)"/>
-    <path d="M78 154 L100 186 L122 154 L112 150 L100 164 L88 150Z" fill="#f5f2ea"/>
-    <path d="M70 156 L100 186 L86 196 L62 166Z M130 156 L100 186 L114 196 L138 166Z" fill="#b4c8e0" stroke="#5f7ea6" stroke-width="2"/>
-    <rect x="88" y="132" width="24" height="26" rx="8" fill="#ebb594"/>
-    <ellipse cx="100" cy="100" rx="43" ry="50" fill="url(#gSkin)"/>
-    <ellipse cx="57" cy="104" rx="6" ry="10" fill="#ebb594"/><ellipse cx="143" cy="104" rx="6" ry="10" fill="#ebb594"/>
-    <circle cx="57" cy="114" r="2.6" fill="#ffd34d"/><circle cx="143" cy="114" r="2.6" fill="#ffd34d"/>
-    <path d="M56 98 C52 62 74 44 104 44 C134 44 150 62 146 96 C138 74 120 64 94 66 C78 68 64 78 56 98Z" fill="url(#gHair)"/>
-    <path d="M58 92 C50 122 52 154 60 182 L44 186 C36 146 40 112 58 92Z" fill="url(#gHair)"/>
-    <path d="M144 92 C152 122 150 154 142 182 L158 186 C166 146 162 112 144 92Z" fill="url(#gHair)"/>
+    <path d="M34 198 C22 126 32 44 100 34 C168 44 178 126 166 198Z" fill="url(#pxHair)"/>
+    <path d="M26 200 C34 166 66 150 100 150 C134 150 166 166 174 200Z" fill="url(#pxShirt)"/>
+    <path d="M78 152 L100 186 L122 152 L112 148 L100 164 L88 148Z" fill="#f7f4ec"/>
+    <path d="M68 154 L100 186 L86 198 L60 166Z M132 154 L100 186 L114 198 L140 166Z" fill="#c4d6ea" stroke="#5f80ab" stroke-width="2"/>
+    <rect x="87" y="128" width="26" height="28" rx="9" fill="#e8b08e"/>
+    <ellipse cx="100" cy="136" rx="20" ry="6" fill="#b97d62" opacity=".5" filter="url(#pxB3)"/>
+    <ellipse cx="100" cy="98" rx="46" ry="53" fill="url(#pxSkin)"/>
+    <ellipse cx="56" cy="102" rx="7" ry="11" fill="#e8b08e"/><ellipse cx="144" cy="102" rx="7" ry="11" fill="#e8b08e"/>
+    <circle cx="56" cy="113" r="3" fill="url(#pxGold)"/><circle cx="144" cy="113" r="3" fill="url(#pxGold)"/>
+    <ellipse cx="72" cy="120" rx="13" ry="8" fill="#ff8f8f" opacity=".45" filter="url(#pxB3)"/>
+    <ellipse cx="128" cy="120" rx="13" ry="8" fill="#ff8f8f" opacity=".45" filter="url(#pxB3)"/>
+    
+    <ellipse cx="79" cy="98" rx="13" ry="12" fill="#fff"/>
+    <circle cx="80" cy="99" r="8.5" fill="url(#pxMamaIris)"/>
+    <circle cx="80" cy="99.5" r="4" fill="#142028"/>
+    <ellipse cx="76.5" cy="95" rx="3.2" ry="2.8" fill="#fff"/>
+    <circle cx="83" cy="102" r="1.4" fill="#fff" opacity=".8"/>
+    <path d="M65 97 Q79 83 93 97" stroke="#2a1a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M66 96 Q79 86 92 96 L92 91 Q79 81 66 91Z" fill="#d79a7e" opacity=".55"/>
+    <ellipse cx="121" cy="98" rx="13" ry="12" fill="#fff"/>
+    <circle cx="122" cy="99" r="8.5" fill="url(#pxMamaIris)"/>
+    <circle cx="122" cy="99.5" r="4" fill="#142028"/>
+    <ellipse cx="118.5" cy="95" rx="3.2" ry="2.8" fill="#fff"/>
+    <circle cx="125" cy="102" r="1.4" fill="#fff" opacity=".8"/>
+    <path d="M107 97 Q121 83 135 97" stroke="#2a1a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M108 96 Q121 86 134 96 L134 91 Q121 81 108 91Z" fill="#d79a7e" opacity=".55"/>
+    <path d="M66 82 Q78 74 92 80 M108 80 Q122 74 134 82" stroke="#3e2216" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+    <path d="M98 102 Q94 115 99 119 Q104 120 106 117" stroke="#cf8d72" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M76 126 Q100 156 124 126 Q100 135 76 126Z" fill="#fff" stroke="#c9566a" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M80 129 Q100 146 120 129" stroke="#e4ddd6" stroke-width="1.4" fill="none"/>
+    <path d="M86 140 Q100 150 114 140" stroke="#e98a96" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>
+    <path d="M54 96 C50 58 74 40 104 40 C136 40 152 60 148 94 C138 70 120 60 94 62 C76 64 62 76 54 96Z" fill="url(#pxHair)"/>
+    <path d="M60 80 C70 58 92 48 116 50" stroke="#a4704e" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/>
+    <path d="M56 90 C48 122 50 156 58 184 L42 188 C34 148 38 112 56 90Z" fill="url(#pxHair)"/>
+    <path d="M146 90 C154 122 152 156 144 184 L160 188 C168 148 164 112 146 90Z" fill="url(#pxHair)"/>
+    <path d="M48 130 C46 150 48 168 52 182" stroke="#8a5a3c" stroke-width="3" fill="none" opacity=".6"/>
     <g class="aviators">
-      <path d="M64 54 C64 46 92 44 94 54 C96 66 82 72 74 70 C66 68 64 62 64 54Z" fill="url(#gLens)" stroke="#e0b44c" stroke-width="3"/>
-      <path d="M136 54 C136 46 108 44 106 54 C104 66 118 72 126 70 C134 68 136 62 136 54Z" fill="url(#gLens)" stroke="#e0b44c" stroke-width="3"/>
-      <path d="M94 52 Q100 48 106 52" stroke="#e0b44c" stroke-width="3" fill="none"/>
-      <path d="M70 52 l8 -3" stroke="#fff" stroke-width="2.5" opacity=".6" stroke-linecap="round"/>
+      <path d="M62 50 C62 42 92 40 94 50 C96 63 82 70 73 68 C64 66 62 59 62 50Z" fill="url(#pxLens)" stroke="url(#pxGold)" stroke-width="3.5"/>
+      <path d="M138 50 C138 42 108 40 106 50 C104 63 118 70 127 68 C136 66 138 59 138 50Z" fill="url(#pxLens)" stroke="url(#pxGold)" stroke-width="3.5"/>
+      <path d="M94 48 Q100 44 106 48" stroke="url(#pxGold)" stroke-width="3.5" fill="none"/>
+      <path d="M68 49 l12 -4 M112 47 l10 -3" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/>
     </g>
-    <path d="M70 88 Q80 82 90 87 M110 87 Q120 82 130 88" stroke="#4a2c1f" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-    <path d="M70 100 Q80 92 90 100 Q80 106 70 100Z" fill="#fff"/>
-    <path d="M110 100 Q120 92 130 100 Q120 106 110 100Z" fill="#fff"/>
-    <circle cx="80" cy="99.5" r="4.6" fill="#6f8ca3"/><circle cx="120" cy="99.5" r="4.6" fill="#6f8ca3"/>
-    <circle cx="80" cy="99.5" r="2.2" fill="#1d2630"/><circle cx="120" cy="99.5" r="2.2" fill="#1d2630"/>
-    <circle cx="81.5" cy="98" r="1.2" fill="#fff"/><circle cx="121.5" cy="98" r="1.2" fill="#fff"/>
-    <path d="M68 99 Q80 89 92 99 M108 99 Q120 89 132 99" stroke="#2e1d14" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    <path d="M71 106 Q80 110 89 106 M111 106 Q120 110 129 106" stroke="#d99a86" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <path d="M98 104 Q95 116 99 120 Q103 121 105 118" stroke="#d1977c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <ellipse cx="72" cy="120" rx="10" ry="6" fill="#f08e8e" opacity=".45"/><ellipse cx="128" cy="120" rx="10" ry="6" fill="#f08e8e" opacity=".45"/>
-    <path d="M78 126 Q100 152 122 126 Q100 134 78 126Z" fill="#fff" stroke="#c9566a" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M80 127 Q100 133 120 127" stroke="#e8e2dc" stroke-width="1.5" fill="none"/>
+    <path d="M36 120 C34 80 56 44 100 36" stroke="var(--rim, #fff4dc)" stroke-width="3.5" fill="none" opacity=".55" stroke-linecap="round" filter="url(#pxB1)"/>
   </g></g>
-    <g><rect x="52" y="150" width="96" height="44" rx="22" fill="#e0336e" stroke="#fff" stroke-width="4"/>
-    <text x="100" y="183" text-anchor="middle" font-size="32" font-weight="800" fill="#fff" font-family="Fredoka, sans-serif">x5</text></g></svg></div>
+    <g filter="url(#pxShadow)"><rect x="24" y="470" width="152" height="96" rx="48" fill="#e0336e" stroke="#fff" stroke-width="6"/>
+    <text x="100" y="540" text-anchor="middle" font-size="68" font-weight="900" fill="#fff" font-family="var(--font-display, Fredoka), sans-serif">x5</text></g>
+    <path d="M14 680 L186 680 L176 708 L186 736 L14 736 L24 708Z" fill="url(#pxGoldBar)" stroke="#9a5b00" stroke-width="4"/>
+    <text x="100" y="721" text-anchor="middle" font-size="36" font-weight="900" fill="#7a2a00" letter-spacing="3" font-family="var(--font-display, Fredoka), sans-serif">MAMA</text></svg></div></div>
       <div class="top"><span class="n">18</span><b>Mama multiplier</b></div>
-      <span class="chip old">Old art</span>
-      <p>The Mama Bonus becomes Mama with x2, x3 or x4</p></div></div><h3>Characters and animations (not reel symbols)</h3><div class="cat">
+      <span class="chip new">New art</span>
+      <p>Lands on reel 5 (first with the Mama Bonus), expands and multiplies every heart by x2, x3, x5 or x10</p></div></div><h3>Characters and animations (not reel symbols)</h3><div class="cat">
     <div class="it"><div class="art" ><svg viewBox="0 0 260 170" class="jerry-run" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <g class="run-body">
       <g class="tail"><path d="M62 76 C40 70 34 46 52 38 C68 32 78 50 66 58 C60 62 53 56 57 50" stroke="#c99158" stroke-width="13" fill="none" stroke-linecap="round"/></g>
