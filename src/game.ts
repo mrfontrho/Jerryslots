@@ -713,7 +713,7 @@ export class Game {
       fx.querySelectorAll('.sticky-wild.win').forEach((n) => n.classList.remove('win'));
       const info = (i: number, sym: number): CellInfo => (sym === S.FOOD ? { variant: (i + k) % 4 } : {});
       sound.spinStart();
-      await this.reels.spin({ grid: s.grid, strips: walkStrips, stops: s.stops, info, fillerInfo: this.fillerInfo, onStop: (r) => sound.reelStop(r), onTease: () => {} });
+      await this.reels.spin({ grid: s.grid, strips: walkStrips, stops: s.stops, info, fillerInfo: this.fillerInfo, onStop: (r) => sound.reelStop(r), onTease: () => {}, speed: 0.5 });
       speed.hurry = false;
       await wait(250);
 
@@ -909,10 +909,10 @@ export class Game {
         cell.innerHTML = this.miniReel(Math.floor(i / ROWS));
       }
       sound.spinStart();
-      await wait(550);
+      await wait(900);
       const landedAt = new Map(step.landed.map((l) => [l.cell, l]));
       for (const i of shuffle(empties)) {
-        await wait(40 + Math.random() * 80);
+        await wait(110 + Math.random() * 110);
         const l = landedAt.get(i);
         if (l) { types[i] = l.type; values[i] = l.value; jackpots[i] = l.jackpot; }
         this.drawHeartCell(i, types, values, bet, l ? 'hl-new' : 'hl-stop', jackpots);

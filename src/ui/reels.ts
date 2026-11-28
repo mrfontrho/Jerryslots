@@ -33,6 +33,8 @@ export interface SpinOpts {
   onStop: (reel: number, teased: boolean) => void;
   onTease: (reel: number) => void;
   hold?: Promise<void>;
+  /** Spin speed relative to a regular spin (bonuses spin slower). Default 1. */
+  speed?: number;
 }
 
 interface ReelRun {
@@ -174,9 +176,10 @@ export class Reels {
    */
   spin(opts: SpinOpts): Promise<void> {
     const { grid, strips, stops, info, fillerInfo, onStop, onTease, hold } = opts;
+    const pace = opts.speed ?? 1;
     const size = this.cellSize();
     const turbo = speed.turbo;
-    const VBASE = turbo ? 32 : 24; // symbols per second at full speed (each reel varies a little)
+    const VBASE = (turbo ? 32 : 24) * pace; // symbols per second at full speed (each reel varies a little)
     const DECEL = turbo ? 0.42 : 0.72; // seconds to slow down
     const OVER = 0.16; // overshoot before bouncing back, in symbols
     const now = performance.now();
@@ -236,7 +239,8 @@ export class Reels {
         el.innerHTML = html;
       }
       layoutDrum(el, rr.base, rr.p, size);
-      const blur = rr.v > rr.V * 0.6;
+      // Slow bonus spins stay sharp so the symbols can be followed.
+      const blur = rr.v > rr.V * 0.6 && rr.V > 16;
       if (blur !== rr.blur) { rr.blur = blur; el.classList.toggle('blur', blur); }
     };
     reels.forEach((rr) => paint(rr, true));

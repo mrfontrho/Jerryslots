@@ -162,7 +162,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 /* Heart Link board */
 .cell.hl-empty { background: repeating-linear-gradient(45deg, #fdeef2, #fdeef2 8px, #fbe2ea 8px, #fbe2ea 16px); }
 .cell.hl-spin { overflow: hidden; padding: 0; display: block; background: #fdeef2; }
-.mini { position: absolute; left: 0; right: 0; top: 0; animation: miniSpin .34s linear infinite; filter: blur(1.2px); }
+.mini { position: absolute; left: 0; right: 0; top: 0; animation: miniSpin 1.1s linear infinite; filter: blur(.4px); }
 .mini > div { height: var(--cell); padding: 8%; }
 .mini svg { width: 100%; height: 100%; display: block; }
 .cell.hl-stop, .cell.hl-new { animation: settle .28s cubic-bezier(.3,1.6,.5,1); }
