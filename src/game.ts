@@ -2,9 +2,9 @@ import {
   BREEDS, DEFS, crumbsOverlay, dogRunning, jerryFace, jerryPeek, jerryRunning, mamaFace, oohLaLaHeart, pawIcon, wildSymbol,
 } from './art/art';
 import { sound } from './audio';
-import { BET_STEPS, HEART, LIMITS, PAYTABLE, PLATES, STARTING_BALANCE, TRIGGERS, WALK } from './math/config';
+import { BET_STEPS, BUY, HEART, LIMITS, PAYTABLE, PLATES, STARTING_BALANCE, TRIGGERS, WALK } from './math/config';
 import {
-  HL_EMPTY, HL_HEART, HL_PLATE, HeartResult, RoundResult, WalkResult, baseStrips, playRound, walkStrips,
+  BuyKind, HL_EMPTY, HL_HEART, HL_PLATE, HeartResult, RoundResult, WalkResult, baseStrips, playBuyRound, playRound, walkStrips,
 } from './math/engine';
 import { cryptoRng } from './math/rng';
 import { CELLS, PAYING, ROWS, S, SYMBOL_NAMES } from './math/symbols';
@@ -53,6 +53,7 @@ export class Game {
     this.idleGrid();
     this.updateHud();
     this.say(QUIPS_IDLE[0], 4000);
+    if (this.balance + 1e-9 < BET_STEPS[0]) setTimeout(() => void this.checkFunds(), 700);
   }
 
   private get bet() { return BET_STEPS[this.betIndex]; }
@@ -130,7 +131,7 @@ export class Game {
       <footer class="controls">
         <div class="left-col">
           <div class="box"><div class="k">Balance</div><div class="v" data-el="balance"></div></div>
-          <div class="small-btns"><button data-act="auto">AUTO</button></div>
+          <div class="small-btns"><button data-act="auto">AUTO</button><button data-act="buy" class="buy">BUY</button></div>
         </div>
         <button class="spin-btn" data-act="spin" aria-label="Spin"><span class="paw">${pawIcon('#fff')}</span></button>
         <div class="right-col">
@@ -179,6 +180,7 @@ export class Game {
       case 'bet+': if (!this.busy) { this.betIndex = Math.min(BET_STEPS.length - 1, this.betIndex + 1); sound.click(); this.updateHud(); this.repaintValues(); } break;
       case 'turbo': speed.turbo = !speed.turbo; save('jhb-turbo', speed.turbo); this.$.turbo.classList.toggle('on', speed.turbo); sound.click(); break;
       case 'auto': if (!this.busy) this.openAutoplay(); break;
+      case 'buy': if (!this.busy && this.autoLeft === 0) void this.openBuy(); break;
       case 'info': if (!this.busy) this.openPaytable(); break;
       case 'sound': sound.setMuted(!sound.muted); this.renderSoundBtn(); break;
       case 'install': void this.onInstall?.(); break;
@@ -198,6 +200,8 @@ export class Game {
     this.$.betUp.disabled = this.busy || this.betIndex === BET_STEPS.length - 1;
     this.$.auto.textContent = this.autoLeft > 0 ? `${this.autoLeft} LEFT` : 'AUTO';
     this.$.auto.classList.toggle('on', this.autoLeft > 0);
+    (this.root.querySelector('[data-act=buy]') as HTMLButtonElement).disabled = this.busy || this.autoLeft > 0;
+    (this.root.querySelector('[data-act=auto]') as HTMLButtonElement).disabled = this.busy && this.autoLeft === 0;
     this.$.spin.classList.toggle('stop', this.autoLeft > 0);
     this.$.spin.classList.toggle('busy', this.busy);
     this.$.spin.setAttribute('aria-label', this.autoLeft > 0 ? 'Stop autoplay' : this.busy ? 'Stop reels' : 'Spin');
@@ -258,19 +262,21 @@ export class Game {
   /* One paid spin                                                 */
   /* ------------------------------------------------------------ */
 
-  private async spin() {
+  private async spin(buy?: BuyKind) {
     const bet = this.bet;
-    if (this.balance + 1e-9 < bet) { this.autoLeft = 0; this.updateHud(); void this.openTopUp(); return; }
+    const cost = buy ? cents(BUY[buy] * bet) : bet;
+    if (this.balance + 1e-9 < cost) { this.autoLeft = 0; this.updateHud(); return; }
     this.busy = true;
     speed.hurry = false;
-    this.balance = cents(this.balance - bet);
+    this.balance = cents(this.balance - cost);
     this.spins++;
     this.updateHud();
     this.reels.clearWins();
     this.setWinbar('Good luck, Jerry!');
     sound.spinStart();
 
-    const result = this.nextRound();
+    const result = buy ? playBuyRound(buy, rng) : this.nextRound();
+    if (buy) this.setWinbar(buy === 'walk' ? 'Bought: Hungry Jerry Walk!' : 'Bought: Heart Link!');
     const info = this.baseInfo(result.plateValues);
     // On a Lucky Run the reels keep spinning while the dog-park pack runs through.
     let releaseHold = () => {};
@@ -334,6 +340,7 @@ export class Game {
     this.busy = false;
     speed.hurry = false;
     this.updateHud();
+    await this.checkFunds();
     this.flushIdle();
 
     if (this.autoLeft > 0) {
@@ -341,7 +348,7 @@ export class Game {
       // The player may have stopped autoplay during the pause.
       if (this.autoLeft > 0 && !this.busy) {
         this.autoLeft--;
-        if (this.balance + 1e-9 >= this.bet) void this.spin(); else { this.autoLeft = 0; this.updateHud(); void this.openTopUp(); }
+        if (this.balance + 1e-9 >= this.bet) void this.spin(); else { this.autoLeft = 0; this.updateHud(); }
       }
     }
   }
@@ -586,7 +593,7 @@ export class Game {
       <div class="art">${wildSymbol()}</div>
       <h2>HUNGRY JERRY WALK</h2>
       <p><b>${walk.startSpins} free spins!</b></p>
-      <p>Jerry is a walking wild. Each spin he trots up to ${WALK.maxSteps} squares toward the nearest treat. Every treat adds <b>+1, +2 or +3</b> to his appetite multiplier (up to x${WALK.maxMultiplier}), and it multiplies <b>every</b> win. Squares he walks through turn wild.</p>
+      <p>Jerry is a walking wild. Each spin he trots one square toward the nearest treat, and every square he leaves becomes a <b>crumb wild that stays for the whole bonus</b>. Every treat adds <b>+1, +2 or +3</b> to his appetite multiplier (up to x${WALK.maxMultiplier}), and it multiplies <b>every</b> win.</p>
       <button class="btn" data-close>Let’s eat!</button>`, undefined, this.autoLeft > 0 ? 2500 : 0);
 
     const game = this.root.querySelector('.game') as HTMLElement;
@@ -597,6 +604,7 @@ export class Game {
     this.featureBar([
       { k: 'Free spin', v: `0 / ${walk.startSpins}`, id: 'spin' },
       { k: 'Appetite', v: 'x1', id: 'mult' },
+      { k: 'Crumb wilds', v: '0', id: 'crumbs' },
       { k: 'Bonus win', v: fmt(0), id: 'win' },
     ]);
     this.setWinbar('Jerry is hungry...');
@@ -622,22 +630,15 @@ export class Game {
       const s = walk.spins[k];
       speed.hurry = false;
       this.fb('spin', `${k + 1} / ${shownSpins}`);
-      fx.querySelectorAll('.crumb').forEach((c) => c.remove());
       this.reels.clearWins();
+      fx.querySelectorAll('.sticky-wild.win').forEach((n) => n.classList.remove('win'));
       const info = (i: number, sym: number): CellInfo => (sym === S.FOOD ? { variant: (i + k) % 4 } : {});
       sound.spinStart();
       await this.reels.spin({ grid: s.grid, strips: walkStrips, stops: s.stops, info, fillerInfo: this.fillerInfo, onStop: (r) => sound.reelStop(r), onTease: () => {} });
       speed.hurry = false;
       await wait(250);
 
-      // Jerry trots toward the treat.
-      for (const c of s.path) {
-        const crumb = el('div', 'slot crumb', crumbsOverlay());
-        const p = Reels.slotPos(c);
-        crumb.style.left = `${p.left}%`; crumb.style.top = `${p.top}%`;
-        fx.appendChild(crumb);
-        this.reels.setCell(c, S.WILD, { cls: 'poof' });
-      }
+      // Jerry trots toward the treat; every square he leaves becomes a crumb wild that stays put.
       // One hop per square he trots.
       const before = s.multiplier - (s.ate ? s.boost : 0);
       for (const cell of [...s.path.slice(1), ...(s.to !== s.from ? [s.to] : [])]) {
@@ -646,6 +647,7 @@ export class Game {
         place(cell, before);
         await wait(460);
       }
+      this.syncCrumbs(s.crumbs);
       if (s.ate) {
         treats++;
         sound.munch();
@@ -663,6 +665,7 @@ export class Game {
         const cells = new Set<number>();
         s.wins.forEach((w) => w.cells.forEach((c) => cells.add(c)));
         this.reels.showWins(cells);
+        fx.querySelectorAll<HTMLElement>('.sticky-wild').forEach((n) => n.classList.toggle('win', cells.has(Number(n.dataset.cell))));
         sound.win(s.win >= 5 ? 'big' : s.win >= 1 ? 'medium' : 'small');
         this.floatText(s.to, `+${fmt(s.win * bet)}`);
         const before = total;
@@ -700,6 +703,22 @@ export class Game {
     game.dataset.mode = 'base';
     this.restoreBase();
     return final;
+  }
+
+  /** Show exactly these crumb wilds (they float above the reels and stay through every spin). */
+  private syncCrumbs(cells: number[]) {
+    const fx = this.reels.fx;
+    const want = new Set(cells);
+    fx.querySelectorAll<HTMLElement>('.sticky-wild').forEach((n) => { if (!want.has(Number(n.dataset.cell))) n.remove(); });
+    for (const c of cells) {
+      if (fx.querySelector(`.sticky-wild[data-cell="${c}"]`)) continue;
+      const p = Reels.slotPos(c);
+      const n = el('div', 'slot sticky-wild', wildSymbol() + `<div class="crumbs">${crumbsOverlay()}</div>`);
+      n.dataset.cell = String(c);
+      n.style.left = `${p.left}%`; n.style.top = `${p.top}%`;
+      fx.insertBefore(n, fx.firstChild);
+    }
+    this.fb('crumbs', String(cells.length), cells.length > 0);
   }
 
   private restoreBase() {
@@ -892,15 +911,82 @@ export class Game {
     if (n > 0) { this.autoLeft = n - 1; void this.spin(); }
   }
 
-  private async openTopUp() {
-    await this.modal(`
-      <div class="art pair"><div>${svgWrap(mamaFace())}</div><div>${svgWrap(jerryFace('worried'))}</div></div>
-      <h2>JERRY’S BROKE!</h2>
-      <p>Mama covered the bills again. Here are <b>${fmt(STARTING_BALANCE)}</b> free credits.</p>
-      <p class="fineprint">Free play only. Credits have no cash value.</p>
-      <button class="btn" data-close>Thanks, Mama!</button>`);
-    this.balance = cents(this.balance + STARTING_BALANCE);
+  /** Out of money? Mama refills automatically. Can't afford this bet? Step the bet down. */
+  private async checkFunds() {
+    if (this.balance + 1e-9 < BET_STEPS[0]) {
+      this.autoLeft = 0;
+      await this.mamaBailout();
+      return;
+    }
+    if (this.balance + 1e-9 < this.bet) {
+      let i = this.betIndex;
+      while (i > 0 && this.balance + 1e-9 < BET_STEPS[i]) i--;
+      this.betIndex = i;
+      this.updateHud();
+      this.toast(`Bet lowered to ${fmt(this.bet)} so Jerry can keep playing`);
+    }
+  }
+
+  /** Jerry's broke: Mama swoops in, bills rain down, and the balance resets. */
+  private async mamaBailout() {
+    this.busy = true;
     this.updateHud();
+    const game = this.root.querySelector('.game') as HTMLElement;
+    const ov = el('div', 'bailout', `
+      <div class="bo-bubble">Don\u2019t worry, Jers.<br><b>Mama\u2019s got your bills!</b></div>
+      <div class="bo-mama">${svgWrap(mamaFace())}</div>
+      <div class="bo-jerry">${svgWrap(jerryFace('worried'))}</div>
+      <div class="bo-title">BILLS PAID!</div>`);
+    game.appendChild(ov);
+    const jerry = ov.querySelector('.bo-jerry') as HTMLElement;
+    sound.call('Jers!');
+    await sleep(900);
+    // Money rain.
+    sound.win('big');
+    for (let i = 0; i < 34; i++) {
+      const b = el('div', 'bill-fall', '<span>$</span>');
+      b.style.left = `${Math.random() * 92}%`;
+      b.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
+      b.style.animationDelay = `${Math.random() * 0.9}s`;
+      b.style.setProperty('--spin', `${(Math.random() * 2 - 1) * 540}deg`);
+      ov.appendChild(b);
+    }
+    jerry.innerHTML = svgWrap(jerryFace('happy'));
+    jerry.classList.add('wiggle');
+    sound.bark(0.2); sound.bark(0.45, 1.1);
+    ov.classList.add('paid');
+    const from = this.balance;
+    this.balance = STARTING_BALANCE;
+    await countUp(this.$.balance, from, STARTING_BALANCE, 1800, fmt, () => sound.tick());
+    this.updateHud();
+    await sleep(1200);
+    ov.classList.add('out');
+    await sleep(450);
+    ov.remove();
+    this.busy = false;
+    this.updateHud();
+    this.setWinbar('Mama paid the bills. Back to it, Jerry!');
+  }
+
+  private async openBuy() {
+    const bet = this.bet;
+    const option = (kind: BuyKind, title: string, art: string, text: string) => {
+      const cost = cents(BUY[kind] * bet);
+      const ok = this.balance + 1e-9 >= cost;
+      return `<button class="buy-option" data-close="${kind}" ${ok ? '' : 'disabled'}>
+        <div class="bo-art">${art}</div>
+        <div class="bo-text"><b>${title}</b><span>${text}</span><em>${fmt(cost)}</em>${ok ? '' : '<small>Not enough credits</small>'}</div>
+      </button>`;
+    };
+    const pick = await this.modal(`
+      <h2>BUY A BONUS</h2>
+      <p class="fineprint">Skip the wait. You get one real spin that lands the bonus you pick. Prices are set so the buy returns 95%, the same as the game.</p>
+      <div class="buy-list">
+        ${option('walk', 'Hungry Jerry Walk', wildSymbol(), `${WALK.spinsForPaws[TRIGGERS.walkPaws]} free spins \u00b7 ${BUY.walk}x bet \u00b7 big swings`)}
+        ${option('heart', 'Heart Link', oohLaLaHeart(), `Reach Mama \u00b7 ${BUY.heart}x bet \u00b7 steady pays`)}
+      </div>
+      <button class="btn alt" data-close="0">Cancel</button>`);
+    if (pick === 'walk' || pick === 'heart') void this.spin(pick);
   }
 
   private openPaytable() {
@@ -925,16 +1011,22 @@ export class Game {
         <ul><li>On some spins Jerry dashes across the reels and drops 1–3 wilds. When he shows up, the spin always pays at least your bet.</li></ul>
         <h3>Hungry Jerry Walk</h3>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.PAW)}</div><div class="pi-pays">${TRIGGERS.walkPaws}, 4 or 5 paws anywhere give ${WALK.spinsForPaws[3]}, ${WALK.spinsForPaws[4]} or ${WALK.spinsForPaws[5]} free spins.</div></div>
-        <ul><li>Jerry is a walking wild. Each spin he trots up to ${WALK.maxSteps} squares toward the nearest treat.</li>
+        <ul><li>Jerry is a walking wild. Each spin he trots one square toward the nearest treat.</li>
+        <li>Every square he leaves becomes a crumb wild that stays on the reels for the rest of the bonus.</li>
         <li>Each treat he eats adds +1, +2 or +3 to his appetite multiplier, up to x${WALK.maxMultiplier}. The multiplier applies to every win in the bonus and never resets.</li>
         <li>This bonus swings: some Walks pay as little as ${LIMITS.walkFloor}x, a hungry Jerry can reach ${LIMITS.bonusCap}x.</li>
-        <li>Squares he walks through become wild for that spin.</li>
         <li>${WALK.retriggerPaws} or more paws during the bonus add ${WALK.retriggerSpins} more spins.</li></ul>
         <h3>Heart Link</h3>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.PLATE, { dish: 'burger' })}</div><div class="pi-pays">${TRIGGERS.heartPlates} or more food plates anywhere start Heart Link. Plates show their value: ${plateList}.</div></div>
         <ul><li>Plates and Ooh La La hearts stick. You get ${HEART.respins} respins, and anything new resets them.</li>
         <li>Mama waits on the left, Jerry on the right. A chain of touching tiles from reel 1 to reel 5 links them, and every plate on that chain pays x${HEART.linkMultiplier}.</li>
         <li>At the end, every plate pays.</li></ul>
+        <h3>Buy a bonus</h3>
+        <ul><li>Hungry Jerry Walk: <b>${fmt(cents(BUY.walk * bet))}</b> (${BUY.walk}x bet) for a spin that lands 3 paws and ${WALK.spinsForPaws[TRIGGERS.walkPaws]} free spins.</li>
+        <li>Heart Link: <b>${fmt(cents(BUY.heart * bet))}</b> (${BUY.heart}x bet) for a spin that lands 6 or more plates.</li>
+        <li>Both are priced to return 95%, the same as regular play.</li></ul>
+        <h3>Out of credits?</h3>
+        <ul><li>Mama pays Jerry\u2019s bills: your balance resets to ${fmt(STARTING_BALANCE)} automatically.</li></ul>
         <h3>Limits</h3>
         <ul><li>Hungry Jerry Walk pays at least ${LIMITS.walkFloor}x and Heart Link at least ${LIMITS.heartFloor}x your bet. Both pay at most ${LIMITS.bonusCap}x.</li>
         <li>No single spin pays more than ${LIMITS.roundCap}x your bet, bonuses included.</li>

@@ -5,8 +5,8 @@
  * Writes docs/MATH_REPORT.md.
  */
 import { writeFileSync } from 'node:fs';
-import { HEART, LIMITS, LUCKY, PAYTABLE, PLATES, TRIGGERS, WALK } from '../src/math/config';
-import { baseStrips, playRound, walkStrips } from '../src/math/engine';
+import { BUY, HEART, LIMITS, LUCKY, PAYTABLE, PLATES, TRIGGERS, WALK } from '../src/math/config';
+import { baseStrips, isBuyRound, playRound, walkStrips } from '../src/math/engine';
 import { seededRng } from '../src/math/rng';
 import { PAYING, SYMBOL_NAMES } from '../src/math/symbols';
 import { evaluateWays } from '../src/math/ways';
@@ -65,6 +65,17 @@ for (let i = 0; i < N; i++) {
 }
 const secs = (Date.now() - t0) / 1000;
 
+// Bonus buys: average payout of a spin that triggers each bonus, and the RTP at the set price.
+const BUYS = Number(process.argv[4] ?? 100_000);
+const buyStats = (['walk', 'heart'] as const).map((kind) => {
+  const brng = seededRng(SEED + (kind === 'walk' ? 1 : 2));
+  let n = 0, sum = 0, sq = 0;
+  while (n < BUYS) { const r = playRound(brng, false); if (!isBuyRound(r, kind)) continue; n++; sum += r.total; sq += r.total * r.total; }
+  const avg = sum / n;
+  const ci = 1.96 * Math.sqrt(sq / n - avg * avg) / Math.sqrt(n);
+  return { kind, avg, ci, price: BUY[kind], rtp: avg / BUY[kind], fair: avg / 0.95 };
+});
+
 const rtp = total / N;
 const mean = rtp;
 const sd = Math.sqrt(sumSq / N - mean * mean);
@@ -115,6 +126,12 @@ Every amount is a multiple of the total bet.
 | Bonus 2: Heart Link | ${pct(heartWin / N)} | 1 in ${oneIn(heartCount)} | ${fx(heartWin / Math.max(1, heartCount))} |
 | Round cap adjustment | ${pct((total - lineWin - luckyExtra - walkWin - heartWin) / N, 3)} | ${capped} rounds | — |
 | **Total** | **${pct(rtp, 3)}** | | |
+
+## Bonus buy
+
+| Buy | Price | Average payout | Buy RTP | Fair price at 95% |
+|---|---|---|---|---|
+${buyStats.map((b) => `| ${b.kind === 'walk' ? 'Hungry Jerry Walk (3 paws, 6 spins)' : 'Heart Link'} | ${b.price}x | ${b.avg.toFixed(2)}x ±${b.ci.toFixed(2)} | ${pct(b.rtp)} | ${b.fair.toFixed(1)}x |`).join('\n')}
 
 ## Bonus pay distribution
 

@@ -1,5 +1,5 @@
 import { BASE_STRIPS, HEART, LIMITS, LUCKY, PLATES, TRIGGERS, WALK, WALK_STRIPS } from './config';
-import { Rng, pickWeighted, randInt } from './rng';
+import { Rng, pickWeighted, randInt, seededRng } from './rng';
 import { buildStrips } from './strips';
 import { CELLS, REELS, ROWS, S, cellReel, cellRow } from './symbols';
 import { WayWin, evaluateWays } from './ways';
@@ -75,7 +75,8 @@ export interface WalkSpin {
   stops: number[];
   from: number; // Jerry's cell before the spin
   to: number; // Jerry's cell after eating (same as from if no food)
-  path: number[]; // crumb cells he walked through (wild this spin)
+  path: number[]; // cells he walked through this spin (they become crumb wilds)
+  crumbs: number[]; // every crumb wild on the reels after this spin's walk (they never go away)
   ate: boolean;
   boost: number; // multiplier gained from the treat (0 if none eaten)
   multiplier: number; // multiplier in effect for this spin's wins
@@ -136,6 +137,8 @@ export function playWalk(paws: number, rng: Rng, details = true): WalkResult {
   let mult = 1;
   let rawTotal = 0;
   const spins: WalkSpin[] = [];
+  // Crumb wilds stay on the reels for the rest of the bonus.
+  const sticky = new Set<number>();
 
   while (spinsLeft > 0) {
     spinsLeft--;
@@ -155,7 +158,9 @@ export function playWalk(paws: number, rng: Rng, details = true): WalkResult {
       pos = ate ? target : stepAlong(full, WALK.maxSteps, target);
       if (ate) { boost = WALK.treatBoosts[pickWeighted(rng, WALK.treatWeights)]; mult = Math.min(WALK.maxMultiplier, mult + boost); }
     }
-    for (const c of path) finalGrid[c] = S.WILD;
+    for (const c of path) sticky.add(c);
+    sticky.delete(pos);
+    for (const c of sticky) finalGrid[c] = S.WILD;
     finalGrid[pos] = S.WILD;
 
     let extra = 0;
@@ -169,7 +174,7 @@ export function playWalk(paws: number, rng: Rng, details = true): WalkResult {
     if (wins) for (const w of wins) w.pay *= mult;
     rawTotal += win;
     if (details) {
-      spins.push({ grid, stops, from, to: pos, path, ate, boost, multiplier: mult, finalGrid, wins: wins!, win, extraSpins: extra, spinsLeft });
+      spins.push({ grid, stops, from, to: pos, path, ate, boost, multiplier: mult, crumbs: [...sticky], finalGrid, wins: wins!, win, extraSpins: extra, spinsLeft });
     }
   }
   const total = Math.min(LIMITS.bonusCap, Math.max(LIMITS.walkFloor, rawTotal));
@@ -305,4 +310,29 @@ export function playRound(rng: Rng, details = true): RoundResult {
   const raw = baseWin + (walk?.total ?? 0) + (heart?.total ?? 0);
   const total = Math.min(LIMITS.roundCap, raw);
   return { landedGrid, stops, plateValues, lucky, grid, wins: wins ?? [], baseWin, walk, heart, total, capped: raw > total };
+}
+
+/* ------------------------------------------------------------------ */
+/* Bonus buy                                                           */
+/* ------------------------------------------------------------------ */
+
+export type BuyKind = 'walk' | 'heart';
+
+/** Does this round count as a bought bonus of the given kind? */
+export function isBuyRound(r: RoundResult, kind: BuyKind): boolean {
+  if (kind === 'walk') return !!r.walk && !r.heart && r.walk.startSpins === WALK.spinsForPaws[TRIGGERS.walkPaws];
+  return !!r.heart && !r.walk;
+}
+
+/**
+ * A bought bonus is an ordinary paid spin that happens to trigger the chosen bonus
+ * (for the Walk, exactly 3 paws and 6 free spins). We search seeded spins quickly, then
+ * replay the winning seed with full details so what you see is that exact spin.
+ */
+export function playBuyRound(kind: BuyKind, rng: Rng): RoundResult {
+  const base = Math.floor(rng() * 2 ** 31);
+  for (let i = 0; i < 1_000_000; i++) {
+    if (isBuyRound(playRound(seededRng(base + i), false), kind)) return playRound(seededRng(base + i), true);
+  }
+  throw new Error('no bonus found');
 }

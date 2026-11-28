@@ -40,7 +40,7 @@ export const BASE_STRIPS: StripSpec[] = [
 
 /** Hungry Jerry Walk free-spin strips (Jerry is the only wild here). */
 const WALK_REEL: StripSpec = {
-  counts: { [S.JERRY]: 3, [S.MAMA]: 3, [S.VEST]: 4, [S.OOH]: 4, [S.BONE]: 24, [S.BALL]: 24, [S.BOWL]: 26, [S.LEASH]: 26, [S.HYDRANT]: 32, [S.PAW]: 1, [S.FOOD]: 2 },
+  counts: { [S.JERRY]: 3, [S.MAMA]: 3, [S.VEST]: 4, [S.OOH]: 4, [S.BONE]: 32, [S.BALL]: 32, [S.BOWL]: 34, [S.LEASH]: 34, [S.HYDRANT]: 41, [S.PAW]: 1, [S.FOOD]: 4 },
 };
 export const WALK_STRIPS: StripSpec[] = [WALK_REEL, WALK_REEL, WALK_REEL, WALK_REEL, WALK_REEL];
 
@@ -58,12 +58,13 @@ export const TRIGGERS = {
 };
 
 export const WALK = {
-  spinsForPaws: { 3: 8, 4: 10, 5: 12 } as Record<number, number>,
+  spinsForPaws: { 3: 6, 4: 8, 5: 10 } as Record<number, number>,
   retriggerPaws: 2, // paws needed during free spins for extra spins
   retriggerSpins: 2,
   maxSpins: 30,
   maxMultiplier: 25,
-  maxSteps: 2, // squares Jerry trots per spin; he eats a treat only when he reaches it
+  maxSteps: 1, // squares Jerry trots per spin; he eats a treat only when he reaches it.
+  // Every square he leaves becomes a crumb wild that stays for the rest of the bonus.
   treatBoosts: [1, 2, 3], // multiplier gained per treat eaten...
   treatWeights: [55, 28, 17], // ...and how likely each one is
 };
@@ -76,7 +77,7 @@ export const HEART = {
 };
 
 export const LUCKY = {
-  chance: 1 / 60, // base-game spins where Jerry dashes across
+  chance: 1 / 58, // base-game spins where Jerry dashes across
   wildCounts: [1, 2, 3],
   wildWeights: [45, 40, 15],
   placementTries: 30,
@@ -88,6 +89,16 @@ export const LIMITS = {
   heartFloor: 15, // Heart Link pays at least this (steady bonus)
   bonusCap: 250, // and at most this
   roundCap: 300, // nothing in one paid spin (base + bonuses) pays more
+};
+
+/**
+ * Bonus buy prices, as a multiple of the bet. A buy plays one ordinary spin that triggers the
+ * chosen bonus (the Walk with 3 paws = 6 spins), so its price is the average payout of such
+ * a spin divided by the 95% RTP target. `npm run sim` re-measures them.
+ */
+export const BUY = {
+  walk: 32.8,
+  heart: 33.5,
 };
 
 /** Free-play bet steps in credits. */
