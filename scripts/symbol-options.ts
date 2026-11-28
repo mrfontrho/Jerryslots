@@ -38,7 +38,7 @@ const catalog: { group: string; items: Item[] }[] = [
     items: [
       { n: 13, name: 'Roaming Jerry', art: P.wildOptA(), status: 'new', note: 'The wild who roams the dog park reels; every Jerry that lands there is wild too' },
       { n: 14, name: 'Park wild', art: box(strip(P.wildOptA()) + strip(P.pawPrintsOverlay())), status: 'new', note: 'Sticky wild with paw prints, left on every square Jerry roams from' },
-      { n: 15, name: 'Park scenery', art: box(`<g transform="scale(.5)">${strip(P.parkDecor3D(0))}</g><g transform="translate(100 0) scale(.5)">${strip(P.parkDecor3D(1))}</g><g transform="translate(0 100) scale(.5)">${strip(P.parkDecor3D(2))}</g><g transform="translate(100 100) scale(.5)">${strip(P.parkDecor3D(3))}</g>`), status: 'new', note: 'Bush, tulips, daisies, tree: scenery on the park reels, pays nothing' },
+      { n: 15, name: 'Park symbols', art: box(`<g transform="scale(.5)">${strip(P.parkDecor3D(0))}</g><g transform="translate(100 0) scale(.5)">${strip(P.parkDecor3D(1))}</g><g transform="translate(0 100) scale(.5)">${strip(P.parkDecor3D(2))}</g><g transform="translate(100 100) scale(.5)">${strip(P.parkDecor3D(3))}</g>`), status: 'new', note: 'Tree, bush, tulips, daisies: Doggy Park only, small pays' },
     ],
   },
   {

@@ -21,7 +21,7 @@ import {
 } from './math/engine';
 import { cryptoRng } from './math/rng';
 import { JackpotPots } from './math/jackpots';
-import { CELLS, PAYING, REELS, ROWS, S, SYMBOL_NAMES } from './math/symbols';
+import { CELLS, PARK_ONLY, PAYING, REELS, ROWS, S, SYMBOL_NAMES } from './math/symbols';
 import { cachedArt } from './art/art';
 import { countUp, cents, el, fmt, load, save, sleep, speed, wait } from './ui/dom';
 import { CellInfo, Reels, cellHtml, dishFor } from './ui/reels';
@@ -1332,7 +1332,12 @@ export class Game {
       <button class="btn share-btn" data-close="share">${SHARE_ICON} Share the game</button>
       <p class="fineprint">Pays shown for your current bet of ${fmt(bet)}. Each pay is per way.</p>
       <div class="pay-grid">
-        ${PAYING.map((s) => item(s, cachedArt(s))).join('')}
+        ${PAYING.filter((s) => !PARK_ONLY.includes(s)).map((s) => item(s, cachedArt(s))).join('')}
+      </div>
+      <h3>Doggy Park symbols</h3>
+      <p class="fineprint">These only land on the Doggy Park reels.</p>
+      <div class="pay-grid">
+        ${PARK_ONLY.map((s) => item(s, cachedArt(s))).join('')}
       </div>
       <div class="rules">
         <h3>Wild Jerry</h3>
@@ -1348,7 +1353,7 @@ export class Game {
         <ul><li>Jerry is off the leash and roams the dog park as a wild. Each spin he can romp up to 2 spaces in a random direction (some spins he stays put).</li>
         <li>Every square he leaves becomes a park wild that stays on the reels for the rest of the bonus, so each spin can add up to 2 wilds.</li>
         <li>Every Jerry symbol that lands during the bonus is wild for that spin.</li>
-        <li>Bushes and flowers on the park reels are scenery and pay nothing.</li>
+        <li>The park reels also have trees, bushes, tulips and daisies, which pay small amounts (see Doggy Park symbols above).</li>
         <li>This bonus swings and has no minimum: it pays exactly what Jerry wins, from almost nothing to ${LIMITS.bonusCap}x.</li>
         <li>${WALK.retriggerPaws} or more paws during the bonus add ${WALK.retriggerSpins} more spins.</li></ul>
         <h3>Heart Link</h3>

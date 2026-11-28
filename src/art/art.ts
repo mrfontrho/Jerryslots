@@ -494,6 +494,10 @@ export function symbolArt(id: number, opts: { dish?: Dish; variant?: number } = 
     case S.PAW: return P.paw3D();
     case S.PLATE: return P.plateDish3D(opts.dish ?? 'pizza');
     case S.FOOD: return P.parkDecor3D(opts.variant ?? 0);
+    case S.BUSH: return P.parkDecor3D(0);
+    case S.TULIPS: return P.parkDecor3D(1);
+    case S.DAISIES: return P.parkDecor3D(2);
+    case S.TREE: return P.parkDecor3D(3);
     case S.JBONUS: return P.jerryBonus3D();
     case S.MBONUS: return P.mamaBonus3D();
     default: return '';

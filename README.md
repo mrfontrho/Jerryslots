@@ -18,7 +18,7 @@ It's a mobile-first installable web app (PWA). Open it on a phone and use **Add 
 A help chip on top of the reel box switches every 5 seconds between the two bonus triggers, shown with the real symbols: "3 [paw] = Doggy Park Bonus" and "[Jerry Bonus] + [Mama Bonus] = Heart Link Bonus".
 
 ### Bonus 1: Doggy Park (3+ paws)
-6/8/10 free spins, with a **SPINS PLAYED | WON** tally on top of the reel box that adds up after every spin. Jerry is off the leash and roams the dog park as a **wild**: each spin he can romp up to 2 spaces in a random direction (he moves on about 3.5 of every 6 spins), and every square he leaves becomes a **sticky park wild for the rest of the bonus** (gold-bordered so locked squares stand out), so each spin can add up to 2 wilds. **Every Jerry that lands on the park reels is wild** for that spin. Bushes, tulips, daisies and trees on the park reels are scenery and pay nothing. This is the swingy bonus: there is **no minimum**: it pays exactly what the wilds win, up to the 250x cap. 2+ paws add 2 spins.
+5/7/9 free spins, with a **SPINS PLAYED | WON** tally on top of the reel box that adds up after every spin. Jerry is off the leash and roams the dog park as a **wild**: each spin he can romp up to 2 spaces in a random direction (he moves on about 3.5 of every 6 spins), and every square he leaves becomes a **sticky park wild for the rest of the bonus** (gold-bordered so locked squares stand out), so each spin can add up to 2 wilds. **Every Jerry that lands on the park reels is wild** for that spin. Trees, bushes, tulips and daisies on the park reels are Doggy Park symbols with small pays (tree 0.05/0.15/0.4x, bush 0.04/0.12/0.3x, tulips 0.03/0.1/0.3x, daisies 0.02/0.08/0.25x for 3/4/5). This is the swingy bonus: there is **no minimum**: it pays exactly what the wilds win, up to the 250x cap. 2+ paws add 2 spins.
 
 ### Bonus 2: Heart Link (Jerry Bonus + Mama Bonus): Mama multiplies the love
 Two special bonus symbols start it: the **Jerry Bonus**, which only lands on reel 1, and the **Mama Bonus**, which only lands on reel 5. Land both in one spin (a Jerry Bonus on reel 1 makes reel 5 spin longer). Jerry fills **all of reel 1** as one tall wild for the whole bonus. Food plates land on reels 2–4 only; any showing when the bonus starts turn into Ooh La La hearts worth their value. Hearts worth 1x or 2x land on reels 2, 3 and 4 and stick over 3 respins (a new heart resets them; Mama landing alone doesn't).
@@ -35,7 +35,7 @@ Three fixed jackpots show at the top of the screen, scaled to your bet and shown
 | Major | 50x | 1 in 25,800 spins |
 
 ### Buy a bonus
-The **BUY** button skips the wait: pick the Doggy Park (**37.0x** bet, a spin that lands 3 paws and 6 free spins) or Heart Link (**43.1x** bet, a spin that lands the Jerry Bonus and Mama Bonus; its price includes its share of the jackpots). Prices are the measured average payout of that spin divided by 95%, so a buy returns the same 95% as regular play (simulated: 95.0% and 95.0%).
+The **BUY** button skips the wait: pick the Doggy Park (**37.1x** bet, a spin that lands 3 paws and 5 free spins) or Heart Link (**43.1x** bet, a spin that lands the Jerry Bonus and Mama Bonus; its price includes its share of the jackpots). Prices are the measured average payout of that spin divided by 95%, so a buy returns the same 95% as regular play (simulated: 95.0% and 95.0%).
 
 ### Controls
 **SPEED** cycles through three spin speeds (one, two or three arrows lit). **AUTO** plays 10–100 spins and stops when a bonus starts. Inside a bonus, each free spin or respin waits for a tap on SPIN; toggle **AUTO** during the bonus to let it play itself.
@@ -55,12 +55,12 @@ All numbers are multiples of the bet. Full details are in [`docs/MATH_REPORT.md`
 
 | | Target | Result |
 |---|---|---|
-| RTP | 95% | **95.03%** (±0.49%) |
+| RTP | 95% | **95.05%** (±0.47%) |
 | Hit frequency | ~25% | 25.1% |
 | Any bonus | about 1 in 75 | 1 in 73 (Doggy Park 1 in 119, Heart Link 1 in 190) |
-| Doggy Park | volatile | no minimum, 1 in 10 pay under 1x, median 16.8x, 1 in 10 over 100x, 250x cap |
+| Doggy Park | volatile | 5 free spins, no minimum, median 21x, 1 in 10 over 92x, 250x cap |
 | Heart Link | Mama multiplies | no minimum, median 20x, 1 in 10 over 88x, 250x cap; full board about 1 in 8; Mama 1.6 visits on average, none guaranteed |
-| Bonus buy | 95% | Doggy Park 37.0x, Heart Link 43.1x (both 95%) |
+| Bonus buy | 95% | Doggy Park 37.1x, Heart Link 43.1x (both 95%) |
 | Max win per spin | no huge jackpot | 300x cap (jackpots paid on top; Major is 50x), no Grand |
 
 RTP split: base game 41.8%, Doggy Park 32.0%, Heart Link 20.0%, jackpots 1.3% (lucky moments are presentation only).

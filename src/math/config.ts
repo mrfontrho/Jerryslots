@@ -18,6 +18,11 @@ export const PAYTABLE: Record<number, [number, number, number]> = {
   [S.BOWL]: [0.1, 0.35, 0.9],
   [S.LEASH]: [0.1, 0.35, 0.9],
   [S.HYDRANT]: [0.07, 0.25, 0.7],
+  // Doggy Park only
+  [S.TREE]: [0.05, 0.15, 0.4],
+  [S.BUSH]: [0.04, 0.12, 0.3],
+  [S.TULIPS]: [0.03, 0.1, 0.3],
+  [S.DAISIES]: [0.02, 0.08, 0.25],
 };
 
 /** Ordinary symbols shared by every base reel. */
@@ -44,10 +49,10 @@ export const BASE_STRIPS: StripSpec[] = [
   baseReel(2, 0, 0, { [S.MBONUS]: 1, [S.HYDRANT]: 15 }),
 ];
 
-/** Dog Park free-spin strips. Jerry and the wilds he leaves are the only wilds; S.FOOD here is
+/** Dog Park free-spin strips. Jerry and the wilds he leaves are the only wilds; the park symbols
  * non-paying park scenery (bushes and flowers) that keeps the pays in check. */
 const WALK_REEL: StripSpec = {
-  counts: { [S.JERRY]: 6, [S.MAMA]: 3, [S.VEST]: 4, [S.OOH]: 4, [S.BONE]: 32, [S.BALL]: 32, [S.BOWL]: 34, [S.LEASH]: 34, [S.HYDRANT]: 41, [S.PAW]: 1, [S.FOOD]: 295 },
+  counts: { [S.JERRY]: 6, [S.MAMA]: 3, [S.VEST]: 4, [S.OOH]: 4, [S.BONE]: 32, [S.BALL]: 32, [S.BOWL]: 34, [S.LEASH]: 34, [S.HYDRANT]: 41, [S.PAW]: 1, [S.TREE]: 70, [S.BUSH]: 74, [S.TULIPS]: 76, [S.DAISIES]: 78 },
 };
 export const WALK_STRIPS: StripSpec[] = [WALK_REEL, WALK_REEL, WALK_REEL, WALK_REEL, WALK_REEL];
 
@@ -65,7 +70,7 @@ export const TRIGGERS = {
 };
 
 export const WALK = {
-  spinsForPaws: { 3: 6, 4: 8, 5: 10 } as Record<number, number>,
+  spinsForPaws: { 3: 5, 4: 7, 5: 9 } as Record<number, number>,
   retriggerPaws: 2, // paws needed during free spins for extra spins
   retriggerSpins: 2,
   maxSpins: 30,
@@ -125,7 +130,7 @@ export const LIMITS = {
  * a spin divided by the 95% RTP target. `npm run sim` re-measures them.
  */
 export const BUY = {
-  walk: 37.0,
+  walk: 37.1,
   heart: 43.1,
 };
 

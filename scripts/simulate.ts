@@ -154,7 +154,7 @@ ${JACKPOTS.tiers.map((t, i) => `| ${t.name} | ${t.seed}x | ${t.cap}x | ${t.contr
 
 | Buy | Price | Average payout | Buy RTP | Fair price at 95% |
 |---|---|---|---|---|
-${buyStats.map((b) => `| ${b.kind === 'walk' ? 'Doggy Park (3 paws, 6 spins)' : 'Heart Link'} | ${b.price}x | ${b.avg.toFixed(2)}x ±${b.ci.toFixed(2)} | ${pct(b.rtp)} | ${b.fair.toFixed(1)}x |`).join('\n')}
+${buyStats.map((b) => `| ${b.kind === 'walk' ? `Doggy Park (3 paws, ${WALK.spinsForPaws[3]} spins)` : 'Heart Link'} | ${b.price}x | ${b.avg.toFixed(2)}x ±${b.ci.toFixed(2)} | ${pct(b.rtp)} | ${b.fair.toFixed(1)}x |`).join('\n')}
 
 ## Bonus pay distribution
 
