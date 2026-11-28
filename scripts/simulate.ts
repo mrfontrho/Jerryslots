@@ -53,12 +53,12 @@ for (let i = 0; i < N; i++) {
   if (r.walk && r.heart) bothCount++;
   if (r.walk) {
     walkCount++; walkWin += r.walk.total; walkPays.push(r.walk.total);
-    if (r.walk.rawTotal < LIMITS.bonusFloor) walkFloor++;
+    if (r.walk.rawTotal < LIMITS.walkFloor) walkFloor++;
     if (r.walk.rawTotal > LIMITS.bonusCap) walkCap++;
   }
   if (r.heart) {
     heartCount++; heartWin += r.heart.total; heartPays.push(r.heart.total);
-    if (r.heart.rawTotal < LIMITS.bonusFloor) heartFloor++;
+    if (r.heart.rawTotal < LIMITS.heartFloor) heartFloor++;
     if (r.heart.rawTotal > LIMITS.bonusCap) heartCap++;
   }
   if (i > 0 && i % 1_000_000 === 0) process.stdout.write(`  ${i / 1e6}M spins, RTP so far ${((total / i) * 100).toFixed(3)}%\n`);
@@ -82,13 +82,10 @@ const maxOf = (a: number[]) => a.reduce((m, v) => (v > m ? v : m), -Infinity);
 const dist = (arr: number[]) =>
   `| ${fx(minOf(arr))} | ${fx(quant(arr, 0.1))} | ${fx(quant(arr, 0.25))} | ${fx(quant(arr, 0.5))} | ${fx(quant(arr, 0.75))} | ${fx(quant(arr, 0.9))} | ${fx(quant(arr, 0.99))} | ${fx(maxOf(arr))} |`;
 const ranges = (arr: number[]) => {
-  const edges = [15, 25, 50, 100, 150, 250.0001];
-  const labels = ['15x (the minimum)', '15–25x', '25–50x', '50–100x', '100–150x', '150–250x'];
+  const edges = [0, 5, 15, 25, 50, 100, 150, 250.0001];
+  const labels = ['5x (Walk minimum)', '5–15x', '15–25x', '25–50x', '50–100x', '100–150x', '150–250x'];
   const counts = new Array(labels.length).fill(0);
-  for (const v of arr) {
-    if (v <= 15) counts[0]++;
-    else for (let k = 0; k < edges.length - 1; k++) if (v > edges[k] && v <= edges[k + 1]) { counts[k + 1]++; break; }
-  }
+  for (const v of arr) for (let k = 0; k < labels.length; k++) if (v <= edges[k + 1] + 1e-9) { counts[k]++; break; }
   return labels.map((l, k) => `| ${l} | ${pct(counts[k] / arr.length, 1)} |`).join('\n');
 };
 
@@ -104,7 +101,7 @@ Every amount is a multiple of the total bet.
 | **Return to player (RTP)** | 95.00% | **${pct(rtp, 3)}** (95% confidence ±${pct(ci, 3)}) |
 | Hit frequency (any win) | ~25% | ${pct(hits / N)} (1 in ${oneIn(hits)}) |
 | Any bonus | every 50–150 spins | 1 in ${oneIn(walkCount + heartCount - bothCount)} |
-| Bonus pay range | 15x–250x | ${fx(Math.min(minOf(walkPays), minOf(heartPays)))} – ${fx(Math.max(maxOf(walkPays), maxOf(heartPays)))} |
+| Bonus pay range | 5x–250x (Walk), 15x–250x (Heart) | ${fx(Math.min(minOf(walkPays), minOf(heartPays)))} – ${fx(Math.max(maxOf(walkPays), maxOf(heartPays)))} |
 | Volatility (std dev per spin) | medium | ${sd.toFixed(2)} |
 | Biggest single spin | ≤ ${LIMITS.roundCap}x | ${fx(maxWin)} (round cap hit ${capped} times) |
 
@@ -126,8 +123,8 @@ Every amount is a multiple of the total bet.
 | Hungry Jerry Walk ${dist(walkPays)}
 | Heart Link ${dist(heartPays)}
 
-Walks that hit the 15x minimum: ${pct(walkFloor / Math.max(1, walkCount))}; that would exceed the 250x cap: ${pct(walkCap / Math.max(1, walkCount), 3)}.
-Heart Links that hit the 15x minimum: ${pct(heartFloor / Math.max(1, heartCount))}; that would exceed the 250x cap: ${pct(heartCap / Math.max(1, heartCount), 3)}.
+Walks topped up to the ${LIMITS.walkFloor}x minimum: ${pct(walkFloor / Math.max(1, walkCount))}; that would exceed the 250x cap: ${pct(walkCap / Math.max(1, walkCount), 3)}.
+Heart Links topped up to the ${LIMITS.heartFloor}x minimum: ${pct(heartFloor / Math.max(1, heartCount))}; that would exceed the 250x cap: ${pct(heartCap / Math.max(1, heartCount), 3)}.
 
 | Bonus pays | Hungry Jerry Walk | Heart Link |
 |---|---|---|
@@ -159,7 +156,7 @@ Base strip lengths: ${baseStrips.map((s) => s.length).join(', ')}. Free-spin str
 - Heart Link: ${HEART.respins} respins (reset on any landing), plate chance ${HEART.pPlate}, heart chance ${HEART.pHeart}, linked plates x${HEART.linkMultiplier}.
 - Plate values: ${PLATES.values.map((v, i) => `${v}x (weight ${PLATES.weights[i]})`).join(', ')}.
 - Lucky Run: chance ${(LUCKY.chance * 100).toFixed(1)}% per base spin, drops ${LUCKY.wildCounts.join('/')} wilds.
-- Limits: every bonus pays ${LIMITS.bonusFloor}x–${LIMITS.bonusCap}x; a round never pays more than ${LIMITS.roundCap}x.
+- Limits: Walk pays ${LIMITS.walkFloor}x–${LIMITS.bonusCap}x, Heart Link ${LIMITS.heartFloor}x–${LIMITS.bonusCap}x; a round never pays more than ${LIMITS.roundCap}x.
 `;
 writeFileSync(new URL('../docs/MATH_REPORT.md', import.meta.url), report);
 console.log(report);

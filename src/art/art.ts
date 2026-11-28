@@ -45,11 +45,14 @@ export const DEFS = `
     <radialGradient id="gBall" cx="38%" cy="32%" r="70%">
       <stop offset="0" stop-color="#f4ff8a"/><stop offset="1" stop-color="#9fbf1f"/>
     </radialGradient>
-    <pattern id="pSequin" width="10" height="10" patternUnits="userSpaceOnUse">
-      <rect width="10" height="10" fill="url(#gRed)"/>
-      <circle cx="3" cy="3" r="2.2" fill="#ff8c8f" opacity=".85"/>
-      <circle cx="8" cy="8" r="2.2" fill="#ffc2c4" opacity=".7"/>
-      <circle cx="8" cy="3" r="1.2" fill="#fff" opacity=".55"/>
+    <linearGradient id="gVest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6634a"/><stop offset="1" stop-color="#d93a24"/>
+    </linearGradient>
+    <pattern id="pSequin" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="url(#gVest)"/>
+      <circle cx="2" cy="2" r="1.6" fill="#ff8f78" opacity=".55"/>
+      <circle cx="6" cy="6" r="1.6" fill="#c32f1b" opacity=".45"/>
+      <circle cx="6" cy="2" r=".9" fill="#fff" opacity=".35"/>
     </pattern>
   </defs>
 </svg>`;
@@ -107,10 +110,11 @@ export const jerrySymbol = () => svg(jerryFace('worried'));
 
 /** Red sequin vest as seen on Jerry's chest (used by the wild). */
 const vestOnChest = `
-  <path d="M40 166 C46 132 70 120 100 120 C130 120 154 132 160 166Z" fill="url(#pSequin)" stroke="#7e0d14" stroke-width="3"/>
-  <path d="M64 124 C80 138 120 138 136 124" stroke="#1a1a1a" stroke-width="5" fill="none"/>
-  <path d="M52 140 l5 -5 M146 140 l-5 -5 M84 154 l4 -4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
-  <circle cx="100" cy="142" r="8" fill="none" stroke="#d9dde3" stroke-width="4"/>`;
+  <path d="M40 166 C46 132 70 120 100 120 C130 120 154 132 160 166Z" fill="url(#pSequin)" stroke="#c9341f" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M68 124 C82 136 118 136 132 124" stroke="#2b56b3" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <circle cx="68" cy="148" r="9" fill="#f4f4f6" stroke="#d9d9de" stroke-width="2"/>
+  <circle cx="100" cy="137" r="5" fill="none" stroke="#cfd4dc" stroke-width="3"/>
+  <circle cx="101" cy="150" r="9" fill="#f2e04a" stroke="#c9b21e" stroke-width="2"/>`;
 
 /** Wild: Jerry wearing his red sequin vest, with a WILD banner. */
 export function wildSymbol(mult?: number): string {
@@ -137,9 +141,11 @@ export function jerryRunning(): string {
       <g class="leg leg-ff"><rect x="150" y="96" width="17" height="52" rx="8.5" fill="${FAWN_DARK}"/><ellipse cx="158" cy="148" rx="11" ry="6" fill="#7d4d26"/></g>
       <ellipse cx="118" cy="92" rx="64" ry="33" fill="url(#gFawn)"/>
       <ellipse cx="124" cy="108" rx="44" ry="14" fill="${FAWN_LIGHT}" opacity=".7"/>
-      <path d="M86 63 C110 56 150 56 170 68 L172 114 C152 124 112 124 90 118 C84 100 82 80 86 63Z" fill="url(#pSequin)" stroke="#7e0d14" stroke-width="3"/>
-      <path d="M90 64 C88 82 88 100 92 118 M168 68 C170 84 170 100 170 114" stroke="#1a1a1a" stroke-width="4" fill="none"/>
-      <circle cx="130" cy="62" r="6" fill="none" stroke="#d9dde3" stroke-width="3.5"/>
+      <path d="M86 63 C110 56 150 56 170 68 L172 114 C152 124 112 124 90 118 C84 100 82 80 86 63Z" fill="url(#pSequin)" stroke="#c9341f" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M164 66 C170 74 172 82 172 90" stroke="#2b56b3" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <circle cx="146" cy="96" r="9" fill="#f4f4f6" stroke="#d9d9de" stroke-width="2"/>
+      <circle cx="170" cy="96" r="4.5" fill="none" stroke="#cfd4dc" stroke-width="2.5"/>
+      <circle cx="171" cy="107" r="7.5" fill="#f2e04a" stroke="#c9b21e" stroke-width="2"/>
       <g class="leg leg-bn"><rect x="86" y="98" width="18" height="54" rx="9" fill="${FAWN}"/><ellipse cx="95" cy="152" rx="12" ry="6.5" fill="${FAWN_LIGHT}"/></g>
       <g class="leg leg-fn"><rect x="164" y="98" width="18" height="54" rx="9" fill="${FAWN}"/><ellipse cx="173" cy="152" rx="12" ry="6.5" fill="${FAWN_LIGHT}"/></g>
       <g class="run-head">
@@ -152,6 +158,83 @@ export function jerryRunning(): string {
         <path class="run-tongue" d="M216 88 C214 102 220 112 228 110 C234 108 234 98 230 88Z" fill="#ef6f86"/>
       </g>
     </g>`, '0 0 260 170', 'jerry-run');
+}
+
+/* ---------------------------------------------------------------- */
+/* The dog-park pack that chases Jerry in the Lucky Run               */
+/* ---------------------------------------------------------------- */
+
+export interface Breed {
+  name: string;
+  body: string; // coat
+  dark: string; // far legs / shading
+  belly: string;
+  ear: string;
+  earUp?: boolean;
+  muzzle: string;
+  tail: 'curl' | 'straight' | 'fluffy' | 'stub';
+  spots?: string;
+  legs?: number; // leg length scale (corgi = short)
+  fluff?: boolean; // poodle pom-poms
+  collar: string;
+}
+
+export const BREEDS: Breed[] = [
+  { name: 'Golden Retriever', body: '#e0a54a', dark: '#b97e2c', belly: '#f2c77a', ear: '#c88a33', muzzle: '#e9b766', tail: 'fluffy', collar: '#2f7fd1' },
+  { name: 'Dalmatian', body: '#f7f5f0', dark: '#d9d4ca', belly: '#ffffff', ear: '#2a2a2a', muzzle: '#f7f5f0', tail: 'straight', spots: '#222', collar: '#d92b33' },
+  { name: 'Black Lab', body: '#2c2724', dark: '#1a1614', belly: '#3b3430', ear: '#1f1a18', muzzle: '#3b3430', tail: 'straight', collar: '#ffcf3f' },
+  { name: 'Corgi', body: '#e08a3c', dark: '#b8692a', belly: '#fff3e6', ear: '#e08a3c', earUp: true, muzzle: '#fff3e6', tail: 'stub', legs: 0.55, collar: '#3fbf6a' },
+  { name: 'Husky', body: '#8d96a3', dark: '#646c78', belly: '#f2f4f7', ear: '#5d6570', earUp: true, muzzle: '#f2f4f7', tail: 'curl', collar: '#ff8fb1' },
+  { name: 'Poodle', body: '#f3e3cf', dark: '#d8c3a8', belly: '#fbf1e4', ear: '#e8d2b6', muzzle: '#f3e3cf', tail: 'fluffy', fluff: true, collar: '#a777d6' },
+  { name: 'Beagle', body: '#c47a3a', dark: '#94582a', belly: '#fbf6ee', ear: '#7a4520', muzzle: '#fbf6ee', tail: 'straight', spots: '#3a2a20', collar: '#2f7fd1' },
+];
+
+/** A generic dog galloping right, side view (same moving parts and classes as running Jerry). */
+export function dogRunning(b: Breed): string {
+  const L = b.legs ?? 1;
+  const legH = 50 * L;
+  const legY = 96;
+  const footY = legY + legH;
+  const tail =
+    b.tail === 'curl' ? `<path d="M60 74 C40 70 36 46 54 40 C70 36 76 54 64 60" stroke="${b.body}" stroke-width="14" fill="none" stroke-linecap="round"/>`
+    : b.tail === 'fluffy' ? `<path d="M62 80 C40 76 24 66 14 50" stroke="${b.body}" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M40 72 C30 66 22 60 16 52" stroke="${b.belly}" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>`
+    : b.tail === 'stub' ? `<ellipse cx="58" cy="78" rx="10" ry="8" fill="${b.body}"/>`
+    : `<path d="M62 80 C44 76 30 68 20 56" stroke="${b.body}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  const leg = (cls: string, x: number, fill: string, foot: string) =>
+    `<g class="leg ${cls}"><rect x="${x}" y="${legY}" width="17" height="${legH}" rx="8.5" fill="${fill}"/><ellipse cx="${x + 8.5}" cy="${footY}" rx="11" ry="6" fill="${foot}"/>${b.fluff ? `<circle cx="${x + 8.5}" cy="${footY - 6}" r="11" fill="${b.belly}"/>` : ''}</g>`;
+  const spots = b.spots
+    ? `<g fill="${b.spots}" opacity=".9"><circle cx="96" cy="78" r="7"/><circle cx="124" cy="96" r="5"/><circle cx="146" cy="76" r="8"/><circle cx="110" cy="104" r="4"/><circle cx="160" cy="98" r="5"/></g>` : '';
+  const ear = b.earUp
+    ? `<g class="run-ear"><path d="M182 34 L176 2 L200 26Z" fill="${b.ear}"/><path d="M184 28 L180 10 L194 24Z" fill="#f6c6c0" opacity=".8"/></g>`
+    : `<g class="run-ear"><path d="M184 30 C168 24 158 34 160 56 C168 64 178 66 186 62 C182 50 182 40 184 30Z" fill="${b.ear}"/></g>`;
+  return svg(`
+    <g class="run-body">
+      <g class="tail">${tail}</g>
+      ${leg('leg-bf', 72, b.dark, b.dark)}
+      ${leg('leg-ff', 150, b.dark, b.dark)}
+      <ellipse cx="118" cy="${92 - (1 - L) * 10}" rx="64" ry="31" fill="${b.body}"/>
+      ${b.fluff ? `<circle cx="78" cy="80" r="22" fill="${b.belly}"/><circle cx="160" cy="76" r="26" fill="${b.belly}"/>` : ''}
+      <ellipse cx="124" cy="${106 - (1 - L) * 10}" rx="44" ry="12" fill="${b.belly}" opacity=".85"/>
+      ${spots}
+      ${leg('leg-bn', 86, b.body, b.belly)}
+      ${leg('leg-fn', 164, b.body, b.belly)}
+      <path d="M160 66 C168 72 172 80 172 90" stroke="${b.collar}" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <g class="run-head">
+        <circle cx="194" cy="58" r="30" fill="${b.body}"/>
+        ${b.fluff ? `<circle cx="190" cy="32" r="18" fill="${b.belly}"/>` : ''}
+        ${ear}
+        <path d="M204 56 C210 46 238 48 244 60 C248 74 236 84 216 84 C206 82 202 68 204 56Z" fill="${b.muzzle}"/>
+        <ellipse cx="243" cy="58" rx="7.5" ry="6" fill="#1d1715"/>
+        <circle cx="204" cy="48" r="7" fill="#1c100a"/><circle cx="202" cy="45" r="2.6" fill="#fff"/>
+        ${b.spots ? `<circle cx="214" cy="40" r="4" fill="${b.spots}"/>` : ''}
+        <path class="run-tongue" d="M220 82 C218 96 224 104 231 102 C236 100 236 92 233 82Z" fill="#ef6f86"/>
+      </g>
+    </g>`, '-10 -10 270 180', 'jerry-run dog-run');
+}
+
+/** Jerry's head on its own, for the "Jers!" peek (ears are animated separately). */
+export function jerryPeek(): string {
+  return svg(jerryFace('worried'), '0 20 200 165', 'jerry-peek');
 }
 
 /* ---------------------------------------------------------------- */
@@ -199,16 +282,22 @@ export const mamaSymbol = () => svg(mamaFace());
 /* Other premiums                                                    */
 /* ---------------------------------------------------------------- */
 
+/** Jerry's coral harness vest: soft textured mesh, padded edges, white patch, ring and yellow tag. */
 export function vestSymbol(): string {
   return svg(`
-    <path d="M58 40 C78 30 122 30 142 40 L166 86 C160 136 136 166 100 176 C64 166 40 136 34 86Z" fill="url(#pSequin)" stroke="#1a1a1a" stroke-width="7" stroke-linejoin="round"/>
-    <ellipse cx="100" cy="52" rx="30" ry="16" fill="#fff7ec" stroke="#1a1a1a" stroke-width="6"/>
-    <path d="M44 96 C70 108 130 108 156 96" stroke="#1a1a1a" stroke-width="6" fill="none" opacity=".85"/>
-    <circle cx="100" cy="82" r="11" fill="none" stroke="#d9dde3" stroke-width="5"/>
-    <circle cx="100" cy="82" r="11" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/>
-    <rect x="118" y="110" width="22" height="12" rx="2" fill="#1a1a1a" transform="rotate(-12 129 116)"/>
-    <path d="M60 120 l6 -6 M84 140 l5 -5 M124 146 l5 -5 M70 70 l4 -4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
-    <g fill="#fff"><path d="M150 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/><path d="M36 136 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2Z"/></g>`);
+    <path d="M52 44 C74 28 126 28 148 44 C164 62 172 92 166 124 C158 156 132 176 100 178 C68 176 42 156 34 124 C28 92 36 62 52 44Z" fill="url(#pSequin)" stroke="#c9341f" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M52 44 C74 28 126 28 148 44 C164 62 172 92 166 124 C158 156 132 176 100 178 C68 176 42 156 34 124 C28 92 36 62 52 44Z" fill="none" stroke="#ff8a72" stroke-width="3" opacity=".6"/>
+    <path d="M66 44 C82 64 118 64 134 44" stroke="#2b56b3" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M70 48 C84 64 116 64 130 48" stroke="#5f8ae0" stroke-width="3" fill="none" stroke-dasharray="4 5" stroke-linecap="round"/>
+    <path d="M40 92 C46 98 52 100 58 98 M160 92 C154 98 148 100 142 98" stroke="#b02a17" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
+    <circle cx="66" cy="112" r="17" fill="#f4f4f6" stroke="#d9d9de" stroke-width="3"/>
+    <circle cx="61" cy="107" r="5" fill="#fff"/>
+    <circle cx="104" cy="70" r="9" fill="none" stroke="#cfd4dc" stroke-width="4.5"/>
+    <circle cx="104" cy="70" r="9" fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"/>
+    <rect x="110" y="96" width="12" height="22" rx="4" fill="#c9ced6" stroke="#8a919c" stroke-width="2" transform="rotate(14 116 107)"/>
+    <circle cx="106" cy="98" r="19" fill="#f2e04a" stroke="#c9b21e" stroke-width="3"/>
+    <ellipse cx="100" cy="92" rx="6" ry="4" fill="#fffbd0" opacity=".8"/>
+    <path d="M104 79 L104 80" stroke="#cfd4dc" stroke-width="4" stroke-linecap="round"/>`);
 }
 
 export function oohLaLaHeart(small = false): string {

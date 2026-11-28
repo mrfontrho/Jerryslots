@@ -77,6 +77,7 @@ export interface WalkSpin {
   to: number; // Jerry's cell after eating (same as from if no food)
   path: number[]; // crumb cells he walked through (wild this spin)
   ate: boolean;
+  boost: number; // multiplier gained from the treat (0 if none eaten)
   multiplier: number; // multiplier in effect for this spin's wins
   finalGrid: number[]; // grid used for evaluation (wilds applied)
   wins: WayWin[];
@@ -135,7 +136,6 @@ export function playWalk(paws: number, rng: Rng, details = true): WalkResult {
   let mult = 1;
   let rawTotal = 0;
   const spins: WalkSpin[] = [];
-  const weights = new Array<number>(CELLS).fill(1);
 
   while (spinsLeft > 0) {
     spinsLeft--;
@@ -146,18 +146,17 @@ export function playWalk(paws: number, rng: Rng, details = true): WalkResult {
     const target = nearestFood(grid, from, rng);
     let path: number[] = [];
     let ate = false;
+    let boost = 0;
     if (target >= 0) {
       const full = walkPath(from, target);
       path = full.slice(0, WALK.maxSteps);
       ate = full.length <= WALK.maxSteps;
       // Without reaching the food he still trots part of the way there.
       pos = ate ? target : stepAlong(full, WALK.maxSteps, target);
-      if (ate) mult = Math.min(WALK.maxMultiplier, mult + 1);
+      if (ate) { boost = WALK.treatBoosts[pickWeighted(rng, WALK.treatWeights)]; mult = Math.min(WALK.maxMultiplier, mult + boost); }
     }
-    weights.fill(1);
     for (const c of path) finalGrid[c] = S.WILD;
     finalGrid[pos] = S.WILD;
-    weights[pos] = mult;
 
     let extra = 0;
     if (count(finalGrid, S.PAW) >= WALK.retriggerPaws && played + spinsLeft < WALK.maxSpins) {
@@ -165,13 +164,15 @@ export function playWalk(paws: number, rng: Rng, details = true): WalkResult {
       spinsLeft += extra;
     }
     const wins: WayWin[] | undefined = details ? [] : undefined;
-    const win = evaluateWays(finalGrid, weights, wins);
+    // Jerry's appetite multiplier applies to every win on the spin.
+    const win = evaluateWays(finalGrid, undefined, wins) * mult;
+    if (wins) for (const w of wins) w.pay *= mult;
     rawTotal += win;
     if (details) {
-      spins.push({ grid, stops, from, to: pos, path, ate, multiplier: mult, finalGrid, wins: wins!, win, extraSpins: extra, spinsLeft });
+      spins.push({ grid, stops, from, to: pos, path, ate, boost, multiplier: mult, finalGrid, wins: wins!, win, extraSpins: extra, spinsLeft });
     }
   }
-  const total = Math.min(LIMITS.bonusCap, Math.max(LIMITS.bonusFloor, rawTotal));
+  const total = Math.min(LIMITS.bonusCap, Math.max(LIMITS.walkFloor, rawTotal));
   return { kind: 'walk', startSpins, startCell, spins, rawTotal, total };
 }
 
@@ -263,7 +264,7 @@ export function playHeart(grid: number[], plateValues: number[], rng: Rng, detai
   let linkedBonus = 0;
   for (const c of linked) if (types[c] === HL_PLATE) linkedBonus += values[c] * (HEART.linkMultiplier - 1);
   const rawTotal = plateSum + linkedBonus;
-  const total = Math.min(LIMITS.bonusCap, Math.max(LIMITS.bonusFloor, rawTotal));
+  const total = Math.min(LIMITS.bonusCap, Math.max(LIMITS.heartFloor, rawTotal));
   return { kind: 'heart', initial, steps, types, values, linked, plateSum, linkedBonus, rawTotal, total };
 }
 

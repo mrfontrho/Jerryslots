@@ -5,7 +5,7 @@
  *  - Monte Carlo averages for each bonus on its own (cheap, for tuning).
  * Run: npm run exact
  */
-import { PAYTABLE, TRIGGERS } from '../src/math/config';
+import { LIMITS, PAYTABLE, TRIGGERS } from '../src/math/config';
 import { baseStrips, playHeart, playWalk, rollPlateValue } from '../src/math/engine';
 import { seededRng } from '../src/math/rng';
 import { CELLS, PAYING, REELS, ROWS, S } from '../src/math/symbols';
@@ -70,8 +70,8 @@ for (let i = 0; i < N; i++) {
   for (let k = 0; k < pawW.length; k++) { acc += pawW[k]; if (r < acc) { paws = TRIGGERS.walkPaws + k; break; } }
   const w = playWalk(paws, rng, false);
   walkSum += w.total; walkMin = Math.min(walkMin, w.rawTotal); walkMax = Math.max(walkMax, w.rawTotal);
-  if (w.rawTotal < 15) walkFloor++;
-  if (w.rawTotal > 250) walkCap++;
+  if (w.rawTotal < LIMITS.walkFloor) walkFloor++;
+  if (w.rawTotal > LIMITS.bonusCap) walkCap++;
 }
 // Heart Link starts from a random grid with 6+ plates: sample plate placements from the strips.
 let heartSum = 0, heartMin = Infinity, heartMax = 0, heartFloor = 0, heartCap = 0, heartN = 0;
@@ -88,8 +88,8 @@ while (heartN < N) {
   const values = grid.map((x) => (x === S.PLATE ? rollPlateValue(rng) : 0));
   const h = playHeart(grid, values, rng, false);
   heartSum += h.total; heartMin = Math.min(heartMin, h.rawTotal); heartMax = Math.max(heartMax, h.rawTotal);
-  if (h.rawTotal < 15) heartFloor++;
-  if (h.rawTotal > 250) heartCap++;
+  if (h.rawTotal < LIMITS.heartFloor) heartFloor++;
+  if (h.rawTotal > LIMITS.bonusCap) heartCap++;
 }
 const walkAvg = walkSum / N;
 const heartAvg = heartSum / N;

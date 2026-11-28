@@ -8,15 +8,18 @@ It's a mobile-first installable web app (PWA). Open it on a phone and use **Add 
 ## The game
 
 - **5 reels × 4 rows, 1024 ways.** Matching symbols on neighbouring reels from the left pay, in any row.
-- **Premium symbols:** Jerry, Mama, the red sequin vest, the Ooh La La heart. **Low symbols:** bone, tennis ball, food bowl, leash, hydrant.
-- **Wild:** Jerry wearing his red sequin vest (reels 2–4).
-- **Luck has arrived!** Now and then Jerry gallops across the screen and drops 1–3 wilds. When he shows up, the spin always pays at least the bet. He also takes a victory lap on bonus triggers and big wins.
+- **Premium symbols:** Jerry, Mama, Jerry's red harness vest, the Ooh La La heart. **Low symbols:** bone, tennis ball, food bowl, leash, hydrant.
+- **Wild:** Jerry wearing his red vest (reels 2–4).
+- **Luck has arrived!** Now and then, while the reels are still spinning, Jerry tears across the screen with a random pack from the dog park chasing him (golden retriever, dalmatian, black lab, corgi, husky, poodle, beagle). He drops 1–3 wilds onto the spinning reels, the reels stop under them, and the spin always pays at least the bet. Then he pops his head up over the reels, Mama calls **"Jers!"** from offscreen, and he does his signature head tilt.
 
-### Bonus 1: Hungry Jerry Walk (3+ paws)
-10/12/14 free spins. Jerry stands on the reels as a **walking wild**. Each spin he trots one square toward the nearest treat and leaves wild crumbs on the square he walked through. Every treat he eats adds **+1** to his multiplier (up to x5), and the multiplier applies to every win he's part of. 2+ paws add 2 spins.
+### Bonus 1: Hungry Jerry Walk (3+ paws), the volatile one
+8/10/12 free spins. Jerry stands on the reels as a **walking wild** and trots up to 2 squares per spin toward the nearest treat, leaving wild crumbs behind him. Each treat adds **+1, +2 or +3** to his appetite multiplier (up to x25), and the multiplier applies to **every** win for the rest of the bonus. Pays 5x at minimum and can reach the 250x cap. 2+ paws add 2 spins.
 
-### Bonus 2: Heart Link (6+ food plates)
-Mama waits on the left side, Jerry on the right. Food plates (with values) and Ooh La La hearts stick over 3 respins, and anything new resets the count. A chain of touching tiles from reel 1 to reel 5 **links Jerry to Mama**, and every plate on the chain pays **double**.
+### Bonus 2: Heart Link (6+ food plates), the steady one
+Mama waits on the left side, Jerry on the right. Every empty square spins on its own; food plates (with values) and Ooh La La hearts stick over 3 respins, and anything new resets the count. A chain of touching tiles from reel 1 to reel 5 **links Jerry to Mama**, and every plate on the chain pays **x1.5**. Pays 15x at minimum, usually 18–48x.
+
+### Real reels
+Each reel kicks back, spins at full speed through its real reel strip, and slows to a stop with a bounce at a slightly random moment. Two paws make the remaining reels spin longer. Tap the spin button to slam-stop. Outcomes come from the math engine; the reels land on them physically, the way video slots work.
 
 ## The math
 
@@ -24,13 +27,14 @@ All numbers are multiples of the bet. Full details are in [`docs/MATH_REPORT.md`
 
 | | Target | Result |
 |---|---|---|
-| RTP | 95% | **94.95%** (±0.32%) |
+| RTP | 95% | **95.01%** (±0.34%) |
 | Hit frequency | ~25% | 25.1% |
 | Any bonus | every 50–150 spins | 1 in 66 (median gap 45 spins) |
-| Bonus pays | 15x–250x | 15x minimum, median ~28x, 99th percentile ~85x, 250x cap |
+| Hungry Jerry Walk | volatile | 5x minimum, median 23x, 1 in 100 over 140x, 250x cap |
+| Heart Link | steady | 15x minimum, median 29x, 90% under 48x, max 87x |
 | Max win per spin | no huge jackpot | 300x cap, no grand prize |
 
-RTP split: base game 41.8%, Lucky Run 4.3%, Hungry Jerry Walk 28.3%, Heart Link 20.5%.
+RTP split: base game 41.8%, Lucky Run 4.3%, Hungry Jerry Walk 29.0%, Heart Link 20.0%.
 
 All tuning lives in [`src/math/config.ts`](src/math/config.ts). After changing it:
 
@@ -41,13 +45,23 @@ npm run sim          # full 10M-spin Monte Carlo; rewrites docs/MATH_REPORT.md (
 
 Outcomes are decided by the engine (`src/math/engine.ts`) before any animation plays. The UI only presents the result. Live play uses `crypto.getRandomValues`.
 
-## Run it
+## Install it on your phone
+
+The app is a Progressive Web App:
+
+- **Installable:** Android and desktop Chrome show an **Install app** button; on iPhone use Safari's Share menu, then **Add to Home Screen** (the button in the game explains this).
+- **Offline:** the first visit downloads the whole game (about 120 KB, fonts included), and it plays with no connection after that.
+- **Automatic updates:** each build gets a new version number in its service worker. Installed copies check for updates when opened, when the phone comes back online and every 30 minutes, then reload themselves between spins with an "Updated" notice. Your balance is kept.
+
+**Hosting:** `.github/workflows/deploy.yml` builds the game, runs a quick 1M-spin RTP check, and publishes it to GitHub Pages on every push. One-time setup in the GitHub repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**. The site is then at `https://<your-github-username>.github.io/jerryslots/`.
+
+## Run it locally
 
 ```bash
 npm install
 npm run dev          # http://localhost:5173 (also on your LAN, so you can open it on your phone)
-npm run build        # static build in dist/ (works from any folder or host)
-npm run preview
+npm run build        # static build in dist/, including the offline service worker
+npm run preview      # serve the build (offline mode and updates work here)
 ```
 
 **Demo mode** (for showing off or testing): add `?demo=walk`, `?demo=heart`, `?demo=lucky` or `?demo=big` to the URL and the next spin shows that feature. Chain them like `?demo=lucky,walk,heart`.
@@ -56,10 +70,12 @@ npm run preview
 
 ```
 src/math/      engine, reel strips, ways evaluation, RNG, all tunable settings
-src/art/       all art drawn in code as SVG (Jerry, Mama, symbols, running Jerry)
+src/art/       all art drawn in code as SVG (Jerry, Mama, symbols, running Jerry, the dog-park pack)
 src/ui/        reel window and DOM helpers
 src/game.ts    game flow: spins, Lucky Run, both bonuses, autoplay, turbo, paytable
-src/audio.ts   synthesized sound effects and bonus music (no audio files)
+src/audio.ts   synthesized sound effects, bonus music and Mama's "Jers!" call (device speech voice)
+src/sw-template.js  offline service worker (vite.config.ts fills in the file list and version)
 scripts/       exact.ts, simulate.ts, make-icons.ts
-public/        PWA manifest, service worker, icons
+public/        PWA manifest and icons
+.github/       GitHub Pages deploy workflow
 ```

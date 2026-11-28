@@ -116,7 +116,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .portraits .label { margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--pink); }
 
 /* ---------- reels ---------- */
-.machine { position: relative; align-self: center; padding: 8px; border-radius: 22px; background: linear-gradient(#ffd96a, #d98f0b); box-shadow: 0 8px 0 #8a5a08, 0 14px 24px rgba(0,0,0,.5); }
+.machine { position: relative; z-index: 3; align-self: center; padding: 8px; border-radius: 22px; background: linear-gradient(#ffd96a, #d98f0b); box-shadow: 0 8px 0 #8a5a08, 0 14px 24px rgba(0,0,0,.5); }
 .game[data-mode='heart'] .machine { background: linear-gradient(#ffb6cc, #e0336e); box-shadow: 0 8px 0 #8a1240, 0 14px 24px rgba(0,0,0,.5); }
 .game[data-mode='walk'] .machine { background: linear-gradient(#e7b27a, #8b5a2b); box-shadow: 0 8px 0 #4f3014, 0 14px 24px rgba(0,0,0,.5); }
 .reels {
@@ -127,6 +127,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .reel { position: relative; overflow: hidden; height: calc(var(--cell) * 4); border-right: 1px solid var(--reel-edge); }
 .reel:last-child { border-right: 0; }
 .strip { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+.strip.blur { filter: blur(1.3px) saturate(1.1); }
 .cell { position: relative; width: var(--cell); height: var(--cell); padding: 6%; display: grid; place-items: center; }
 .cell svg { width: 100%; height: 100%; display: block; }
 .cell.s1, .cell.s2, .cell.s3, .cell.s4 { border-radius: 14px; }
@@ -152,7 +153,11 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 /* Heart Link board */
 .cell.hl-empty { background: repeating-linear-gradient(45deg, #fdeef2, #fdeef2 8px, #fbe2ea 8px, #fbe2ea 16px); }
-.cell.hl-spin { background: linear-gradient(180deg, #fdeef2 0%, #ffd3df 45%, #fff 50%, #ffd3df 55%, #fdeef2 100%); background-size: 100% 300%; animation: shimmer .35s linear infinite; }
+.cell.hl-spin { overflow: hidden; padding: 0; display: block; background: #fdeef2; }
+.mini { position: absolute; left: 0; right: 0; top: 0; animation: miniSpin .34s linear infinite; filter: blur(1.2px); }
+.mini > div { height: var(--cell); padding: 8%; }
+.mini svg { width: 100%; height: 100%; display: block; }
+.cell.hl-stop, .cell.hl-new { animation: settle .28s cubic-bezier(.3,1.6,.5,1); }
 .cell.hl-new { animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
 .cell.hl-linked::after { content: ''; position: absolute; inset: 3%; border-radius: 14px; box-shadow: inset 0 0 0 4px var(--pink-deep), 0 0 14px var(--pink); z-index: 3; pointer-events: none; animation: glow 1s ease-in-out infinite alternate; }
 .edge { position: absolute; top: 0; bottom: 0; width: 18px; display: none; z-index: 6; writing-mode: vertical-rl; text-orientation: upright; font-size: 11px; font-weight: 700; letter-spacing: -1px; color: #fff; justify-content: center; align-items: center; }
@@ -204,7 +209,32 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .spin-btn.stop { background: radial-gradient(circle at 40% 35%, #ff9a9a, var(--red) 55%, #8a0e15); box-shadow: 0 6px 0 #5c0a0f, inset 0 0 0 4px #ffc2c2; }
 .spin-btn.busy .paw { animation: spinPaw .6s linear infinite; }
 
-/* ---------- runner (Lucky Run) ---------- */
+/* ---------- Lucky Run: Jerry and the dog-park pack ---------- */
+.pack { position: absolute; left: 0; z-index: 42; pointer-events: none; height: 1px; will-change: transform; }
+.pack-dog { position: absolute; top: 0; filter: drop-shadow(0 6px 4px rgba(0,0,0,.35)); }
+.pack-dog svg { width: 100%; height: auto; overflow: visible; display: block; }
+.pack-dog .jerry-run .leg, .pack-dog .jerry-run .run-body, .pack-dog .jerry-run .run-ear { animation-duration: var(--gait, .26s); }
+.pack-dog.lead { z-index: 4; }
+.wild-drop { z-index: 8; animation: dropIn .4s cubic-bezier(.3,1.5,.5,1); filter: drop-shadow(0 0 10px rgba(255,207,63,.9)); }
+.wild-drop::before { content: ''; position: absolute; inset: 3%; border-radius: 14px; background: radial-gradient(circle, #fff6d0, #ffd34d 70%); z-index: -1; }
+
+/* "Jers!": Jerry peeks over the reels while Mama calls from offscreen */
+.peek { position: absolute; left: 50%; bottom: -34px; width: 124px; z-index: 1; display: none; transform: translate(-50%, 92%); pointer-events: none; }
+.peek.show { display: block; }
+.peek-head { transform-origin: 50% 88%; }
+.peek svg { width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 -2px 6px rgba(0,0,0,.35)); }
+.mascot { transition: opacity .2s; }
+.mascot.away { opacity: 0; }
+.call {
+  position: absolute; right: -12px; top: 8px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end;
+  background: #fff; color: var(--pink-deep); border-radius: 18px 0 0 18px; padding: 8px 22px 8px 16px; box-shadow: 0 4px 0 rgba(0,0,0,.25);
+  transform: translateX(120%); transition: transform .3s cubic-bezier(.3,1.4,.5,1); pointer-events: none;
+}
+.call span { font-size: 30px; font-weight: 700; line-height: 1; }
+.call small { font-size: 12px; color: #8a5a6e; font-weight: 600; }
+.call.show { transform: translateX(0); }
+
+/* ---------- runner (victory lap) ---------- */
 .runner { position: absolute; left: 0; width: 46%; max-width: 230px; z-index: 40; pointer-events: none; display: none; }
 .runner.go { display: block; }
 .runner svg { width: 100%; height: auto; overflow: visible; }
@@ -223,6 +253,19 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 }
 .banner small { display: block; font-size: .5em; color: #fff; text-shadow: 0 2px 0 #000; }
 .banner.show { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+
+/* ---------- install chip and toast ---------- */
+.install-chip {
+  position: absolute; left: 0; top: 4px; z-index: 4; height: 34px; padding: 0 14px; border-radius: 17px;
+  background: var(--money); color: #fff; font-size: 14px; font-weight: 700; box-shadow: 0 3px 0 var(--money-deep);
+}
+.game[data-mode='walk'] .install-chip, .game[data-mode='heart'] .install-chip { display: none; }
+.toast {
+  position: absolute; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom, 0px)); z-index: 70; transform: translate(-50%, 20px); opacity: 0;
+  background: #fff; color: #1d2f4a; font-weight: 600; font-size: 15px; padding: 10px 16px; border-radius: 14px; box-shadow: 0 6px 16px rgba(0,0,0,.4);
+  transition: opacity .25s, transform .25s; pointer-events: none; white-space: nowrap; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- modal ---------- */
 .modal { position: absolute; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(5,10,20,.72); backdrop-filter: blur(3px); }
@@ -276,6 +319,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 @keyframes poof { 0% { transform: scale(.2) rotate(-20deg); opacity: 0 } 70% { transform: scale(1.2) } 100% { transform: scale(1); opacity: 1 } }
 @keyframes tease { from { box-shadow: inset 0 0 0 3px var(--gold) } to { box-shadow: inset 0 0 0 6px #fff3b0 } }
 @keyframes wobble { 0% { transform: translateY(-6%) } 50% { transform: translateY(6%) } 100% { transform: translateY(-6%) } }
+@keyframes miniSpin { from { transform: translateY(0) } to { transform: translateY(-50%) } }
+@keyframes settle { 0% { transform: translateY(-14%) } 60% { transform: translateY(5%) } 100% { transform: translateY(0) } }
+@keyframes dropIn { 0% { transform: translateY(-60%) scale(.6); opacity: 0 } 60% { transform: translateY(6%) scale(1.08); opacity: 1 } 100% { transform: translateY(0) scale(1) } }
 @keyframes shimmer { from { background-position: 0 0 } to { background-position: 0 100% } }
 @keyframes glow { from { opacity: .7 } to { opacity: 1 } }
 @keyframes hop { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-18%) } }
@@ -292,6 +338,7 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 @keyframes fall { to { transform: translateY(110dvh) rotate(720deg) } }
 
 @media (prefers-reduced-motion: reduce) {
+  .strip.blur, .mini { filter: none; }
   .mascot, .mascot .ear-l, .mascot .ear-r { animation: none; }
   .cell.win { animation: none; outline: 3px solid var(--gold); outline-offset: -4px; }
 }

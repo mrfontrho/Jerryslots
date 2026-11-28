@@ -27,7 +27,7 @@ export const SYMBOL_NAMES: Record<number, string> = {
   [S.WILD]: 'Wild Jerry',
   [S.JERRY]: 'Jerry',
   [S.MAMA]: 'Mama',
-  [S.VEST]: 'Sequin Vest',
+  [S.VEST]: 'Red Vest',
   [S.OOH]: 'Ooh La La',
   [S.BONE]: 'Bone',
   [S.BALL]: 'Tennis Ball',

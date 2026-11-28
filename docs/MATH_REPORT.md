@@ -7,42 +7,43 @@ Every amount is a multiple of the total bet.
 
 | Measure | Target | Simulated |
 |---|---|---|
-| **Return to player (RTP)** | 95.00% | **94.954%** (95% confidence ±0.316%) |
+| **Return to player (RTP)** | 95.00% | **95.009%** (95% confidence ±0.339%) |
 | Hit frequency (any win) | ~25% | 25.09% (1 in 4.0) |
-| Any bonus | every 50–150 spins | 1 in 65.6 |
-| Bonus pay range | 15x–250x | 15.00x – 201.58x |
-| Volatility (std dev per spin) | medium | 5.09 |
+| Any bonus | every 50–150 spins | 1 in 65.7 |
+| Bonus pay range | 5x–250x (Walk), 15x–250x (Heart) | 5.00x – 250.00x |
+| Volatility (std dev per spin) | medium | 5.46 |
 | Biggest single spin | ≤ 300x | 300.00x (round cap hit 4 times) |
 
 ## Where the RTP comes from
 
 | Part | RTP | How often | Average pay |
 |---|---|---|---|
-| Base game ways wins | 41.83% | wins on 25.09% of spins | — |
-| Lucky Run (extra from Jerry's wilds) | 4.27% | 1 in 98.7 | 4.22x |
-| Bonus 1: Hungry Jerry Walk | 28.31% | 1 in 111.9 | 31.69x |
-| Bonus 2: Heart Link | 20.54% | 1 in 158.5 | 32.56x |
+| Base game ways wins | 41.79% | wins on 25.09% of spins | — |
+| Lucky Run (extra from Jerry's wilds) | 4.28% | 1 in 98.8 | 4.23x |
+| Bonus 1: Hungry Jerry Walk | 28.99% | 1 in 111.9 | 32.45x |
+| Bonus 2: Heart Link | 19.95% | 1 in 158.9 | 31.70x |
 | Round cap adjustment | -0.003% | 4 rounds | — |
-| **Total** | **94.954%** | | |
+| **Total** | **95.009%** | | |
 
 ## Bonus pay distribution
 
 | Bonus | Min | 10% | 25% | Median | 75% | 90% | 99% | Max |
 |---|---|---|---|---|---|---|---|---|
-| Hungry Jerry Walk | 15.00x | 15.00x | 19.70x | 28.06x | 39.27x | 52.30x | 84.16x | 201.58x |
-| Heart Link | 15.00x | 15.00x | 19.00x | 27.00x | 42.00x | 58.00x | 88.00x | 150.00x |
+| Hungry Jerry Walk | 5.00x | 9.22x | 14.14x | 23.20x | 41.00x | 67.28x | 140.92x | 250.00x |
+| Heart Link | 15.00x | 18.00x | 22.00x | 29.00x | 40.50x | 48.00x | 61.50x | 87.00x |
 
-Walks that hit the 15x minimum: 11.69%; that would exceed the 250x cap: 0.000%.
-Heart Links that hit the 15x minimum: 7.25%; that would exceed the 250x cap: 0.000%.
+Walks topped up to the 5x minimum: 1.89%; that would exceed the 250x cap: 0.069%.
+Heart Links topped up to the 15x minimum: 1.15%; that would exceed the 250x cap: 0.000%.
 
 | Bonus pays | Hungry Jerry Walk | Heart Link |
 |---|---|---|
-| 15x (the minimum) | 11.7% |  11.5%  |
-| 15–25x | 29.3% |  35.2%  |
-| 25–50x | 47.1% |  38.5%  |
-| 50–100x | 11.6% |  14.5%  |
-| 100–150x | 0.3% |  0.3%  |
-| 150–250x | 0.0% |  0.0%  |
+| 5x (Walk minimum) | 1.9% |  0.0%  |
+| 5–15x | 25.8% |  2.6%  |
+| 15–25x | 25.9% |  35.9%  |
+| 25–50x | 28.3% |  53.7%  |
+| 50–100x | 14.6% |  7.8%  |
+| 100–150x | 2.7% |  0.0%  |
+| 150–250x | 0.8% |  0.0%  |
 
 Spins between bonuses: median 45, 75% within 91, 90% within 151.
 Both bonuses on the same spin: 0 times.
@@ -51,16 +52,16 @@ Both bonuses on the same spin: 0 times.
 
 | Spin pays | Share of spins |
 |---|---|
-| nothing | 74.911% |
-| under 1x | 14.884% |
+| nothing | 74.906% |
+| under 1x | 14.893% |
 | 1x – 2x | 3.552% |
-| 2x – 5x | 3.155% |
-| 5x – 10x | 1.186% |
-| 10x – 20x | 0.933% |
-| 20x – 50x | 1.130% |
-| 50x – 100x | 0.240% |
-| 100x – 250x | 0.011% |
-| 250x – up | 0.000% |
+| 2x – 5x | 3.152% |
+| 5x – 10x | 1.290% |
+| 10x – 20x | 0.892% |
+| 20x – 50x | 1.064% |
+| 50x – 100x | 0.215% |
+| 100x – 250x | 0.036% |
+| 250x – up | 0.001% |
 
 ## Paytable (pay per way, multiple of total bet)
 
@@ -78,13 +79,13 @@ Both bonuses on the same spin: 0 times.
 
 ## Reel strips
 
-Base strip lengths: 77, 80, 80, 80, 77. Free-spin strip lengths: 112, 112, 112, 112, 112.
+Base strip lengths: 77, 80, 80, 80, 77. Free-spin strip lengths: 149, 149, 149, 149, 149.
 
 ## Feature settings
 
 - Triggers: 3+ paws → Hungry Jerry Walk; 6+ food plates → Heart Link.
-- Walk: spins {"3":10,"4":12,"5":14}, +2 spins for 2+ paws (max 30), Jerry walks 1 square per spin, multiplier max x5.
-- Heart Link: 3 respins (reset on any landing), plate chance 0.012, heart chance 0.04, linked plates x2.
-- Plate values: 2x (weight 60), 3x (weight 22), 5x (weight 12), 10x (weight 5), 20x (weight 1).
+- Walk: spins {"3":8,"4":10,"5":12}, +2 spins for 2+ paws (max 30), Jerry walks 2 square per spin, multiplier max x25.
+- Heart Link: 3 respins (reset on any landing), plate chance 0.02, heart chance 0.04, linked plates x1.5.
+- Plate values: 2x (weight 40), 3x (weight 30), 4x (weight 20), 6x (weight 10).
 - Lucky Run: chance 1.7% per base spin, drops 1/2/3 wilds.
-- Limits: every bonus pays 15x–250x; a round never pays more than 300x.
+- Limits: Walk pays 5x–250x, Heart Link 15x–250x; a round never pays more than 300x.

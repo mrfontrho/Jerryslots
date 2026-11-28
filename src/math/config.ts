@@ -40,16 +40,16 @@ export const BASE_STRIPS: StripSpec[] = [
 
 /** Hungry Jerry Walk free-spin strips (Jerry is the only wild here). */
 const WALK_REEL: StripSpec = {
-  counts: { [S.JERRY]: 3, [S.MAMA]: 3, [S.VEST]: 4, [S.OOH]: 4, [S.BONE]: 16, [S.BALL]: 16, [S.BOWL]: 18, [S.LEASH]: 18, [S.HYDRANT]: 22, [S.PAW]: 1, [S.FOOD]: 7 },
+  counts: { [S.JERRY]: 3, [S.MAMA]: 3, [S.VEST]: 4, [S.OOH]: 4, [S.BONE]: 24, [S.BALL]: 24, [S.BOWL]: 26, [S.LEASH]: 26, [S.HYDRANT]: 32, [S.PAW]: 1, [S.FOOD]: 2 },
 };
 export const WALK_STRIPS: StripSpec[] = [WALK_REEL, WALK_REEL, WALK_REEL, WALK_REEL, WALK_REEL];
 
 /** Food plate values (multiples of total bet) and how likely each one is. */
 export const PLATES = {
-  values: [2, 3, 5, 10, 20],
-  weights: [60, 22, 12, 5, 1],
+  values: [2, 3, 4, 6],
+  weights: [40, 30, 20, 10],
   /** Dish drawn for each value, in the same order. */
-  dishes: ['bacon', 'hotdog', 'burger', 'steak', 'cake'] as const,
+  dishes: ['bacon', 'hotdog', 'burger', 'steak'] as const,
 };
 
 export const TRIGGERS = {
@@ -58,19 +58,21 @@ export const TRIGGERS = {
 };
 
 export const WALK = {
-  spinsForPaws: { 3: 10, 4: 12, 5: 14 } as Record<number, number>,
+  spinsForPaws: { 3: 8, 4: 10, 5: 12 } as Record<number, number>,
   retriggerPaws: 2, // paws needed during free spins for extra spins
   retriggerSpins: 2,
   maxSpins: 30,
-  maxMultiplier: 5,
-  maxSteps: 1, // squares Jerry trots per spin; he eats a treat only when he reaches it
+  maxMultiplier: 25,
+  maxSteps: 2, // squares Jerry trots per spin; he eats a treat only when he reaches it
+  treatBoosts: [1, 2, 3], // multiplier gained per treat eaten...
+  treatWeights: [55, 28, 17], // ...and how likely each one is
 };
 
 export const HEART = {
   respins: 3,
-  pPlate: 0.012, // chance an empty cell lands a food plate on a respin
+  pPlate: 0.02, // chance an empty cell lands a food plate on a respin
   pHeart: 0.04, // chance an empty cell lands an Ooh La La heart on a respin
-  linkMultiplier: 2, // plates on a Mama-to-Jerry chain pay double
+  linkMultiplier: 1.5, // plates on a Mama-to-Jerry chain pay x1.5
 };
 
 export const LUCKY = {
@@ -82,7 +84,8 @@ export const LUCKY = {
 };
 
 export const LIMITS = {
-  bonusFloor: 15, // every bonus pays at least this
+  walkFloor: 5, // Hungry Jerry Walk pays at least this (volatile bonus)
+  heartFloor: 15, // Heart Link pays at least this (steady bonus)
   bonusCap: 250, // and at most this
   roundCap: 300, // nothing in one paid spin (base + bonuses) pays more
 };

@@ -84,14 +84,14 @@ class Sound {
   }
 
   /** A small-dog "yip": a quick falling pitch through a vocal-ish filter. */
-  bark(at = 0) {
+  bark(at = 0, pitch = 1) {
     if (!this.ctx || !this.master) return;
     const t = this.ctx.currentTime + at;
     const osc = this.ctx.createOscillator();
     osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(720, t);
-    osc.frequency.exponentialRampToValueAtTime(1100, t + 0.03);
-    osc.frequency.exponentialRampToValueAtTime(420, t + 0.14);
+    osc.frequency.setValueAtTime(720 * pitch, t);
+    osc.frequency.exponentialRampToValueAtTime(1100 * pitch, t + 0.03);
+    osc.frequency.exponentialRampToValueAtTime(420 * pitch, t + 0.14);
     const f = this.ctx.createBiquadFilter();
     f.type = 'bandpass'; f.frequency.value = 1300; f.Q.value = 2.5;
     const g = this.ctx.createGain();
@@ -102,6 +102,37 @@ class Sound {
     osc.start(t); osc.stop(t + 0.2);
     this.noise(0.08, { at, freq: 1800, q: 1.5, vol: 0.12 });
   }
+
+  /** Mama calling from offscreen, using the device's speech voice when it has one. */
+  call(text: string) {
+    if (this.muted) return;
+    try {
+      const synth = window.speechSynthesis;
+      if (!synth) return;
+      const u = new SpeechSynthesisUtterance(text);
+      const voices = synth.getVoices();
+      const female = voices.find((v) => /en/i.test(v.lang) && /female|samantha|victoria|karen|moira|tessa|zira|google us english/i.test(v.name));
+      if (female) u.voice = female;
+      u.pitch = 1.25;
+      u.rate = 0.85;
+      u.volume = 1;
+      synth.cancel();
+      synth.speak(u);
+    } catch { /* speech not available */ }
+  }
+
+  /** Warm up speech on a user gesture (iOS only speaks after one). */
+  primeSpeech() {
+    try {
+      const synth = window.speechSynthesis;
+      if (!synth || this.spoke) return;
+      this.spoke = true;
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      synth.speak(u);
+    } catch { /* ignore */ }
+  }
+  private spoke = false;
 
   munch() { for (let i = 0; i < 3; i++) this.noise(0.06, { at: i * 0.12, freq: 900 + i * 200, q: 3, vol: 0.25 }); }
   step() { this.tone(300, 0.06, { type: 'triangle', vol: 0.12 }); }

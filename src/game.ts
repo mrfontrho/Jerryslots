@@ -1,10 +1,10 @@
 import {
-  DEFS, crumbsOverlay, jerryFace, jerryRunning, mamaFace, oohLaLaHeart, pawIcon, wildSymbol,
+  BREEDS, DEFS, crumbsOverlay, dogRunning, jerryFace, jerryPeek, jerryRunning, mamaFace, oohLaLaHeart, pawIcon, wildSymbol,
 } from './art/art';
 import { sound } from './audio';
 import { BET_STEPS, HEART, LIMITS, PAYTABLE, PLATES, STARTING_BALANCE, TRIGGERS, WALK } from './math/config';
 import {
-  HL_EMPTY, HL_HEART, HL_PLATE, HeartResult, RoundResult, WalkResult, baseStrips, playRound, rollPlateValue, walkStrips,
+  HL_EMPTY, HL_HEART, HL_PLATE, HeartResult, RoundResult, WalkResult, baseStrips, playRound, walkStrips,
 } from './math/engine';
 import { cryptoRng } from './math/rng';
 import { CELLS, PAYING, ROWS, S, SYMBOL_NAMES } from './math/symbols';
@@ -41,7 +41,7 @@ export class Game {
   private $ = {} as {
     balance: HTMLElement; bet: HTMLElement; win: HTMLElement; spin: HTMLButtonElement; auto: HTMLButtonElement; turbo: HTMLButtonElement;
     betDown: HTMLButtonElement; betUp: HTMLButtonElement; bubble: HTMLElement; mascot: HTMLElement; modal: HTMLElement; runner: HTMLElement;
-    banner: HTMLElement; fbar: HTMLElement; machine: HTMLElement; sound: HTMLButtonElement; track: HTMLElement; trackLabel: HTMLElement;
+    banner: HTMLElement; peek: HTMLElement; call: HTMLElement; fbar: HTMLElement; machine: HTMLElement; sound: HTMLButtonElement; track: HTMLElement; trackLabel: HTMLElement;
   };
 
   constructor(root: HTMLElement) {
@@ -56,6 +56,48 @@ export class Game {
   }
 
   private get bet() { return BET_STEPS[this.betIndex]; }
+
+  /* ------------------------------------------------------------ */
+  /* App shell hooks: install, update, toasts                      */
+  /* ------------------------------------------------------------ */
+
+  /** Called when the player taps "Install app". Set by main.ts. */
+  onInstall: (() => void | Promise<void>) | null = null;
+  private idleQueue: (() => void)[] = [];
+
+  setInstallable(on: boolean) {
+    (this.root.querySelector('.install-chip') as HTMLElement).hidden = !on;
+  }
+
+  /** Run `fn` once nothing is happening (no spin, bonus or open dialog). */
+  whenIdle(fn: () => void) {
+    if (this.isIdle()) fn(); else this.idleQueue.push(fn);
+  }
+  private isIdle() { return !this.busy && this.autoLeft === 0 && !this.$.modal.classList.contains('open'); }
+  private flushIdle() {
+    if (!this.isIdle()) return;
+    const q = this.idleQueue.splice(0);
+    q.forEach((f) => f());
+  }
+
+  toast(text: string, ms = 3200) {
+    const t = this.root.querySelector('.toast') as HTMLElement;
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout((t as unknown as { _t?: number })._t);
+    (t as unknown as { _t?: number })._t = window.setTimeout(() => t.classList.remove('show'), ms);
+  }
+
+  showInstallHelp(ios: boolean) {
+    void this.modal(`
+      <div class="art">${svgWrap(jerryFace('happy'))}</div>
+      <h2>PUT JERRY ON YOUR PHONE</h2>
+      ${ios
+        ? `<p>In Safari, tap the <b>Share</b> button (the square with an arrow), then <b>Add to Home Screen</b>.</p>`
+        : `<p>Open your browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>`}
+      <p>Once installed, Jerry plays offline and updates himself automatically.</p>
+      <button class="btn" data-close>Got it</button>`);
+  }
 
   /* ------------------------------------------------------------ */
   /* Layout                                                        */
@@ -73,6 +115,9 @@ export class Game {
         <div class="feature-bar"></div>
         <div class="mascot">${svgWrap(jerryFace('worried'))}</div>
         <div class="bubble hide"></div>
+        <div class="peek" aria-hidden="true"><div class="peek-head">${jerryPeek()}</div></div>
+        <div class="call" aria-live="polite"><span>Jers!</span><small>Mama</small></div>
+        <button class="install-chip" data-act="install" hidden>Install app</button>
         <div class="portraits">
           <div class="portrait mama">${svgWrap(mamaFace())}</div>
           <div class="track-wrap"><div class="track"><i></i></div><div class="label">Reach Mama!</div></div>
@@ -98,12 +143,13 @@ export class Game {
       <div class="runner">${jerryRunning()}</div>
       <div class="banner"></div>
       <div class="modal" role="dialog" aria-modal="true"><div class="card"></div></div>
+      <div class="toast" role="status" aria-live="polite"></div>
     </div>`;
     const q = <T extends HTMLElement>(sel: string) => this.root.querySelector(sel) as T;
     this.$ = {
       balance: q('[data-el=balance]'), bet: q('[data-el=bet]'), win: q('.winbar'), spin: q('[data-act=spin]'),
       auto: q('[data-act=auto]'), turbo: q('[data-act=turbo]'), betDown: q('[data-act="bet-"]'), betUp: q('[data-act="bet+"]'),
-      bubble: q('.bubble'), mascot: q('.mascot'), modal: q('.modal'), runner: q('.runner'), banner: q('.banner'),
+      bubble: q('.bubble'), mascot: q('.mascot'), modal: q('.modal'), runner: q('.runner'), banner: q('.banner'), peek: q('.peek'), call: q('.call'),
       fbar: q('.feature-bar'), machine: q('.machine'), sound: q('[data-act=sound]'), track: q('.portraits .track i'),
       trackLabel: q('.portraits .label'),
     };
@@ -112,6 +158,7 @@ export class Game {
       const btn = (e.target as HTMLElement).closest('[data-act]') as HTMLElement | null;
       if (!btn || (btn as HTMLButtonElement).disabled) return;
       sound.unlock();
+      sound.primeSpeech();
       this.onAction(btn.dataset.act!);
     });
     window.addEventListener('keydown', (e) => {
@@ -134,6 +181,7 @@ export class Game {
       case 'auto': if (!this.busy) this.openAutoplay(); break;
       case 'info': if (!this.busy) this.openPaytable(); break;
       case 'sound': sound.setMuted(!sound.muted); this.renderSoundBtn(); break;
+      case 'install': void this.onInstall?.(); break;
     }
   }
 
@@ -180,9 +228,17 @@ export class Game {
     };
   }
 
-  private fillerInfo = (sym: number): CellInfo => {
-    if (sym === S.PLATE) { const v = rollPlateValue(rng); return { dish: dishFor(v), label: this.plateLabel(v) }; }
-    if (sym === S.FOOD) return { variant: Math.floor(rng() * 4) };
+  /** Passing strip symbols: a plate's value is tied to its strip position so it never flickers. */
+  private fillerInfo = (sym: number, idx: number): CellInfo => {
+    if (sym === S.PLATE) {
+      const h = hash(idx);
+      const total = PLATES.weights.reduce((a, b) => a + b, 0);
+      let r = h * total, k = 0;
+      while (k < PLATES.weights.length - 1 && (r -= PLATES.weights[k]) >= 0) k++;
+      const v = PLATES.values[k];
+      return { dish: dishFor(v), label: this.plateLabel(v) };
+    }
+    if (sym === S.FOOD) return { variant: idx % 4 };
     return {};
   };
 
@@ -216,25 +272,41 @@ export class Game {
 
     const result = this.nextRound();
     const info = this.baseInfo(result.plateValues);
-    await this.reels.spin(result.landedGrid, baseStrips, result.stops, info, this.fillerInfo,
-      (r) => {
+    // On a Lucky Run the reels keep spinning while the dog-park pack runs through.
+    let releaseHold = () => {};
+    const hold = result.lucky ? new Promise<void>((res) => { releaseHold = res; }) : undefined;
+    const spinning = this.reels.spin({
+      grid: result.landedGrid, strips: baseStrips, stops: result.stops, info, fillerInfo: this.fillerInfo, hold,
+      onStop: (r) => {
         sound.reelStop(r);
         for (let row = 0; row < ROWS; row++) {
-          const i = r * ROWS + row;
-          const sym = result.landedGrid[i];
-          if (sym === S.PAW || sym === S.PLATE) { this.reels.cell(i).classList.add('landed-special'); }
+          const sym = result.landedGrid[r * ROWS + row];
+          if (sym === S.PAW) sound.special();
         }
-        const reelSyms = result.landedGrid.slice(r * ROWS, r * ROWS + ROWS);
-        if (reelSyms.some((s) => s === S.PAW)) sound.special();
       },
-      () => sound.tease());
+      onTease: () => sound.tease(),
+    });
+    if (result.lucky) {
+      await wait(350);
+      await this.packRun(result.lucky.wildCells);
+      releaseHold();
+    }
+    await spinning;
     speed.hurry = false;
-    this.lastBaseGrid = result.landedGrid.slice();
+    for (let i = 0; i < CELLS; i++) {
+      const sym = result.landedGrid[i];
+      if (sym === S.PAW || sym === S.PLATE) this.reels.cell(i).classList.add('landed-special');
+    }
+    if (result.lucky) {
+      // The dropped wilds become part of the reels.
+      for (const c of result.lucky.wildCells) this.reels.setCell(c, S.WILD);
+      this.reels.fx.querySelectorAll('.wild-drop').forEach((n) => n.remove());
+    }
+    this.lastBaseGrid = result.grid.slice();
     this.lastPlateValues = result.plateValues.slice();
 
-    if (result.lucky) await this.luckyRun(result);
-
     if (result.baseWin > 0) await this.presentBaseWin(result, bet);
+    if (result.lucky) await this.jersPeek();
     const bonusTriggered = !!(result.walk || result.heart);
     if (bonusTriggered) {
       this.reels.clearWins();
@@ -262,6 +334,7 @@ export class Game {
     this.busy = false;
     speed.hurry = false;
     this.updateHud();
+    this.flushIdle();
 
     if (this.autoLeft > 0) {
       await sleep(speed.turbo ? 250 : 500);
@@ -341,26 +414,113 @@ export class Game {
     b.classList.remove('show');
   }
 
-  private async luckyRun(result: RoundResult) {
-    const lucky = result.lucky!;
-    void this.banner('LUCK HAS ARRIVED!<small>Jerry is dropping wilds</small>', 1600);
-    await wait(500);
-    // Fraction of the run at which Jerry is over each reel (the reel window sits in the middle of the screen).
-    const game = (this.root.querySelector('.game') as HTMLElement).getBoundingClientRect();
+  /**
+   * Luck has arrived: Jerry tears across the screen with a random pack from the dog park
+   * chasing him, dropping wilds onto the still-spinning reels as he passes.
+   */
+  private async packRun(wildCells: number[]) {
+    const game = this.root.querySelector('.game') as HTMLElement;
+    const g = game.getBoundingClientRect();
     const m = this.$.machine.getBoundingClientRect();
-    const rw = this.$.runner.getBoundingClientRect().width || game.width * 0.46;
-    const total = game.width + 10 + rw;
-    const events = lucky.wildCells.map((c) => {
-      const reel = Math.floor(c / ROWS);
-      const x = m.left - game.left + (reel + 0.5) * (m.width / 5);
-      const at = Math.min(0.98, Math.max(0, (x + rw * 0.2) / total));
-      return { at, fn: () => { this.reels.setCell(c, S.WILD, { cls: 'poof' }); sound.special(); } };
+    void this.banner('LUCK HAS ARRIVED!<small>Here comes the dog park!</small>', 1500);
+    const dogW = Math.min(150, g.width * 0.34);
+    const breeds = shuffle(BREEDS.slice()).slice(0, 3 + Math.floor(Math.random() * 3));
+    const pack = el('div', 'pack');
+    // Jerry leads; the pack trails behind him in a loose, bouncing bunch.
+    const gap = dogW * 0.62;
+    const packW = dogW * 1.1 + breeds.length * gap + dogW;
+    pack.style.width = `${packW}px`;
+    const jerry = el('div', 'pack-dog lead', jerryRunning());
+    jerry.style.width = `${dogW * 1.05}px`;
+    jerry.style.left = `${packW - dogW * 1.05}px`;
+    jerry.style.top = '0px';
+    pack.appendChild(jerry);
+    breeds.forEach((b, k) => {
+      const d = el('div', 'pack-dog', dogRunning(b));
+      const scale = 0.78 + Math.random() * 0.3;
+      d.style.width = `${dogW * scale}px`;
+      d.style.left = `${packW - dogW * 1.05 - (k + 1) * gap - Math.random() * gap * 0.35}px`;
+      d.style.top = `${(k % 2 ? -1 : 1) * (8 + Math.random() * 30)}px`;
+      d.style.zIndex = String(k % 2 ? 1 : 3);
+      d.style.setProperty('--gait', `${0.2 + Math.random() * 0.1}s`);
+      pack.appendChild(d);
     });
-    await this.runAcross(1700, events);
-    // Make sure every wild is placed (e.g. when hurried).
-    for (const c of lucky.wildCells) if (this.reels.grid[c] !== S.WILD) this.reels.setCell(c, S.WILD, { cls: 'poof' });
-    this.lastBaseGrid = result.grid.slice();
-    await wait(300);
+    const top = m.top - g.top + m.height * 0.42 - dogW * 0.35;
+    pack.style.top = `${top}px`;
+    game.appendChild(pack);
+    const from = -packW;
+    const to = g.width + 20;
+    const dur = speed.hurry ? 500 : speed.turbo ? 1700 : 2700;
+    sound.bark(0, 1); sound.bark(0.2, 1.05);
+    breeds.forEach((_, k) => { sound.bark(0.5 + k * 0.28 + Math.random() * 0.2, 0.62 + Math.random() * 0.5); });
+    const anim = pack.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], { duration: dur, easing: 'linear', fill: 'forwards' });
+    // Drop each wild when Jerry's head is over its reel.
+    const jerryCenter = packW - dogW * 0.45;
+    const timers = wildCells.map((c) => {
+      const reel = Math.floor(c / ROWS);
+      const x = m.left - g.left + (reel + 0.5) * (m.width / 5);
+      const at = Math.min(0.97, Math.max(0.02, (x - from - jerryCenter) / (to - from)));
+      return setTimeout(() => {
+        const p = Reels.slotPos(c);
+        const drop = el('div', 'slot wild-drop', wildSymbol());
+        drop.style.left = `${p.left}%`;
+        drop.style.top = `${p.top}%`;
+        this.reels.fx.appendChild(drop);
+        sound.special();
+      }, at * dur);
+    });
+    const dust = window.setInterval(() => {
+      const mtx = new DOMMatrix(getComputedStyle(pack).transform);
+      const d = el('div', 'dust');
+      d.style.left = `${mtx.m41 + Math.random() * packW * 0.8}px`;
+      d.style.top = `${top + dogW * 0.55 + Math.random() * 20}px`;
+      game.appendChild(d);
+      setTimeout(() => d.remove(), 650);
+    }, 70);
+    await anim.finished;
+    clearInterval(dust);
+    timers.forEach(clearTimeout);
+    // Any wild not yet dropped (when hurried) lands now.
+    for (const c of wildCells) {
+      const p = Reels.slotPos(c);
+      const exists = [...this.reels.fx.querySelectorAll<HTMLElement>('.wild-drop')].some((n) => n.style.left === `${p.left}%` && n.style.top === `${p.top}%`);
+      if (!exists) {
+        const drop = el('div', 'slot wild-drop', wildSymbol());
+        drop.style.left = `${p.left}%`; drop.style.top = `${p.top}%`;
+        this.reels.fx.appendChild(drop);
+      }
+    }
+    pack.remove();
+  }
+
+  /** Jerry pops his head up, Mama calls "Jers!" from offscreen, and he does his head tilt. */
+  private async jersPeek() {
+    const peek = this.$.peek;
+    const head = peek.querySelector('.peek-head') as HTMLElement;
+    const call = this.$.call;
+    this.$.mascot.classList.add('away');
+    this.$.bubble.classList.add('hide');
+    peek.classList.add('show');
+    const fast = speed.hurry ? 0.2 : speed.turbo ? 0.6 : 1;
+    await peek.animate([{ transform: 'translate(-50%, 92%)' }, { transform: 'translate(-50%, -26%)', offset: 0.75 }, { transform: 'translate(-50%, -18%)' }],
+      { duration: 480 * fast, easing: 'ease-out', fill: 'forwards' }).finished;
+    await sleep(220 * fast);
+    call.classList.add('show');
+    sound.call('Jers!');
+    await sleep(380 * fast);
+    // The signature head tilt: one way, hold, a little the other way, then back.
+    await head.animate([
+      { transform: 'rotate(0deg)' },
+      { transform: 'rotate(-19deg)', offset: 0.18 },
+      { transform: 'rotate(-17deg)', offset: 0.55 },
+      { transform: 'rotate(11deg)', offset: 0.72 },
+      { transform: 'rotate(9deg)', offset: 0.9 },
+      { transform: 'rotate(0deg)' },
+    ], { duration: 2000 * fast, easing: 'ease-in-out' }).finished;
+    call.classList.remove('show');
+    await peek.animate([{ transform: 'translate(-50%, -18%)' }, { transform: 'translate(-50%, 92%)' }], { duration: 380 * fast, easing: 'ease-in', fill: 'forwards' }).finished;
+    peek.classList.remove('show');
+    this.$.mascot.classList.remove('away');
   }
 
   private async victoryLap(text: string) {
@@ -426,7 +586,7 @@ export class Game {
       <div class="art">${wildSymbol()}</div>
       <h2>HUNGRY JERRY WALK</h2>
       <p><b>${walk.startSpins} free spins!</b></p>
-      <p>Jerry is a walking wild. Each spin he trots one square toward the nearest treat. Every treat he eats adds <b>+1</b> to his multiplier (up to x${WALK.maxMultiplier}). Squares he walks through turn wild.</p>
+      <p>Jerry is a walking wild. Each spin he trots up to ${WALK.maxSteps} squares toward the nearest treat. Every treat adds <b>+1, +2 or +3</b> to his appetite multiplier (up to x${WALK.maxMultiplier}), and it multiplies <b>every</b> win. Squares he walks through turn wild.</p>
       <button class="btn" data-close>Let’s eat!</button>`, undefined, this.autoLeft > 0 ? 2500 : 0);
 
     const game = this.root.querySelector('.game') as HTMLElement;
@@ -436,7 +596,7 @@ export class Game {
     let treats = 0;
     this.featureBar([
       { k: 'Free spin', v: `0 / ${walk.startSpins}`, id: 'spin' },
-      { k: 'Multiplier', v: 'x1', id: 'mult' },
+      { k: 'Appetite', v: 'x1', id: 'mult' },
       { k: 'Bonus win', v: fmt(0), id: 'win' },
     ]);
     this.setWinbar('Jerry is hungry...');
@@ -466,7 +626,7 @@ export class Game {
       this.reels.clearWins();
       const info = (i: number, sym: number): CellInfo => (sym === S.FOOD ? { variant: (i + k) % 4 } : {});
       sound.spinStart();
-      await this.reels.spin(s.grid, walkStrips, s.stops, info, this.fillerInfo, (r) => sound.reelStop(r), () => {});
+      await this.reels.spin({ grid: s.grid, strips: walkStrips, stops: s.stops, info, fillerInfo: this.fillerInfo, onStop: (r) => sound.reelStop(r), onTease: () => {} });
       speed.hurry = false;
       await wait(250);
 
@@ -478,11 +638,13 @@ export class Game {
         fx.appendChild(crumb);
         this.reels.setCell(c, S.WILD, { cls: 'poof' });
       }
-      if (s.to !== s.from) {
+      // One hop per square he trots.
+      const before = s.multiplier - (s.ate ? s.boost : 0);
+      for (const cell of [...s.path.slice(1), ...(s.to !== s.from ? [s.to] : [])]) {
         sound.step();
         token.classList.remove('hop'); void token.offsetWidth; token.classList.add('hop');
-        place(s.to, s.ate ? s.multiplier - 1 || 1 : s.multiplier);
-        await wait(480);
+        place(cell, before);
+        await wait(460);
       }
       if (s.ate) {
         treats++;
@@ -490,8 +652,9 @@ export class Game {
         token.classList.remove('hop', 'munch'); void token.offsetWidth; token.classList.add('munch');
         await wait(360);
         place(s.to, s.multiplier);
-        this.floatText(s.to, `x${s.multiplier}`);
+        this.floatText(s.to, s.boost > 1 ? `+${s.boost}! x${s.multiplier}` : `x${s.multiplier}`);
         this.fb('mult', `x${s.multiplier}`, true);
+        if (s.boost >= 3) { sound.win('medium'); this.setWinbar('A whole steak! +3'); }
       }
       // The square under Jerry is his wild.
       this.reels.setCell(s.to, -1);
@@ -521,14 +684,14 @@ export class Game {
     sound.stopMusic();
     this.reels.clearWins();
     const final = cents(walk.total * bet);
-    const toppedUp = walk.rawTotal < LIMITS.bonusFloor;
+    const toppedUp = walk.rawTotal < LIMITS.walkFloor;
     const capped = walk.rawTotal > LIMITS.bonusCap;
     await this.modal(`
       <div class="art">${svgWrap(jerryFace('happy'))}</div>
       <h2>JERRY IS STUFFED!</h2>
       <p>He ate <b>${treats}</b> treat${treats === 1 ? '' : 's'} and reached <b>x${walk.spins[walk.spins.length - 1].multiplier}</b>.</p>
       <div class="bigwin" data-c>0.00</div>
-      ${toppedUp ? `<p>Mama topped it up to the ${LIMITS.bonusFloor}x minimum!</p>` : ''}
+      ${toppedUp ? `<p>Mama topped it up to the ${LIMITS.walkFloor}x minimum!</p>` : ''}
       ${capped ? `<p>Bonus maximum of ${LIMITS.bonusCap}x reached!</p>` : ''}
       <button class="btn" data-close>Collect</button>`,
       async (card) => { sound.win('big'); await countUp(card.querySelector('[data-c]') as HTMLElement, 0, final, 1500, fmt, () => sound.tick()); },
@@ -567,12 +730,26 @@ export class Game {
     }
   }
 
+  /** A spinning strip of hearts, plates and blanks for one Heart Link square. */
+  private miniReel(): string {
+    const tiles = shuffle([oohLaLaHeart(true), cachedArt(S.PLATE, { dish: dishFor(PLATES.values[Math.floor(Math.random() * PLATES.values.length)]) }), '', oohLaLaHeart(true), '', cachedArt(S.PLATE, { dish: 'burger' })]);
+    const html = tiles.map((t) => `<div>${t}</div>`).join('');
+    return `<div class="mini" style="animation-delay:-${(Math.random() * 0.4).toFixed(2)}s">${html}${html}</div>`;
+  }
+
+  /** Draw one Heart Link square in its settled state. */
+  private setHeartCell(i: number, types: number[], values: number[], cls = '') {
+    const c = this.hlCell(types, values, i, cls);
+    this.reels.setCell(i, c.sym, c);
+    if (types[i] === HL_HEART) this.reels.cell(i).insertAdjacentHTML('afterbegin', oohLaLaHeart(true));
+  }
+
   private async heartBonus(heart: HeartResult, bet: number): Promise<number> {
     await this.modal(`
       <div class="art pair"><div>${svgWrap(mamaFace())}</div><div>${svgWrap(jerryFace('happy'))}</div></div>
       <h2>HEART LINK</h2>
       <p><b>Help Jerry reach Mama!</b></p>
-      <p>Food plates and Ooh La La hearts stick. You have ${HEART.respins} respins, and anything new resets them. Connect Mama’s side (left) to Jerry’s side (right) with touching tiles and every plate on the chain pays <b>double</b>.</p>
+      <p>Food plates and Ooh La La hearts stick. You have ${HEART.respins} respins, and anything new resets them. Connect Mama’s side (left) to Jerry’s side (right) with touching tiles and every plate on the chain pays <b>x${HEART.linkMultiplier}</b>.</p>
       <button class="btn" data-close>Go find Mama!</button>`, undefined, this.autoLeft > 0 ? 2500 : 0);
 
     const game = this.root.querySelector('.game') as HTMLElement;
@@ -598,17 +775,25 @@ export class Game {
 
     for (const step of heart.steps) {
       speed.hurry = false;
-      this.renderHeartBoard(types, values, linked, new Set(), true);
+      // Every empty square spins on its own, then they stop one by one in random order.
+      const empties = [...Array(CELLS).keys()].filter((i) => types[i] === HL_EMPTY);
+      for (const i of empties) {
+        const cell = this.reels.cell(i);
+        cell.className = 'cell hl-empty hl-spin';
+        cell.innerHTML = this.miniReel();
+      }
       sound.spinStart();
-      await wait(800);
-      const fresh = new Set<number>();
-      for (const l of step.landed) {
-        types[l.cell] = l.type; values[l.cell] = l.value; fresh.add(l.cell);
+      await wait(550);
+      const landedAt = new Map(step.landed.map((l) => [l.cell, l]));
+      for (const i of shuffle(empties)) {
+        await wait(45 + Math.random() * 85);
+        const l = landedAt.get(i);
+        if (l) { types[i] = l.type; values[i] = l.value; }
+        this.setHeartCell(i, types, values, l ? 'hl-new' : 'hl-stop');
+        if (l) { if (l.type === HL_PLATE) sound.plate(); else sound.heart(); } else sound.tick();
       }
       linked = new Set(step.linked);
-      this.renderHeartBoard(types, values, linked, fresh);
-      if (step.landed.some((l) => l.type === HL_PLATE)) sound.plate();
-      if (step.landed.some((l) => l.type === HL_HEART)) sound.heart();
+      for (let i = 0; i < CELLS; i++) this.reels.cell(i).classList.toggle('hl-linked', linked.has(i));
       this.fb('rs', hearts(step.respinsLeft), step.landed.length > 0);
       this.fb('sum', fmt(plateSum() * bet), step.landed.some((l) => l.type === HL_PLATE));
       const filledCount = types.filter((t) => t !== HL_EMPTY).length;
@@ -617,10 +802,10 @@ export class Game {
         wasLinked = true;
         game.classList.add('linked');
         this.$.trackLabel.textContent = 'Together!';
-        this.fb('link', 'x2 ON', true);
+        this.fb('link', `x${HEART.linkMultiplier} ON`, true);
         sound.link();
         this.confetti(20);
-        await this.banner('LINKED!<small>Plates on the chain pay double</small>', 1400);
+        await this.banner(`LINKED!<small>Plates on the chain pay x${HEART.linkMultiplier}</small>`, 1400);
       } else {
         this.setWinbar(step.landed.length ? (step.landed.length > 1 ? 'More love is landing!' : 'Something landed!') : `Respins left: ${step.respinsLeft}`);
         await wait(500);
@@ -641,7 +826,7 @@ export class Game {
       const m = linkedFinal.has(i) ? HEART.linkMultiplier : 1;
       const v = values[i] * m * bet;
       this.reels.cell(i).classList.add('win');
-      this.floatText(i, m > 1 ? `x2 ${fmt(v)}` : fmt(v));
+      this.floatText(i, m > 1 ? `x${m} ${fmt(v)}` : fmt(v));
       sound.plate();
       const before = running;
       running += v;
@@ -649,14 +834,14 @@ export class Game {
       await wait(120);
     }
     const final = cents(heart.total * bet);
-    const toppedUp = heart.rawTotal < LIMITS.bonusFloor;
+    const toppedUp = heart.rawTotal < LIMITS.heartFloor;
     await wait(400);
     await this.modal(`
       <div class="art pair"><div>${svgWrap(mamaFace())}</div><div>${svgWrap(jerryFace('happy'))}</div></div>
       <h2>${linkedFinal.size ? 'REUNITED!' : 'DINNER IS SERVED!'}</h2>
-      <p>${linkedFinal.size ? 'Jerry made it to Mama. Plates on the chain paid double!' : 'Jerry didn’t quite reach Mama this time, but dinner still pays.'}</p>
+      <p>${linkedFinal.size ? `Jerry made it to Mama. Plates on the chain paid x${HEART.linkMultiplier}!` : 'Jerry didn’t quite reach Mama this time, but dinner still pays.'}</p>
       <div class="bigwin" data-c>0.00</div>
-      ${toppedUp ? `<p>Mama topped it up to the ${LIMITS.bonusFloor}x minimum!</p>` : ''}
+      ${toppedUp ? `<p>Mama topped it up to the ${LIMITS.heartFloor}x minimum!</p>` : ''}
       <button class="btn" data-close>Collect</button>`,
       async (card) => { sound.win('big'); await countUp(card.querySelector('[data-c]') as HTMLElement, 0, final, 1500, fmt, () => sound.tick()); },
       this.autoLeft > 0 ? 3000 : 0);
@@ -685,6 +870,7 @@ export class Game {
         modal.classList.remove('open');
         card.removeEventListener('click', onClick);
         resolve(val);
+        setTimeout(() => this.flushIdle(), 0);
       };
       const onClick = (e: Event) => {
         const b = (e.target as HTMLElement).closest('[data-close]') as HTMLElement | null;
@@ -731,7 +917,7 @@ export class Game {
       </div>
       <div class="rules">
         <h3>Wild Jerry</h3>
-        <div class="pay-item"><div class="pi-art">${cachedArt(S.WILD)}</div><div class="pi-pays">Jerry in his red sequin vest lands on reels 2, 3 and 4 and stands in for every symbol except paws and plates.</div></div>
+        <div class="pay-item"><div class="pi-art">${cachedArt(S.WILD)}</div><div class="pi-pays">Jerry in his red vest lands on reels 2, 3 and 4 and stands in for every symbol except paws and plates.</div></div>
         <h3>1024 ways</h3>
         <ul><li>Match symbols on neighbouring reels from the left, in any row. 3, 4 or 5 reels pay.</li>
         <li>Every combination pays: two matching symbols on reel 2 doubles the ways.</li></ul>
@@ -739,17 +925,18 @@ export class Game {
         <ul><li>On some spins Jerry dashes across the reels and drops 1–3 wilds. When he shows up, the spin always pays at least your bet.</li></ul>
         <h3>Hungry Jerry Walk</h3>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.PAW)}</div><div class="pi-pays">${TRIGGERS.walkPaws}, 4 or 5 paws anywhere give ${WALK.spinsForPaws[3]}, ${WALK.spinsForPaws[4]} or ${WALK.spinsForPaws[5]} free spins.</div></div>
-        <ul><li>Jerry is a walking wild. Each spin he trots one square toward the nearest treat.</li>
-        <li>Each treat he eats adds +1 to his multiplier, up to x${WALK.maxMultiplier}. His multiplier applies to every win he is part of.</li>
+        <ul><li>Jerry is a walking wild. Each spin he trots up to ${WALK.maxSteps} squares toward the nearest treat.</li>
+        <li>Each treat he eats adds +1, +2 or +3 to his appetite multiplier, up to x${WALK.maxMultiplier}. The multiplier applies to every win in the bonus and never resets.</li>
+        <li>This bonus swings: some Walks pay as little as ${LIMITS.walkFloor}x, a hungry Jerry can reach ${LIMITS.bonusCap}x.</li>
         <li>Squares he walks through become wild for that spin.</li>
         <li>${WALK.retriggerPaws} or more paws during the bonus add ${WALK.retriggerSpins} more spins.</li></ul>
         <h3>Heart Link</h3>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.PLATE, { dish: 'burger' })}</div><div class="pi-pays">${TRIGGERS.heartPlates} or more food plates anywhere start Heart Link. Plates show their value: ${plateList}.</div></div>
         <ul><li>Plates and Ooh La La hearts stick. You get ${HEART.respins} respins, and anything new resets them.</li>
-        <li>Mama waits on the left, Jerry on the right. A chain of touching tiles from reel 1 to reel 5 links them, and every plate on that chain pays double.</li>
+        <li>Mama waits on the left, Jerry on the right. A chain of touching tiles from reel 1 to reel 5 links them, and every plate on that chain pays x${HEART.linkMultiplier}.</li>
         <li>At the end, every plate pays.</li></ul>
         <h3>Limits</h3>
-        <ul><li>Every bonus pays at least ${LIMITS.bonusFloor}x and at most ${LIMITS.bonusCap}x your bet.</li>
+        <ul><li>Hungry Jerry Walk pays at least ${LIMITS.walkFloor}x and Heart Link at least ${LIMITS.heartFloor}x your bet. Both pay at most ${LIMITS.bonusCap}x.</li>
         <li>No single spin pays more than ${LIMITS.roundCap}x your bet, bonuses included.</li>
         <li>Return to player: <b>95.0%</b> (verified over 10 million simulated spins).</li></ul>
       </div>
@@ -760,6 +947,18 @@ export class Game {
 
 function svgWrap(inner: string): string {
   return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+}
+
+function shuffle<T>(arr: T[]): T[] {
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  return arr;
+}
+
+/** Stable pseudo-random number in [0, 1) for an integer. */
+function hash(n: number): number {
+  let x = (n * 2654435761) >>> 0;
+  x ^= x >>> 16; x = Math.imul(x, 2246822507) >>> 0; x ^= x >>> 13;
+  return (x >>> 0) / 4294967296;
 }
 
 function pick<T>(arr: readonly T[]): T {
