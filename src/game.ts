@@ -320,7 +320,7 @@ export class Game {
   };
 
   private idleGrid() {
-    const g = [S.JERRY, S.BONE, S.BALL, S.MAMA, S.BOWL, S.WILD, S.OOH, S.LEASH, S.VEST, S.PAW, S.HYDRANT, S.BONE, S.BALL, S.MAMA, S.WILD, S.BOWL, S.LEASH, S.OOH, S.JERRY, S.HYDRANT];
+    const g = [S.JERRY, S.BONE, S.BALL, S.MAMA, S.BOWL, S.HYDRANT, S.OOH, S.LEASH, S.VEST, S.PAW, S.HYDRANT, S.BONE, S.BALL, S.MAMA, S.BONE, S.BOWL, S.LEASH, S.OOH, S.JERRY, S.HYDRANT];
     this.lastBaseGrid = g;
     this.lastPlateValues = [];
     this.reels.render(g);
@@ -1154,7 +1154,7 @@ export class Game {
       </div>
       <div class="rules">
         <h3>Wild Jerry</h3>
-        <div class="pay-item"><div class="pi-art">${cachedArt(S.WILD)}</div><div class="pi-pays">Jerry in his red vest lands on reels 2, 3 and 4 and stands in for every symbol except paws and plates.</div></div>
+        <div class="pay-item"><div class="pi-art">${cachedArt(S.WILD)}</div><div class="pi-pays">Jerry in his red vest stands in for every symbol except paws and plates. He never lands on the reels in regular spins: he only appears in features (dropped by the Lucky Run, walking in Hungry Jerry Walk, and filling reel 1 in Heart Link).</div></div>
         <h3>1024 ways</h3>
         <ul><li>Match symbols on neighbouring reels from the left, in any row. 3, 4 or 5 reels pay.</li>
         <li>Every combination pays: two matching symbols on reel 2 doubles the ways.</li></ul>

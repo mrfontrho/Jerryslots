@@ -11,7 +11,7 @@ It's a mobile-first installable web app (PWA). Open it on a phone and use **Add 
 
 - **5 reels × 4 rows, 1024 ways.** Matching symbols on neighbouring reels from the left pay, in any row.
 - **Premium symbols:** Jerry, Mama, Jerry's red harness vest, the Ooh La La heart. **Low symbols:** bone, tennis ball, food bowl, leash, hydrant.
-- **Wild:** Jerry wearing his red vest (reels 2–4).
+- **Wild:** Jerry wearing his red vest. There are **no wilds in regular spins**; he only appears in features: dropped by the Lucky Run, walking in the Hungry Jerry Walk, and filling reel 1 in Heart Link.
 - **Luck has arrived!** Now and then, while the reels are still spinning, Jerry tears across the screen with a random pack from the dog park chasing him (golden retriever, dalmatian, black lab, corgi, husky, poodle, beagle). He drops 1–3 wilds onto the spinning reels, the reels stop under them, and the spin always pays at least the bet. Then he pops his head up over the reels, Mama calls **"Jers!"** from offscreen, and he does his signature head tilt.
 
 ### Bonus 1: Hungry Jerry Walk (3+ paws), the volatile one
@@ -25,12 +25,12 @@ Three pots show at the top of the screen, scaled to your bet. Every spin adds a 
 
 | Jackpot | Seed | Cap | Won about | Average win |
 |---|---|---|---|---|
-| Mini | 10x | 30x | 1 in 1,440 spins | 16x |
-| Minor | 25x | 75x | 1 in 4,450 spins | 38x |
-| Major | 100x | 250x | 1 in 17,400 spins | 149x |
+| Mini | 10x | 30x | 1 in 1,740 spins | 17x |
+| Minor | 25x | 75x | 1 in 5,400 spins | 40x |
+| Major | 100x | 250x | 1 in 20,700 spins | 156x |
 
 ### Buy a bonus
-The **BUY** button skips the wait: pick the Hungry Jerry Walk (**32.8x** bet, a spin that lands 3 paws and 6 free spins) or Heart Link (**37.8x** bet, a spin that lands 6+ plates; its price includes its share of the jackpots). Prices are the measured average payout of that spin divided by 95%, so a buy returns the same 95% as regular play (simulated: 95.0% and 94.9%).
+The **BUY** button skips the wait: pick the Hungry Jerry Walk (**39.3x** bet, a spin that lands 3 paws and 6 free spins) or Heart Link (**38.2x** bet, a spin that lands 6+ plates; its price includes its share of the jackpots). Prices are the measured average payout of that spin divided by 95%, so a buy returns the same 95% as regular play (simulated: 95.1% and 95.0%).
 
 ### Out of credits
 When the balance can't cover the smallest bet, Mama pays Jerry's bills: she slides in, money rains down, and the balance resets to 1,000. If you can't afford your current bet, the bet steps down automatically.
@@ -45,14 +45,14 @@ All numbers are multiples of the bet. Full details are in [`docs/MATH_REPORT.md`
 | | Target | Result |
 |---|---|---|
 | RTP | 95% | **95.01%** (±0.41%) |
-| Hit frequency | ~25% | 23.9% |
-| Any bonus | every 50–150 spins | 1 in 66 (median gap 45 spins) |
-| Hungry Jerry Walk | volatile | no minimum, median 20x, 1 in 100 over 220x, 250x cap |
+| Hit frequency | ~25% | 25.2% |
+| Any bonus | about 1 in 75 | 1 in 75 (Walk 1 in 126, Heart Link 1 in 188) |
+| Hungry Jerry Walk | volatile | no minimum, median 26x, 1 in 100 over 240x, 250x cap |
 | Heart Link | Jerry runs to Mama | 15x minimum, median 21x, ~1 in 4 reach Mama, 1 in 100 over 200x |
-| Bonus buy | 95% | Walk 32.8x (95.0%), Heart Link 37.8x (94.9%) |
+| Bonus buy | 95% | Walk 39.3x (95.1%), Heart Link 38.2x (95.0%) |
 | Max win per spin | no huge jackpot | 300x cap (jackpots paid on top; Major tops out at 250x), no Grand |
 
-RTP split: base game 38.4%, Lucky Run 4.8%, Hungry Jerry Walk 28.9%, Heart Link 20.2%, jackpots 2.8%.
+RTP split: base game 41.5%, Lucky Run 3.7%, Hungry Jerry Walk 30.6%, Heart Link 16.8%, jackpots 2.4%.
 
 All tuning lives in [`src/math/config.ts`](src/math/config.ts). After changing it:
 

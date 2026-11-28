@@ -9,32 +9,32 @@ import type { StripSpec } from './strips';
 
 /** Pay per way, as a multiple of total bet, for 3/4/5 of a kind. */
 export const PAYTABLE: Record<number, [number, number, number]> = {
-  [S.JERRY]: [0.4, 1.5, 5],
-  [S.MAMA]: [0.3, 1.2, 4],
-  [S.VEST]: [0.25, 0.8, 2.5],
-  [S.OOH]: [0.2, 0.6, 2],
-  [S.BONE]: [0.08, 0.25, 0.6],
-  [S.BALL]: [0.08, 0.25, 0.6],
-  [S.BOWL]: [0.06, 0.2, 0.5],
-  [S.LEASH]: [0.06, 0.2, 0.5],
-  [S.HYDRANT]: [0.04, 0.15, 0.4],
+  [S.JERRY]: [0.8, 3, 10],
+  [S.MAMA]: [0.6, 2.4, 8],
+  [S.VEST]: [0.5, 1.6, 5],
+  [S.OOH]: [0.4, 1.2, 4],
+  [S.BONE]: [0.16, 0.5, 1.2],
+  [S.BALL]: [0.16, 0.5, 1.2],
+  [S.BOWL]: [0.12, 0.4, 1],
+  [S.LEASH]: [0.12, 0.4, 1],
+  [S.HYDRANT]: [0.08, 0.3, 0.8],
 };
 
 /** Ordinary symbols shared by every base reel. */
-const BASE_SYMBOLS = { [S.JERRY]: 4, [S.MAMA]: 4, [S.VEST]: 5, [S.OOH]: 5, [S.BONE]: 9, [S.BALL]: 9, [S.BOWL]: 10, [S.LEASH]: 10, [S.HYDRANT]: 11 };
+const BASE_SYMBOLS = { [S.JERRY]: 4, [S.MAMA]: 4, [S.VEST]: 5, [S.OOH]: 5, [S.BONE]: 10, [S.BALL]: 10, [S.BOWL]: 11, [S.LEASH]: 11, [S.HYDRANT]: 12 };
 
 const baseReel = (wild: number, paw: number, plate: number, platePairs: number): StripSpec => ({
   counts: { ...BASE_SYMBOLS, [S.WILD]: wild, [S.PAW]: paw, [S.PLATE]: plate },
   platePairs,
-  stack: 3,
+  stack: 2,
 });
 
-/** Base-game reel strips, reel 1..5: (wilds, paws, plates, plate pairs). Wilds only on reels 2-4. */
+/** Base-game reel strips, reel 1..5: (wilds, paws, plates, plate pairs). No wilds in regular spins: wilds only come from features. */
 export const BASE_STRIPS: StripSpec[] = [
   baseReel(0, 2, 8, 1),
-  baseReel(3, 2, 8, 1),
-  baseReel(2, 2, 8, 1),
-  baseReel(3, 2, 8, 1),
+  baseReel(0, 2, 8, 1),
+  baseReel(0, 2, 8, 1),
+  baseReel(0, 2, 8, 1),
   baseReel(0, 2, 8, 1),
 ];
 
@@ -66,7 +66,7 @@ export const WALK = {
   // Each spin Jerry wanders 0, 1 or 2 squares at random; every square he leaves becomes a
   // sticky wild for the rest of the bonus. A treat right next to him gets eaten.
   stepCounts: [0, 1, 2],
-  stepWeights: [68, 25, 7],
+  stepWeights: [81, 15, 4],
   treatBoosts: [1, 2, 3], // multiplier gained per treat eaten...
   treatWeights: [55, 28, 17], // ...and how likely each one is
 };
@@ -82,7 +82,7 @@ export const HEART = {
 };
 
 export const LUCKY = {
-  chance: 1 / 53, // base-game spins where Jerry dashes across
+  chance: 1 / 85, // base-game spins where Jerry dashes across
   wildCounts: [1, 2, 3],
   wildWeights: [45, 40, 15],
   placementTries: 30,
@@ -117,8 +117,8 @@ export const LIMITS = {
  * a spin divided by the 95% RTP target. `npm run sim` re-measures them.
  */
 export const BUY = {
-  walk: 32.8,
-  heart: 37.8,
+  walk: 39.3,
+  heart: 38.2,
 };
 
 /** Free-play bet steps in credits. */

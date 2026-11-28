@@ -17,7 +17,7 @@ const catalog: { group: string; items: Item[] }[] = [
   {
     group: 'Base game reels',
     items: [
-      { n: 1, name: 'Wild Jerry', art: P.wildOptA(), status: 'new', note: 'Reels 2–4, substitutes for everything except paws and plates' },
+      { n: 1, name: 'Wild Jerry', art: P.wildOptA(), status: 'new', note: 'Only in features (Lucky Run, Walk, Heart Link), never on regular spins; substitutes for everything except paws and plates' },
       { n: 2, name: 'Jerry', art: P.jerryOptA(), status: 'new', note: 'Top-paying symbol', tile: 'jerry' },
       { n: 3, name: 'Mama', art: P.mamaOptA(), status: 'new', note: 'Second-highest symbol', tile: 'mama' },
       { n: 4, name: 'Red Vest', art: P.vest3D(), status: 'new', note: 'Premium symbol', tile: 'vest' },

@@ -69,7 +69,7 @@ export function buildStrip(spec: StripSpec, seed: number): number[] {
   return strip;
 }
 
-/** Shuffle in place, keeping copies of a symbol together in stacks of 1..maxStack. */
+/** Shuffle in place, keeping copies of a symbol together in runs of 1..maxStack (random length). */
 function shuffleInStacks(fillers: number[], maxStack: number, rng: () => number) {
   const counts = new Map<number, number>();
   for (const f of fillers) counts.set(f, (counts.get(f) ?? 0) + 1);
@@ -77,7 +77,7 @@ function shuffleInStacks(fillers: number[], maxStack: number, rng: () => number)
   for (const [sym, n] of counts) {
     let left = n;
     while (left > 0) {
-      const size = Math.min(left, maxStack > 1 ? 2 + randInt(rng, maxStack - 1) : 1);
+      const size = Math.min(left, maxStack > 1 ? 1 + randInt(rng, maxStack) : 1);
       runs.push(new Array(size).fill(sym));
       left -= size;
     }
