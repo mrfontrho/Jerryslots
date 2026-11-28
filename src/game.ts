@@ -402,11 +402,14 @@ export class Game {
     if (luckStyle) {
       await wait(350);
       const cells = result.lucky?.wildCells ?? [];
-      // The whole show plays out (and clears away) while the reels keep spinning.
+      // The whole show plays out (and clears away) while the reels keep spinning, with the
+      // reel box glowing until it's done.
+      this.$.machine.classList.add('lucky-glow');
       if (luckStyle === 'jerry') {
         await this.packRun(cells);
         if (result.lucky) await this.jersPeek();
       } else await this.mamaPop(cells);
+      this.$.machine.classList.remove('lucky-glow');
       releaseHold();
     }
     await spinning;
@@ -490,7 +493,7 @@ export class Game {
     if (want === 'luckmama' || want === 'luckjerry') { this.forcedLuck = want === 'luckmama' ? 'mama' : 'jerry'; want = 'lucky'; }
     if (want === 'mamabonus') { this.forcedLuck = 'mama'; want = 'heart'; }
     const ok = (r: RoundResult) =>
-      want === 'walk' ? !!r.walk : want === 'jerry' ? !!r.walk && r.walk.spins.some((w) => w.jerryWilds.length > 0) : want === 'heart' ? !!r.heart && !r.walk : want === 'mama' ? !!r.heart && !r.walk && r.heart.mamaCount >= 2 : want === 'jackpot' ? !!r.heart && !r.walk && r.heart.wonJackpots.length > 0 : want === 'love' ? !!r.heart && !r.walk && r.heart.total > 100 : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : true;
+      want === 'walk' ? !!r.walk : want === 'jerry' ? !!r.walk && r.walk.spins.some((w) => w.jerryWilds.length > 0) : want === 'heart' ? !!r.heart && !r.walk : want === 'mama' ? !!r.heart && !r.walk && r.heart.mamaCount >= 2 : want === 'jackpot' ? !!r.heart && !r.walk && r.heart.wonJackpots.length > 0 : want === 'love' ? !!r.heart && !r.walk && r.heart.total >= 100 && r.heart.total < 130 : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : true;
     for (let i = 0; i < 2_000_000; i++) { const r = playRound(rng); if (ok(r)) return r; }
     return playRound(rng);
   }
@@ -558,11 +561,19 @@ export class Game {
    * Luck has arrived: Jerry tears across the screen with a random pack from the dog park
    * chasing him, dropping wilds onto the still-spinning reels as he passes.
    */
+  /** A teaser for the luck show: never names it, just says something good is about to happen. */
+  private luckTeaser(who: 'jerry' | 'mama'): string {
+    const lines = who === 'jerry'
+      ? ['SOMETHING GOOD IS COMING!<small>The dog park is on the move...</small>', 'OOH, WHAT\u2019S THIS?<small>Here comes the whole pack!</small>', 'GET READY!<small>Jerry\u2019s up to something!</small>']
+      : ['SOMETHING GOOD IS COMING!<small>Mama\u2019s on her way...</small>', 'OOH, WHAT\u2019S THIS?<small>Mama\u2019s got a feeling...</small>', 'GET READY!<small>Mama\u2019s got a surprise!</small>'];
+    return pick(lines);
+  }
+
   private async packRun(wildCells: number[]) {
     const game = this.root.querySelector('.game') as HTMLElement;
     const g = game.getBoundingClientRect();
     const m = this.$.machine.getBoundingClientRect();
-    const bannerDone = this.banner('LUCK HAS ARRIVED!<small>Here comes the dog park!</small>', 1500);
+    const bannerDone = this.banner(this.luckTeaser('jerry'), 1500);
     const dogW = Math.min(150, g.width * 0.34);
     const breeds = shuffle(BREEDS.slice()).slice(0, 3 + Math.floor(Math.random() * 3));
     const pack = el('div', 'pack');
@@ -654,7 +665,7 @@ export class Game {
     const g = game.getBoundingClientRect();
     const m = this.$.machine.getBoundingClientRect();
     // The banner first, then Mama pops up where it was.
-    await this.banner('LUCK HAS ARRIVED!<small>Mama\u2019s here!</small>', 1200);
+    await this.banner(this.luckTeaser('mama'), 1200);
     const pop = el('div', 'mama-pop', `<div class="say">Where\u2019s my poodle at?</div><div class="face">${svgWrap(mamaFace())}</div>`);
     pop.style.left = `${m.left - g.left + m.width / 2}px`;
     pop.style.top = `${m.top - g.top + m.height * 0.56}px`;
@@ -697,8 +708,9 @@ export class Game {
     await peek.animate([{ transform: 'translate(-50%, 92%)' }, { transform: 'translate(-50%, -26%)', offset: 0.75 }, { transform: 'translate(-50%, -18%)' }],
       { duration: 480 * fast, easing: 'ease-out', fill: 'forwards' }).finished;
     await sleep(220 * fast);
+    (call.querySelector('span') as HTMLElement).textContent = 'Jerry with a vest!';
     call.classList.add('show');
-    sound.call('Jers!');
+    sound.call('Jerry with a vest!');
     await sleep(380 * fast);
     // The signature head tilt: one way, hold, a little the other way, then back.
     await head.animate([
@@ -1075,7 +1087,7 @@ export class Game {
     const toppedUp = heart.rawTotal < LIMITS.heartFloor;
     const capped = heart.rawTotal > LIMITS.bonusCap;
     await wait(500);
-    const bigLove = heart.total > 100;
+    const bigLove = heart.total >= 100;
     await this.modal(`
       <div class="art pair${bigLove ? ' love' : ''}"><div>${svgWrap(jerryFace('happy'))}</div><div>${svgWrap(mamaFace())}</div></div>
       ${bigLove ? '<div class="love-say">Mama loves you very much</div>' : ''}
@@ -1292,9 +1304,9 @@ export class Game {
         <h3>1024 ways</h3>
         <ul><li>Match symbols on neighbouring reels from the left, in any row. 3, 4 or 5 reels pay.</li>
         <li>Every combination pays: two matching symbols on reel 2 doubles the ways.</li></ul>
-        <h3>Luck has arrived!</h3>
+        <h3>Lucky moments</h3>
         <ul><li>On some spins Jerry dashes across the reels with the dog-park pack, or Mama pops up in the middle of the reels asking \u201cWhere\u2019s my poodle at?\u201d. Either way, 1–3 wilds drop onto the reels and the spin always pays at least your bet.</li>
-        <li>About 1 in 3 bonuses also arrive with Luck has arrived!</li></ul>
+        <li>About 1 in 3 bonuses also arrive with one of these lucky moments.</li></ul>
         <h3>Doggy Park</h3>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.PAW)}</div><div class="pi-pays">${TRIGGERS.walkPaws}, 4 or 5 paws anywhere give ${WALK.spinsForPaws[3]}, ${WALK.spinsForPaws[4]} or ${WALK.spinsForPaws[5]} free spins.</div></div>
         <ul><li>Jerry is off the leash and roams the dog park as a wild. Each spin he can romp up to 2 spaces in a random direction (some spins he stays put).</li>
