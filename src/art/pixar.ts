@@ -732,7 +732,7 @@ export function wildBadge(mult?: number): string {
   return wildOptA().replace(/<\/svg>$/, `${badge}</svg>`);
 }
 
-/** Jerry sitting tall in a gold card: the wild filling reel 1 in Heart Link. viewBox 0 0 200 800. */
+/** Jerry sitting tall in a gold card, labelled JERRY, filling reel 1 in Heart Link. viewBox 0 0 200 800. */
 export function jerryTallPx(): string {
   return svg(`
     <rect x="6" y="6" width="188" height="788" rx="26" fill="url(#pxGold)" stroke="#a65f00" stroke-width="8"/>
@@ -740,7 +740,7 @@ export function jerryTallPx(): string {
     <g fill="#fff" opacity=".9"><path d="M40 90 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z"/><path d="M156 160 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/><path d="M50 620 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/></g>
     <g transform="translate(-50 150) scale(1.25)">${jerrySittingArt('joy')}</g>
     <path d="M14 680 L186 680 L176 708 L186 736 L14 736 L24 708Z" fill="url(#pxGoldBar)" stroke="#9a5b00" stroke-width="4"/>
-    <text x="100" y="721" text-anchor="middle" font-size="38" font-weight="900" fill="#7a2a00" letter-spacing="4" font-family="var(--font-display, Fredoka), sans-serif">WILD</text>`, '0 0 200 800', 'jerry-tall');
+    <text x="100" y="721" text-anchor="middle" font-size="38" font-weight="900" fill="#7a2a00" letter-spacing="3" font-family="var(--font-display, Fredoka), sans-serif">JERRY</text>`, '0 0 200 800', 'jerry-tall');
 }
 
 /** Mama expanded over all of reel 5 in Heart Link, showing her multiplier. viewBox 0 0 200 800. */
