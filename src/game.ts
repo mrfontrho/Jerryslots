@@ -1371,7 +1371,7 @@ export class Game {
         <li>The Mama Bonus starts the bonus but doesn\u2019t multiply. During the respins Mama can land on reel 5 (about 1.6 times a bonus on average, and some bonuses she doesn\u2019t come at all). Each time, she expands over reel 5, shows a multiplier of x${HEART.mamaValues.join(', x')}, and every heart on screen is multiplied before the next spin. Multipliers stack when she comes back.</li>
         <li>Every heart moves Jerry along the track toward Mama. Fill the bar (every square of reels 2\u20134) and Mama is guaranteed to land and multiply them.</li>
         <li>When the respins run out, every heart on the board pays its value.</li>
-        <li>Heart Link pays at least ${LIMITS.heartFloor}x your bet.</li></ul>
+        <li>Heart Link has no minimum: it pays exactly what the hearts are worth, up to ${LIMITS.bonusCap}x.</li></ul>
         <h3>Jackpots</h3>
         <ul><li>Three fixed jackpots: ${JACKPOTS.tiers.map((t) => `${t.name} ${t.seed}x`).join(', ')} your bet. The amounts at the top of the screen are for your current bet, in whole dollars.</li>
         <li>Food plates and Heart Link hearts can show MINI, MINOR or MAJOR instead of a value. A jackpot plate on reels 2\u20134 becomes a jackpot heart when Heart Link starts.</li>
@@ -1383,7 +1383,7 @@ export class Game {
         <h3>Out of credits?</h3>
         <ul><li>Mama pays Jerry\u2019s bills: your balance resets to ${fmt(STARTING_BALANCE)} automatically.</li></ul>
         <h3>Limits</h3>
-        <ul><li>Doggy Park has no minimum. Heart Link pays at least ${LIMITS.heartFloor}x your bet. Both pay at most ${LIMITS.bonusCap}x.</li>
+        <ul><li>Neither bonus has a minimum. Both pay at most ${LIMITS.bonusCap}x.</li>
         <li>No single spin pays more than ${LIMITS.roundCap}x your bet, bonuses included. Jackpots are paid on top.</li>
         <li>Return to player: <b>95.0%</b> (verified over 10 million simulated spins).</li></ul>
       </div>

@@ -87,7 +87,7 @@ export const HEART = {
   pMama: 0.145, // chance Mama lands on a respin (she always lands when hearts fill reels 2-4)
   mamaResets: false, // Mama landing alone does not reset the respins; only a new heart does
   mamaValues: [2, 3, 5, 10],
-  mamaWeights: [93, 5.5, 1.2, 0.3],
+  mamaWeights: [90.5, 5.8, 2.8, 0.9],
 };
 
 export const LUCKY = {
@@ -114,7 +114,7 @@ export const JACKPOTS = {
 
 export const LIMITS = {
   walkFloor: 0, // Doggy Park has no minimum: it pays exactly what Jerry wins
-  heartFloor: 15, // Heart Link pays at least this (steady bonus)
+  heartFloor: 0, // Heart Link has no minimum: it pays exactly what the hearts are worth
   bonusCap: 250, // and at most this
   roundCap: 300, // nothing in one paid spin (base + bonuses) pays more
 };
@@ -126,7 +126,7 @@ export const LIMITS = {
  */
 export const BUY = {
   walk: 37.0,
-  heart: 42.9,
+  heart: 43.1,
 };
 
 /** Free-play bet steps in credits. */

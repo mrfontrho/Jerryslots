@@ -126,7 +126,7 @@ Every amount is a multiple of the total bet.
 | **Return to player (RTP)** | 95.00% | **${pct(rtp, 3)}** (95% confidence ±${pct(ci, 3)}) |
 | Hit frequency (any win) | ~25% | ${pct(hits / N)} (1 in ${oneIn(hits)}) |
 | Any bonus | every 50–150 spins | 1 in ${oneIn(walkCount + heartCount - bothCount)} |
-| Bonus pay range | no minimum–${LIMITS.bonusCap}x (Doggy Park), ${LIMITS.heartFloor}x–${LIMITS.bonusCap}x (Heart Link) | ${fx(Math.min(minOf(walkPays), minOf(heartPays)))} – ${fx(Math.max(maxOf(walkPays), maxOf(heartPays)))} |
+| Bonus pay range | up to ${LIMITS.bonusCap}x, no minimum (both bonuses) | ${fx(Math.min(minOf(walkPays), minOf(heartPays)))} – ${fx(Math.max(maxOf(walkPays), maxOf(heartPays)))} |
 | Volatility (std dev per spin) | medium | ${sd.toFixed(2)} |
 | Biggest single spin | ≤ ${LIMITS.roundCap}x | ${fx(maxWin)} (round cap hit ${capped} times) |
 
@@ -196,7 +196,7 @@ Base strip lengths: ${baseStrips.map((s) => s.length).join(', ')}. Free-spin str
 - Heart Link: Jerry fills reel 1; ${HEART.respins} respins (reset on any landing); heart chance ${HEART.pHeart} on reels 2-4 (values ${HEART.values.join('/')}x, weights ${HEART.weights.join('/')}); Mama lands on the trigger and then with chance ${HEART.pMama} per respin, multiplying every heart by x${HEART.mamaValues.join('/x')} (weights ${HEART.mamaWeights.join('/')}); every heart pays at the end.
 - Plate values: ${PLATES.values.map((v, i) => `${v}x (weight ${PLATES.weights[i]})`).join(', ')}.
 - Lucky Run: chance ${(LUCKY.chance * 100).toFixed(1)}% per base spin, drops ${LUCKY.wildCounts.join('/')} wilds.
-- Limits: Walk pays up to ${LIMITS.bonusCap}x with no minimum, Heart Link ${LIMITS.heartFloor}x–${LIMITS.bonusCap}x; a round never pays more than ${LIMITS.roundCap}x.
+- Limits: both bonuses pay up to ${LIMITS.bonusCap}x with no minimum; a round never pays more than ${LIMITS.roundCap}x.
 `;
 writeFileSync(new URL('../docs/MATH_REPORT.md', import.meta.url), report);
 console.log(report);
