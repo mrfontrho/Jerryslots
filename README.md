@@ -38,6 +38,9 @@ The **BUY** button skips the wait: pick the Doggy Park (**37.0x** bet, a spin th
 ### Controls
 **SPEED** cycles through three spin speeds (one, two or three arrows lit). **AUTO** plays 10–100 spins and stops when a bonus starts. Inside a bonus, each free spin or respin waits for a tap on SPIN; toggle **AUTO** during the bonus to let it play itself.
 
+### Share
+The info screen (the **i** button) has a **Share** button: it shows a QR code a friend can scan, a **Text the link** button that opens a text message with the link, **Copy link**, and on phones that support it, **More ways to share** (the phone's share sheet). The QR code is built into the app, so it works offline. Printable versions are in [`docs/qr/`](docs/qr/).
+
 ### Out of credits
 When the balance can't cover the smallest bet, Mama pays Jerry's bills: she slides in, money rains down, and the balance resets to 1,000. If you can't afford your current bet, the bet steps down automatically.
 
@@ -97,7 +100,8 @@ src/math/      engine, reel strips, ways evaluation, RNG, all tunable settings
 src/art/       all art drawn in code as SVG (Jerry, Mama, symbols, running Jerry, the dog-park pack)
 src/ui/        reel window and DOM helpers
 src/game.ts    game flow: spins, lucky moments, both bonuses, autoplay, 3-step spin speed, paytable
-src/audio.ts   synthesized sound effects, bonus music and Mama's "Jers!" call (device speech voice)
+src/audio.ts   synthesized sound effects and bonus music (no spoken voice; Mama's lines show in speech bubbles)
+src/art/qr.ts  the embedded QR code for sharing the game
 src/sw-template.js  offline service worker (vite.config.ts fills in the file list and version)
 scripts/       exact.ts, simulate.ts, make-icons.ts
 public/        PWA manifest and icons

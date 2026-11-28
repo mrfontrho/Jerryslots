@@ -103,36 +103,11 @@ class Sound {
     this.noise(0.08, { at, freq: 1800, q: 1.5, vol: 0.12 });
   }
 
-  /** Mama calling from offscreen, using the device's speech voice when it has one. */
-  call(text: string) {
-    if (this.muted) return;
-    try {
-      const synth = window.speechSynthesis;
-      if (!synth) return;
-      const u = new SpeechSynthesisUtterance(text);
-      const voices = synth.getVoices();
-      const female = voices.find((v) => /en/i.test(v.lang) && /female|samantha|victoria|karen|moira|tessa|zira|google us english/i.test(v.name));
-      if (female) u.voice = female;
-      u.pitch = 1.25;
-      u.rate = 0.85;
-      u.volume = 1;
-      synth.cancel();
-      synth.speak(u);
-    } catch { /* speech not available */ }
+  /** Mama calling: a bright two-note chime (no spoken voice; her words show in a speech bubble). */
+  call() {
+    this.tone(988, 0.12, { type: 'sine', vol: 0.18 });
+    this.tone(1319, 0.2, { type: 'sine', vol: 0.15, at: 0.1 });
   }
-
-  /** Warm up speech on a user gesture (iOS only speaks after one). */
-  primeSpeech() {
-    try {
-      const synth = window.speechSynthesis;
-      if (!synth || this.spoke) return;
-      this.spoke = true;
-      const u = new SpeechSynthesisUtterance(' ');
-      u.volume = 0;
-      synth.speak(u);
-    } catch { /* ignore */ }
-  }
-  private spoke = false;
 
   munch() { for (let i = 0; i < 3; i++) this.noise(0.06, { at: i * 0.12, freq: 900 + i * 200, q: 3, vol: 0.25 }); }
   step() { this.tone(300, 0.06, { type: 'triangle', vol: 0.12 }); }

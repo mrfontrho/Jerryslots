@@ -612,3 +612,11 @@ body { background: linear-gradient(#4fb8ff, #d9f4ff); background-color: #9edcff;
 .spin-count b { color: #e8343f; font-size: 16px; }
 .spin-count.bump { animation: countBump .45s cubic-bezier(.3,1.6,.5,1); }
 @keyframes countBump { 0% { transform: translateX(-50%) scale(1); } 40% { transform: translateX(-50%) scale(1.18); } 100% { transform: translateX(-50%) scale(1); } }
+
+/* Share the game */
+.card .share-btn { display: block; margin: 0 auto 8px; padding: 8px 18px; font-size: 16px; }
+.share-qr { width: min(240px, 62vw); margin: 6px auto 4px; padding: 14px; background: #fff; border-radius: 18px; box-shadow: 0 0 0 4px #ffd23a, 0 6px 14px rgba(0,0,0,.18); }
+.share-qr svg { width: 100%; height: auto; display: block; }
+.share-url { margin: 6px 0 10px; font-weight: 700; color: #1d5fae; word-break: break-all; }
+.share-actions { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.share-actions .btn { display: flex; align-items: center; justify-content: center; text-decoration: none; text-align: center; line-height: 1.1; }

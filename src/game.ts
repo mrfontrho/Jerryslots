@@ -1,4 +1,5 @@
 import { BREEDS, DEFS, dogRunning, jerryRunning, pawIcon } from './art/art';
+import { SHARE_QR_SVG, SHARE_URL } from './art/qr';
 import { PARK_SCENE } from './art/park';
 import {
   Mood, jerryHead34, jerryPeekPx, jerrySitting, jerryTallPx, mamaFace3D, mamaTallPx, mamaTilePx, ooh3D, pawPrintsOverlay, wildBadge,
@@ -12,6 +13,7 @@ const oohLaLaHeart = ooh3D;
 const jerryPeek = jerryPeekPx;
 const jerryTall = jerryTallPx;
 const mamaTile = mamaTilePx;
+const SHARE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" style="vertical-align:-3px"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>';
 import { sound } from './audio';
 import { BET_STEPS, BUY, HEART, JACKPOTS, LIMITS, PAYTABLE, PLATES, STARTING_BALANCE, TRIGGERS, WALK } from './math/config';
 import {
@@ -193,7 +195,6 @@ export class Game {
       const btn = (e.target as HTMLElement).closest('[data-act]') as HTMLElement | null;
       if (!btn || (btn as HTMLButtonElement).disabled) return;
       sound.unlock();
-      sound.primeSpeech();
       this.onAction(btn.dataset.act!);
     });
     window.addEventListener('keydown', (e) => {
@@ -677,7 +678,7 @@ export class Game {
     await pop.animate([{ transform: T(0, -25) }, { transform: T(1.12, 6), offset: 0.7 }, { transform: T(1, 0) }],
       { duration: 520 * fast, easing: 'ease-out', fill: 'forwards' }).finished;
     pop.classList.add('talk');
-    sound.call('Where\u2019s my poodle at?');
+    sound.call();
     // She looks one way, then the other, for her poodle.
     const face = pop.querySelector('.face') as HTMLElement;
     const look = face.animate([
@@ -711,7 +712,7 @@ export class Game {
     await sleep(220 * fast);
     (call.querySelector('span') as HTMLElement).textContent = 'Jerry with a vest!';
     call.classList.add('show');
-    sound.call('Jerry with a vest!');
+    sound.call();
     await sleep(380 * fast);
     // The signature head tilt: one way, hold, a little the other way, then back.
     await head.animate([
@@ -1145,7 +1146,7 @@ export class Game {
     pair.classList.add('show');
     await sleep(350);
     say.classList.add('show');
-    sound.call('Mama loves you very much');
+    sound.call();
     sound.heart();
     for (let i = 0; i < 9; i++) {
       const h = el('span', 'love-heart', '\u2665');
@@ -1270,7 +1271,7 @@ export class Game {
       <div class="bo-title">BILLS PAID!</div>`);
     game.appendChild(ov);
     const jerry = ov.querySelector('.bo-jerry') as HTMLElement;
-    sound.call('Jers!');
+    sound.call();
     await sleep(900);
     // Money rain.
     sound.win('big');
@@ -1328,6 +1329,7 @@ export class Game {
     const plateList = PLATES.values.map((v) => `<b>${fmt(v * bet)}</b>`).join(', ');
     void this.modal(`
       <h2>PAYTABLE</h2>
+      <button class="btn share-btn" data-close="share">${SHARE_ICON} Share the game</button>
       <p class="fineprint">Pays shown for your current bet of ${fmt(bet)}. Each pay is per way.</p>
       <div class="pay-grid">
         ${PAYING.map((s) => item(s, cachedArt(s))).join('')}
@@ -1375,7 +1377,38 @@ export class Game {
         <li>Return to player: <b>95.0%</b> (verified over 10 million simulated spins).</li></ul>
       </div>
       <p class="fineprint">Free play for fun. Credits have no cash value and can’t be bought or cashed out.</p>
-      <button class="btn" data-close>Got it</button>`);
+      <div class="btn-row"><button class="btn alt" data-close="share">Share</button><button class="btn" data-close>Got it</button></div>`)
+      .then((r) => { if (r === 'share') void this.openShare(); });
+  }
+
+  /** Share the game: a QR code to scan, plus sending the link by text (or the phone's share sheet). */
+  private async openShare() {
+    const text = `Come play Jerry Has Bills, a free slot starring Jerry the dog! ${SHARE_URL}`;
+    const canShare = typeof navigator.share === 'function';
+    const choice = await this.modal(`
+      <h2>SHARE JERRY</h2>
+      <p>Have a friend scan this with their phone camera:</p>
+      <div class="share-qr">${SHARE_QR_SVG}</div>
+      <p class="share-url">${SHARE_URL.replace('https://', '')}</p>
+      <div class="share-actions">
+        <a class="btn" data-share="text" href="sms:?&body=${encodeURIComponent(text)}">Text the link</a>
+        ${canShare ? '<button class="btn alt" data-share="native">More ways to share</button>' : ''}
+        <button class="btn alt" data-share="copy">Copy link</button>
+      </div>
+      <button class="btn alt" data-close>Done</button>`,
+      (card) => {
+        card.querySelector('[data-share="native"]')?.addEventListener('click', () => {
+          sound.click();
+          navigator.share({ title: 'Jerry Has Bills', text, url: SHARE_URL }).catch(() => { /* cancelled */ });
+        });
+        card.querySelector('[data-share="copy"]')?.addEventListener('click', async (e) => {
+          sound.click();
+          const btn = e.currentTarget as HTMLButtonElement;
+          try { await navigator.clipboard.writeText(SHARE_URL); btn.textContent = 'Link copied!'; }
+          catch { btn.textContent = SHARE_URL.replace('https://', ''); }
+        });
+      });
+    void choice;
   }
 }
 
