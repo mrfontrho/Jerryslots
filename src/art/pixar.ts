@@ -1,0 +1,313 @@
+/**
+ * "Pixar-style" character and symbol art: soft volumetric shading, big glossy eyes with
+ * catchlights, rim lighting (theme colour via the CSS variable --rim) and gentle ambient
+ * occlusion. Everything is SVG drawn in code; shared gradients/filters live in PX_DEFS.
+ */
+
+export const PX_DEFS = `
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="pxB1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1"/></filter>
+    <filter id="pxB3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="pxB6" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="pxB10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="pxShadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#2a1404" flood-opacity=".35"/></filter>
+    <radialGradient id="pxHead" cx="42%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#f7d6a4"/><stop offset=".45" stop-color="#dda466"/><stop offset=".85" stop-color="#b8783f"/><stop offset="1" stop-color="#9a5f2e"/>
+    </radialGradient>
+    <linearGradient id="pxEar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6b4b3a"/><stop offset=".6" stop-color="#3a2619"/><stop offset="1" stop-color="#22150e"/>
+    </linearGradient>
+    <radialGradient id="pxMuzzle" cx="45%" cy="25%" r="80%">
+      <stop offset="0" stop-color="#6a5650"/><stop offset=".45" stop-color="#352a26"/><stop offset="1" stop-color="#1a1210"/>
+    </radialGradient>
+    <radialGradient id="pxIris" cx="50%" cy="65%" r="60%">
+      <stop offset="0" stop-color="#9a6234"/><stop offset=".55" stop-color="#5a3216"/><stop offset="1" stop-color="#1e0f06"/>
+    </radialGradient>
+    <radialGradient id="pxNose" cx="38%" cy="28%" r="75%">
+      <stop offset="0" stop-color="#b8857f"/><stop offset=".5" stop-color="#6e4542"/><stop offset="1" stop-color="#2e1b1a"/>
+    </radialGradient>
+    <radialGradient id="pxTongue" cx="50%" cy="25%" r="80%">
+      <stop offset="0" stop-color="#ffb3c2"/><stop offset=".6" stop-color="#f06a84"/><stop offset="1" stop-color="#c63e5a"/>
+    </radialGradient>
+    <radialGradient id="pxSkin" cx="45%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#ffe6d2"/><stop offset=".6" stop-color="#f6c7a6"/><stop offset="1" stop-color="#e2a582"/>
+    </radialGradient>
+    <linearGradient id="pxHair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7a4a32"/><stop offset=".5" stop-color="#4c2a1b"/><stop offset="1" stop-color="#2c160c"/>
+    </linearGradient>
+    <radialGradient id="pxMamaIris" cx="50%" cy="60%" r="60%">
+      <stop offset="0" stop-color="#b9d3e6"/><stop offset=".55" stop-color="#6f93ad"/><stop offset="1" stop-color="#2f4a5e"/>
+    </radialGradient>
+    <linearGradient id="pxShirt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a9c3e2"/><stop offset="1" stop-color="#5f80ab"/>
+    </linearGradient>
+    <linearGradient id="pxLens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a2416"/><stop offset=".55" stop-color="#8a5a34"/><stop offset="1" stop-color="#e9b77a"/>
+    </linearGradient>
+    <radialGradient id="pxVest" cx="40%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#ff8a6e"/><stop offset=".5" stop-color="#ef4b31"/><stop offset="1" stop-color="#b52815"/>
+    </radialGradient>
+    <pattern id="pxMesh" width="7" height="7" patternUnits="userSpaceOnUse">
+      <rect width="7" height="7" fill="url(#pxVest)"/>
+      <circle cx="2" cy="2" r="1.3" fill="#ffb19c" opacity=".55"/>
+      <circle cx="5.5" cy="5.5" r="1.3" fill="#9e2010" opacity=".35"/>
+    </pattern>
+    <radialGradient id="pxGold" cx="38%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#fff7c2"/><stop offset=".35" stop-color="#ffd84a"/><stop offset=".8" stop-color="#e59a0c"/><stop offset="1" stop-color="#b86e00"/>
+    </radialGradient>
+    <linearGradient id="pxGoldBar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff2a6"/><stop offset=".45" stop-color="#ffcf2e"/><stop offset=".55" stop-color="#f0a80e"/><stop offset="1" stop-color="#c47a00"/>
+    </linearGradient>
+    <radialGradient id="pxPink" cx="38%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#fff0f5"/><stop offset=".45" stop-color="#ffc2d4"/><stop offset=".85" stop-color="#f48cab"/><stop offset="1" stop-color="#de6a8e"/>
+    </radialGradient>
+    <radialGradient id="pxPlate" cx="45%" cy="35%" r="65%">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef0f6"/><stop offset="1" stop-color="#b9bfcf"/>
+    </radialGradient>
+    <radialGradient id="pxBun" cx="40%" cy="25%" r="80%">
+      <stop offset="0" stop-color="#ffd38a"/><stop offset=".6" stop-color="#e99a3e"/><stop offset="1" stop-color="#b8661c"/>
+    </radialGradient>
+    <radialGradient id="pxBall" cx="35%" cy="28%" r="75%">
+      <stop offset="0" stop-color="#f8ffb0"/><stop offset=".55" stop-color="#cde23a"/><stop offset="1" stop-color="#86a10e"/>
+    </radialGradient>
+    <linearGradient id="pxBone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#f1e2c4"/><stop offset="1" stop-color="#cdb78e"/>
+    </linearGradient>
+    <radialGradient id="pxRedBowl" cx="40%" cy="20%" r="85%">
+      <stop offset="0" stop-color="#ff8a8a"/><stop offset=".5" stop-color="#e2343b"/><stop offset="1" stop-color="#9a1018"/>
+    </radialGradient>
+  </defs>
+</svg>`;
+
+const svg = (inner: string, viewBox = '0 0 200 200', cls = '') =>
+  `<svg viewBox="${viewBox}" class="${cls}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+
+const RIM = 'var(--rim, #fff4dc)';
+
+/* ------------------------------------------------------------------ */
+/* Jerry                                                               */
+/* ------------------------------------------------------------------ */
+
+function eye(cx: number, cy: number): string {
+  return `
+    <ellipse cx="${cx}" cy="${cy + 2}" rx="27" ry="25" fill="#6b3f1c" opacity=".5" filter="url(#pxB3)"/>
+    <circle cx="${cx}" cy="${cy}" r="22" fill="#120804"/>
+    <circle cx="${cx + 1}" cy="${cy + 2}" r="18" fill="url(#pxIris)"/>
+    <circle cx="${cx + 1}" cy="${cy + 3}" r="9.5" fill="#080302"/>
+    <path d="M${cx - 22} ${cy} A22 22 0 0 1 ${cx + 22} ${cy} A22 16 0 0 0 ${cx - 22} ${cy}Z" fill="#000" opacity=".28"/>
+    <ellipse cx="${cx - 7}" cy="${cy - 8}" rx="7.5" ry="6.5" fill="#fff"/>
+    <circle cx="${cx + 8}" cy="${cy + 9}" r="3.2" fill="#fff" opacity=".85"/>
+    <path d="M${cx - 16} ${cy + 16} Q${cx} ${cy + 24} ${cx + 16} ${cy + 16}" stroke="#f3c48a" stroke-width="2.5" fill="none" opacity=".6" stroke-linecap="round"/>`;
+}
+
+/** Jerry's face. mood: worried (small mouth), happy (tongue out), munch. */
+export function jerryFace3D(mood: 'worried' | 'happy' | 'munch' = 'happy'): string {
+  const mouth =
+    mood === 'happy'
+      ? `<path d="M80 138 Q100 160 120 138 Q117 167 100 169 Q83 167 80 138Z" fill="#5a1622"/>
+         <path d="M88 151 Q100 179 112 151 Q106 145 100 147 Q94 145 88 151Z" fill="url(#pxTongue)"/>
+         <path d="M100 150 V162" stroke="#c63e5a" stroke-width="2" stroke-linecap="round" opacity=".6"/>`
+      : mood === 'munch'
+        ? `<ellipse cx="100" cy="146" rx="13" ry="10" fill="#5a1622"/><path d="M91 143 h18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`
+        : `<path d="M100 132 V139 M86 142 Q100 150 114 142" stroke="#0e0807" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+  return `
+  <g class="jerry-face">
+    <ellipse cx="100" cy="186" rx="62" ry="9" fill="#2a1404" opacity=".25" filter="url(#pxB3)"/>
+    <g class="ear-l"><path d="M60 50 C34 36 8 50 4 80 C8 98 26 110 48 112 C43 90 46 66 60 50Z" fill="url(#pxEar)"/>
+      <path d="M52 62 C36 58 20 68 18 86 C24 95 35 100 46 102 C43 86 45 72 52 62Z" fill="#7c5644" opacity=".5"/>
+      <path d="M8 78 C12 60 30 48 50 50" stroke="${RIM}" stroke-width="2.5" fill="none" opacity=".5" stroke-linecap="round"/></g>
+    <g class="ear-r"><path d="M140 50 C166 36 192 50 196 80 C192 98 174 110 152 112 C157 90 154 66 140 50Z" fill="url(#pxEar)"/>
+      <path d="M148 62 C164 58 180 68 182 86 C176 95 165 100 154 102 C157 86 155 72 148 62Z" fill="#7c5644" opacity=".5"/></g>
+    <path d="M100 28 C150 28 180 60 181 106 C182 148 150 182 100 184 C50 182 18 148 19 106 C20 60 50 28 100 28Z" fill="url(#pxHead)"/>
+    <ellipse cx="50" cy="138" rx="30" ry="24" fill="#f6cc96" opacity=".55" filter="url(#pxB6)"/>
+    <ellipse cx="150" cy="138" rx="30" ry="24" fill="#f6cc96" opacity=".55" filter="url(#pxB6)"/>
+    <ellipse cx="88" cy="54" rx="42" ry="18" fill="#fff4dc" opacity=".55" filter="url(#pxB10)"/>
+    <path d="M84 64 Q100 74 116 64 M90 74 Q100 80 110 74" stroke="#8a5428" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".5" filter="url(#pxB1)"/>
+    <path d="M100 68 V86" stroke="#8a5428" stroke-width="3" stroke-linecap="round" opacity=".35" filter="url(#pxB1)"/>
+    ${eye(69, 100)}${eye(131, 100)}
+    <path d="M50 76 Q62 70 84 64" stroke="#4e2c14" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M150 76 Q138 70 116 64" stroke="#4e2c14" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M62 126 C62 104 138 104 138 126 C142 155 125 172 100 172 C75 172 58 155 62 126Z" fill="url(#pxMuzzle)"/>
+    <ellipse cx="94" cy="120" rx="26" ry="8" fill="#9a8078" opacity=".35" filter="url(#pxB3)"/>
+    <path d="M76 164 Q100 180 124 164 Q113 177 100 178 Q87 177 76 164Z" fill="#bdb4ad" opacity=".85"/>
+    <g fill="#1a1110" opacity=".7"><circle cx="74" cy="136" r="1.6"/><circle cx="70" cy="144" r="1.6"/><circle cx="78" cy="146" r="1.6"/><circle cx="126" cy="136" r="1.6"/><circle cx="130" cy="144" r="1.6"/><circle cx="122" cy="146" r="1.6"/></g>
+    <path d="M83 116 C83 102 117 102 117 116 C117 127 107 133 100 133 C93 133 83 127 83 116Z" fill="url(#pxNose)"/>
+    <ellipse cx="93" cy="110" rx="8" ry="4.5" fill="#fff" opacity=".6"/>
+    <ellipse cx="94" cy="121" rx="3" ry="2.4" fill="#140b0a"/><ellipse cx="106" cy="121" rx="3" ry="2.4" fill="#140b0a"/>
+    ${mouth}
+    <path d="M28 100 C28 62 58 32 100 30" stroke="${RIM}" stroke-width="4" fill="none" opacity=".65" stroke-linecap="round" filter="url(#pxB1)"/>
+  </g>`;
+}
+
+export const jerry3D = (mood: 'worried' | 'happy' | 'munch' = 'happy') => svg(jerryFace3D(mood));
+
+/* ------------------------------------------------------------------ */
+/* Mama                                                                */
+/* ------------------------------------------------------------------ */
+
+function mamaEye(cx: number): string {
+  return `
+    <ellipse cx="${cx}" cy="98" rx="13" ry="12" fill="#fff"/>
+    <circle cx="${cx + 1}" cy="99" r="8.5" fill="url(#pxMamaIris)"/>
+    <circle cx="${cx + 1}" cy="99.5" r="4" fill="#142028"/>
+    <ellipse cx="${cx - 2.5}" cy="95" rx="3.2" ry="2.8" fill="#fff"/>
+    <circle cx="${cx + 4}" cy="102" r="1.4" fill="#fff" opacity=".8"/>
+    <path d="M${cx - 14} 97 Q${cx} 83 ${cx + 14} 97" stroke="#2a1a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M${cx - 13} 96 Q${cx} 86 ${cx + 13} 96 L${cx + 13} 91 Q${cx} 81 ${cx - 13} 91Z" fill="#d79a7e" opacity=".55"/>`;
+}
+
+export function mamaFace3D(): string {
+  return `
+  <g class="mama">
+    <path d="M34 198 C22 126 32 44 100 34 C168 44 178 126 166 198Z" fill="url(#pxHair)"/>
+    <path d="M26 200 C34 166 66 150 100 150 C134 150 166 166 174 200Z" fill="url(#pxShirt)"/>
+    <path d="M78 152 L100 186 L122 152 L112 148 L100 164 L88 148Z" fill="#f7f4ec"/>
+    <path d="M68 154 L100 186 L86 198 L60 166Z M132 154 L100 186 L114 198 L140 166Z" fill="#c4d6ea" stroke="#5f80ab" stroke-width="2"/>
+    <rect x="87" y="128" width="26" height="28" rx="9" fill="#e8b08e"/>
+    <ellipse cx="100" cy="136" rx="20" ry="6" fill="#b97d62" opacity=".5" filter="url(#pxB3)"/>
+    <ellipse cx="100" cy="98" rx="46" ry="53" fill="url(#pxSkin)"/>
+    <ellipse cx="56" cy="102" rx="7" ry="11" fill="#e8b08e"/><ellipse cx="144" cy="102" rx="7" ry="11" fill="#e8b08e"/>
+    <circle cx="56" cy="113" r="3" fill="url(#pxGold)"/><circle cx="144" cy="113" r="3" fill="url(#pxGold)"/>
+    <ellipse cx="72" cy="120" rx="13" ry="8" fill="#ff8f8f" opacity=".45" filter="url(#pxB3)"/>
+    <ellipse cx="128" cy="120" rx="13" ry="8" fill="#ff8f8f" opacity=".45" filter="url(#pxB3)"/>
+    ${mamaEye(79)}${mamaEye(121)}
+    <path d="M66 82 Q78 74 92 80 M108 80 Q122 74 134 82" stroke="#3e2216" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+    <path d="M98 102 Q94 115 99 119 Q104 120 106 117" stroke="#cf8d72" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M76 126 Q100 156 124 126 Q100 135 76 126Z" fill="#fff" stroke="#c9566a" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M80 129 Q100 146 120 129" stroke="#e4ddd6" stroke-width="1.4" fill="none"/>
+    <path d="M86 140 Q100 150 114 140" stroke="#e98a96" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>
+    <path d="M54 96 C50 58 74 40 104 40 C136 40 152 60 148 94 C138 70 120 60 94 62 C76 64 62 76 54 96Z" fill="url(#pxHair)"/>
+    <path d="M60 80 C70 58 92 48 116 50" stroke="#a4704e" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/>
+    <path d="M56 90 C48 122 50 156 58 184 L42 188 C34 148 38 112 56 90Z" fill="url(#pxHair)"/>
+    <path d="M146 90 C154 122 152 156 144 184 L160 188 C168 148 164 112 146 90Z" fill="url(#pxHair)"/>
+    <path d="M48 130 C46 150 48 168 52 182" stroke="#8a5a3c" stroke-width="3" fill="none" opacity=".6"/>
+    <g class="aviators">
+      <path d="M62 50 C62 42 92 40 94 50 C96 63 82 70 73 68 C64 66 62 59 62 50Z" fill="url(#pxLens)" stroke="url(#pxGold)" stroke-width="3.5"/>
+      <path d="M138 50 C138 42 108 40 106 50 C104 63 118 70 127 68 C136 66 138 59 138 50Z" fill="url(#pxLens)" stroke="url(#pxGold)" stroke-width="3.5"/>
+      <path d="M94 48 Q100 44 106 48" stroke="url(#pxGold)" stroke-width="3.5" fill="none"/>
+      <path d="M68 49 l12 -4 M112 47 l10 -3" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/>
+    </g>
+    <path d="M36 120 C34 80 56 44 100 36" stroke="${RIM}" stroke-width="3.5" fill="none" opacity=".55" stroke-linecap="round" filter="url(#pxB1)"/>
+  </g>`;
+}
+
+export const mama3D = () => svg(mamaFace3D());
+
+/* ------------------------------------------------------------------ */
+/* Symbols                                                             */
+/* ------------------------------------------------------------------ */
+
+const vestChest = `
+  <path d="M38 168 C44 130 70 116 100 116 C130 116 156 130 162 168Z" fill="url(#pxMesh)" stroke="#c9341f" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M46 160 C52 136 74 124 100 124" stroke="#ffb6a2" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>
+  <path d="M66 120 C80 134 120 134 134 120" stroke="#2b56b3" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <circle cx="68" cy="146" r="10" fill="#f6f6f8" stroke="#d6d6dc" stroke-width="2"/><circle cx="65" cy="143" r="3" fill="#fff"/>
+  <circle cx="100" cy="134" r="5" fill="none" stroke="#d8dce4" stroke-width="3"/>
+  <circle cx="101" cy="148" r="10" fill="url(#pxGold)" stroke="#c9a21e" stroke-width="2"/>`;
+
+const banner = (text: string, y = 160) => `
+  <g transform="translate(0 ${y - 160})" filter="url(#pxShadow)">
+    <path d="M14 160 L186 160 L174 180 L186 200 L14 200 L26 180Z" fill="url(#pxGoldBar)" stroke="#9a5b00" stroke-width="3.5"/>
+    <path d="M24 164 L176 164" stroke="#fff8c8" stroke-width="3" opacity=".8" stroke-linecap="round"/>
+    <text x="100" y="191" text-anchor="middle" font-size="31" font-weight="900" fill="#7a2a00" letter-spacing="3" font-family="var(--font-display, Fredoka), sans-serif">${text}</text>
+  </g>`;
+
+export function wild3D(mult?: number): string {
+  const badge = mult && mult > 1
+    ? `<g filter="url(#pxShadow)"><circle cx="166" cy="34" r="26" fill="#2fb563" stroke="#fff" stroke-width="4"/><text x="166" y="44" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="var(--font-display, Fredoka), sans-serif">x${mult}</text></g>` : '';
+  return svg(`${vestChest}<g transform="translate(30 -8) scale(.7)">${jerryFace3D('happy')}</g>${banner('WILD')}${badge}`);
+}
+
+export function vest3D(): string {
+  return svg(`
+    <ellipse cx="100" cy="186" rx="60" ry="8" fill="#2a1404" opacity=".25" filter="url(#pxB3)"/>
+    <path d="M50 42 C74 26 126 26 150 42 C166 62 174 94 167 126 C159 158 132 178 100 180 C68 178 41 158 33 126 C26 94 34 62 50 42Z" fill="url(#pxMesh)" stroke="#c9341f" stroke-width="11" stroke-linejoin="round"/>
+    <path d="M44 72 C50 54 66 42 86 38" stroke="#ffb6a2" stroke-width="5" fill="none" opacity=".6" stroke-linecap="round"/>
+    <path d="M60 170 C80 178 120 178 140 170" stroke="#8a1a0c" stroke-width="6" fill="none" opacity=".35" filter="url(#pxB3)"/>
+    <path d="M66 42 C82 64 118 64 134 42" stroke="#2b56b3" stroke-width="13" fill="none" stroke-linecap="round"/>
+    <path d="M70 46 C84 62 116 62 130 46" stroke="#6f96ea" stroke-width="3" fill="none" stroke-dasharray="4 5" stroke-linecap="round"/>
+    <circle cx="66" cy="112" r="18" fill="#f6f6f8" stroke="#d6d6dc" stroke-width="3"/><circle cx="60" cy="106" r="6" fill="#fff"/>
+    <circle cx="104" cy="70" r="9" fill="none" stroke="#d8dce4" stroke-width="5"/>
+    <rect x="110" y="96" width="12" height="22" rx="4" fill="#c9ced6" stroke="#8a919c" stroke-width="2" transform="rotate(14 116 107)"/>
+    <circle cx="106" cy="98" r="20" fill="url(#pxGold)" stroke="#c9a21e" stroke-width="3"/>
+    <ellipse cx="99" cy="91" rx="7" ry="4.5" fill="#fffbd8" opacity=".9"/>`);
+}
+
+export function ooh3D(small = false): string {
+  return svg(`
+    ${small ? '' : '<path d="M100 64 C94 32 118 16 122 34 C124 44 112 48 104 58" stroke="#f6eedd" stroke-width="7" fill="none" stroke-linecap="round"/>'}
+    <ellipse cx="100" cy="184" rx="52" ry="7" fill="#7a1a3a" opacity=".2" filter="url(#pxB3)"/>
+    <path d="M100 176 C36 132 16 96 26 66 C36 36 80 32 100 62 C120 32 164 36 174 66 C184 96 164 132 100 176Z" fill="url(#pxPink)"/>
+    <path d="M100 176 C36 132 16 96 26 66 C36 36 80 32 100 62 C120 32 164 36 174 66 C184 96 164 132 100 176Z" fill="none" stroke="#ffe3ec" stroke-width="6" stroke-dasharray="2 4" opacity=".9"/>
+    <ellipse cx="62" cy="64" rx="20" ry="12" fill="#fff" opacity=".7" filter="url(#pxB3)" transform="rotate(-25 62 64)"/>
+    <path d="M100 176 C130 156 150 136 162 112" stroke="#c94a74" stroke-width="8" fill="none" opacity=".25" filter="url(#pxB3)"/>
+    <g font-weight="800" fill="#e0336e" text-anchor="middle" font-family="var(--font-display, Fredoka), sans-serif">
+      <text x="100" y="108" font-size="34" letter-spacing="2" stroke="#ffd6e2" stroke-width="1.5" paint-order="stroke">OOH</text>
+      <text x="100" y="144" font-size="32" letter-spacing="2" stroke="#ffd6e2" stroke-width="1.5" paint-order="stroke">LA LA</text>
+    </g>`);
+}
+
+export function paw3D(): string {
+  const toe = (cx: number, cy: number, rx: number, ry: number, rot = 0) =>
+    `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})"/>`;
+  const print = `${toe(100, 120, 30, 25)}${toe(66, 90, 12, 15, -20)}${toe(88, 72, 12, 16)}${toe(112, 72, 12, 16)}${toe(134, 90, 12, 15, 20)}`;
+  return svg(`
+    <ellipse cx="100" cy="186" rx="64" ry="8" fill="#5a3000" opacity=".25" filter="url(#pxB3)"/>
+    <circle cx="100" cy="100" r="80" fill="url(#pxGold)" stroke="#a05a00" stroke-width="5"/>
+    <circle cx="100" cy="100" r="66" fill="none" stroke="#c98200" stroke-width="3" opacity=".6"/>
+    <circle cx="100" cy="100" r="68" fill="none" stroke="#fff6c0" stroke-width="2" opacity=".7"/>
+    <g fill="#fff1a8" transform="translate(1.5 2)" opacity=".8">${print}</g>
+    <g fill="#7a420c">${print}</g>
+    <ellipse cx="70" cy="44" rx="34" ry="14" fill="#fff" opacity=".55" filter="url(#pxB3)" transform="rotate(-25 70 44)"/>`);
+}
+
+export function plate3D(): string {
+  return svg(`
+    <ellipse cx="100" cy="178" rx="78" ry="10" fill="#1d2440" opacity=".25" filter="url(#pxB3)"/>
+    <ellipse cx="100" cy="112" rx="86" ry="62" fill="url(#pxPlate)" stroke="#a7aec2" stroke-width="3"/>
+    <ellipse cx="100" cy="108" rx="62" ry="42" fill="none" stroke="#dde1ea" stroke-width="4"/>
+    <ellipse cx="66" cy="78" rx="26" ry="8" fill="#fff" opacity=".9" filter="url(#pxB1)" transform="rotate(-15 66 78)"/>
+    <g transform="translate(0 6)" filter="url(#pxShadow)">
+      <path d="M52 92 C52 56 148 56 148 92Z" fill="url(#pxBun)"/>
+      <g fill="#fff6d8"><ellipse cx="80" cy="74" rx="3.5" ry="2.2"/><ellipse cx="100" cy="68" rx="3.5" ry="2.2"/><ellipse cx="120" cy="74" rx="3.5" ry="2.2"/></g>
+      <ellipse cx="82" cy="70" rx="18" ry="6" fill="#fff" opacity=".45" filter="url(#pxB1)"/>
+      <path d="M46 94 L154 94 L148 103 L52 103Z" fill="#5fc24a"/>
+      <path d="M48 100 L152 100 L137 111 L120 103 L104 113 L90 103 L74 111Z" fill="#ffd23a"/>
+      <rect x="50" y="104" width="100" height="15" rx="7" fill="#7a3a1a"/>
+      <path d="M52 121 L148 121 C148 138 52 138 52 121Z" fill="url(#pxBun)"/>
+    </g>`);
+}
+
+export function bone3D(): string {
+  return svg(`
+    <ellipse cx="100" cy="176" rx="64" ry="8" fill="#2a1404" opacity=".2" filter="url(#pxB3)"/>
+    <g transform="rotate(-28 100 100)" filter="url(#pxShadow)">
+      <rect x="52" y="86" width="96" height="28" rx="10" fill="url(#pxBone)"/>
+      <circle cx="50" cy="82" r="20" fill="url(#pxBone)"/><circle cx="50" cy="118" r="20" fill="url(#pxBone)"/>
+      <circle cx="150" cy="82" r="20" fill="url(#pxBone)"/><circle cx="150" cy="118" r="20" fill="url(#pxBone)"/>
+      <rect x="50" y="89" width="100" height="22" fill="url(#pxBone)"/>
+      <path d="M58 93 h80" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+      <circle cx="44" cy="76" r="6" fill="#fff" opacity=".9"/>
+    </g>`);
+}
+
+export function ball3D(): string {
+  return svg(`
+    <ellipse cx="100" cy="174" rx="56" ry="8" fill="#2a3a00" opacity=".25" filter="url(#pxB3)"/>
+    <circle cx="100" cy="100" r="64" fill="url(#pxBall)"/>
+    <path d="M46 64 C80 84 80 116 46 136" stroke="#fffde8" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M154 64 C120 84 120 116 154 136" stroke="#fffde8" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <ellipse cx="78" cy="66" rx="18" ry="10" fill="#fff" opacity=".6" filter="url(#pxB3)" transform="rotate(-25 78 66)"/>`);
+}
+
+export function bowl3D(): string {
+  return svg(`
+    <ellipse cx="100" cy="172" rx="66" ry="8" fill="#3a0006" opacity=".25" filter="url(#pxB3)"/>
+    <g fill="#8b5a2b"><circle cx="72" cy="88" r="11"/><circle cx="92" cy="82" r="11"/><circle cx="112" cy="84" r="11"/><circle cx="130" cy="90" r="11"/><circle cx="100" cy="94" r="11"/></g>
+    <g fill="#c48a4c"><circle cx="88" cy="78" r="4"/><circle cx="110" cy="80" r="4"/><circle cx="128" cy="86" r="4"/></g>
+    <path d="M34 98 L166 98 L150 158 C146 168 54 168 50 158Z" fill="url(#pxRedBowl)"/>
+    <ellipse cx="100" cy="98" rx="66" ry="11" fill="#ff8f93" stroke="#a5141c" stroke-width="3"/>
+    <path d="M52 112 C60 140 70 152 80 156" stroke="#fff" stroke-width="5" fill="none" opacity=".45" stroke-linecap="round"/>
+    <text x="100" y="140" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" letter-spacing="2" font-family="var(--font-display, Fredoka), sans-serif">JERRY</text>`);
+}
