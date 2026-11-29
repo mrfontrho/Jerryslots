@@ -170,7 +170,7 @@ export class Reels {
   /**
    * Spin like a physical reel: a small kick back, acceleration to full speed, constant
    * spinning through the real reel strip (blurred), then a slow-down onto the result with
-   * a bounce. Each reel stops at a slightly random moment. When two paws are showing, the
+   * a bounce. Each reel stops at a slightly random moment. When reels 2 and 3 both show a paw, reel 4 (the last paw reel) and the
    * remaining reels keep spinning longer to tease the bonus.
    * `hold` keeps every reel spinning until it resolves (used by the Lucky Run).
    */
@@ -278,7 +278,7 @@ export class Reels {
               rr.p -= rr.V * dt;
               if (run.holdUntil === 0 && t >= rr.stopAt) {
                 // Tease: two paws showing, or a Jerry Bonus waiting for Mama, makes the rest spin longer.
-                if (!rr.teased && !speed.hurry && (pawsBefore(rr.r) >= 2 || (jerryBonusUp && rr.r === this.reels.length - 1))) {
+                if (!rr.teased && !speed.hurry && ((pawsBefore(rr.r) >= 2 && rr.r <= 3) || (jerryBonusUp && rr.r === this.reels.length - 1))) {
                   rr.teased = true;
                   const extra = turbo ? 650 : 1300;
                   reels.forEach((o) => { if (o.r >= rr.r && !o.planned) { o.stopAt += extra; o.teased = true; } });

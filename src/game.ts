@@ -1585,13 +1585,13 @@ export class Game {
         <ul><li>A lucky moment only happens when a bonus is on its way: the reel box glows and Jerry dashes across the reels with the dog-park pack (then peeks up as Mama calls \u201cJerry with a vest!\u201d), or Mama pops up in the middle of the reels asking \u201cWhere\u2019s my poodle at?\u201d.</li>
         <li>About 1 in 3 bonuses won on regular spins arrive with a lucky moment (bought bonuses don\u2019t).</li></ul>
         <h3>Doggy Park</h3>
-        <div class="pay-item"><div class="pi-art">${cachedArt(S.PAW)}</div><div class="pi-pays">${TRIGGERS.walkPaws}, 4 or 5 paws anywhere give ${WALK.spinsForPaws[3]}, ${WALK.spinsForPaws[4]} or ${WALK.spinsForPaws[5]} free spins.</div></div>
+        <div class="pay-item"><div class="pi-art">${cachedArt(S.PAW)}</div><div class="pi-pays">Paws land only on reels 2, 3 and 4. A paw on all three gives ${WALK.spinsForPaws[3]} free spins.</div></div>
         <ul><li>Jerry is off the leash and roams the dog park as a wild. Each spin he can romp up to 2 spaces in a random direction (some spins he stays put).</li>
         <li>Every square he leaves becomes a park wild that stays on the reels for the rest of the bonus, so each spin can add up to 2 wilds.</li>
         <li>Every Jerry symbol that lands during the bonus is wild for that spin.</li>
         <li>The park reels also have trees, bushes, tulips and daisies, which pay small amounts (see Doggy Park symbols above).</li>
         <li>This bonus swings and has no minimum: it pays exactly what Jerry wins, from almost nothing to ${LIMITS.bonusCap}x.</li>
-        <li>${WALK.retriggerPaws} or more paws during the bonus add ${WALK.retriggerSpins} more spins.</li></ul>
+        <li>Every Doggy Park is ${WALK.spinsForPaws[3]} spins: no extra spins are added during the bonus.</li></ul>
         <h3>Heart Link</h3>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.JBONUS)}</div><div class="pi-pays">The Jerry Bonus lands only on reel 1.</div></div>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.MBONUS)}</div><div class="pi-pays">The Mama Bonus lands only on reel 5. Land both in the same spin to start Heart Link.</div></div>

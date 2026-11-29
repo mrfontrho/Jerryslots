@@ -35,7 +35,7 @@ export const PAYTABLE: Record<number, [number, number, number]> = Object.fromEnt
  * Regular-spin pays: the Doggy Park pays scaled down, which pays for the Foodie Parade.
  * Rounded to the cent of a 1.00 bet, never below 0.01.
  */
-export const BASE_PAY_SCALE = 0.4256;
+export const BASE_PAY_SCALE = 0.4115;
 export const BASE_PAYTABLE: Record<number, [number, number, number]> = Object.fromEntries(
   Object.entries(LINE_PAYS).map(([sym, pays]) => [sym, pays.map((p) => Math.max(0.01, Math.round(p * BASE_PAY_SCALE * 100) / 100)) as [number, number, number]]),
 );
@@ -63,19 +63,19 @@ const baseReel = (paw: number, plate: number, platePairs: number, bonus: Partial
  * on reels 2-4 only: they become the starting hearts when Heart Link begins.
  */
 export const BASE_STRIPS: StripSpec[] = [
-  // Reels 1 and 5 carry no plates, so extra low symbols keep their length in line.
-  baseReel(2, 0, 0, { [S.JBONUS]: 2, [S.HYDRANT]: 14 }),
-  // Reels 2-4 and 5 are a little shorter than the others, which makes both bonuses trigger more often.
-  baseReel(2, 8, 1, { [S.BOWL]: 10, [S.LEASH]: 10 }),
-  baseReel(2, 8, 1, { [S.BOWL]: 10, [S.LEASH]: 10 }),
-  baseReel(2, 8, 1, { [S.BOWL]: 10, [S.LEASH]: 10 }),
-  baseReel(2, 0, 0, { [S.MBONUS]: 1, [S.HYDRANT]: 12, [S.BOWL]: 9, [S.LEASH]: 9, [S.BONE]: 9 }),
+  // Paws land only on reels 2, 3 and 4: Doggy Park needs one on each.
+  // Reels 1 and 5 carry no plates or paws, so extra low symbols keep their length in line.
+  baseReel(0, 0, 0, { [S.JBONUS]: 2, [S.HYDRANT]: 14, [S.BONE]: 11, [S.BALL]: 11 }),
+  baseReel(4, 8, 1, { [S.BOWL]: 10, [S.LEASH]: 10, [S.BONE]: 9, [S.BALL]: 9 }),
+  baseReel(4, 8, 1, { [S.BOWL]: 10, [S.LEASH]: 10, [S.BONE]: 9, [S.BALL]: 9 }),
+  baseReel(5, 8, 1, { [S.BOWL]: 10, [S.LEASH]: 10, [S.BONE]: 9, [S.BALL]: 9, [S.HYDRANT]: 6 }),
+  baseReel(0, 0, 0, { [S.MBONUS]: 1, [S.HYDRANT]: 12, [S.BOWL]: 9, [S.LEASH]: 9, [S.BONE]: 10, [S.BALL]: 11 }),
 ];
 
 /** Dog Park free-spin strips. Jerry and the wilds he leaves are the only wilds; the park symbols
  * non-paying park scenery (bushes and flowers) that keeps the pays in check. */
 const WALK_REEL: StripSpec = {
-  counts: { [S.JERRY]: 6, [S.MAMA]: 3, [S.VEST]: 4, [S.OOH]: 4, [S.BONE]: 32, [S.BALL]: 32, [S.BOWL]: 34, [S.LEASH]: 34, [S.HYDRANT]: 41, [S.PAW]: 1, [S.TREE]: 70, [S.BUSH]: 74, [S.TULIPS]: 76, [S.DAISIES]: 78 },
+  counts: { [S.JERRY]: 6, [S.MAMA]: 3, [S.VEST]: 4, [S.OOH]: 4, [S.BONE]: 32, [S.BALL]: 32, [S.BOWL]: 34, [S.LEASH]: 34, [S.HYDRANT]: 42, [S.TREE]: 70, [S.BUSH]: 74, [S.TULIPS]: 76, [S.DAISIES]: 78 },
 };
 export const WALK_STRIPS: StripSpec[] = [WALK_REEL, WALK_REEL, WALK_REEL, WALK_REEL, WALK_REEL];
 
@@ -93,9 +93,9 @@ export const TRIGGERS = {
 };
 
 export const WALK = {
-  spinsForPaws: { 3: 5, 4: 7, 5: 9 } as Record<number, number>,
-  retriggerPaws: 2, // paws needed during free spins for extra spins
-  retriggerSpins: 2,
+  spinsForPaws: { 3: 5, 4: 5, 5: 5 } as Record<number, number>, // always 3 paws (one each on reels 2-4): 5 spins
+  retriggerPaws: 99, // no extra spins during the bonus (the park reels carry no paws)
+  retriggerSpins: 0,
   maxSpins: 30,
   // Each spin Jerry roams up to 2 squares at random (on about 3.5 of 6 spins he moves); every
   // square he leaves becomes a sticky wild for the rest of the bonus.
@@ -152,8 +152,8 @@ export const LIMITS = {
  * a spin divided by the 95% RTP target. `npm run sim` re-measures them.
  */
 export const BUY = {
-  walk: 37.3,
-  heart: 47.0,
+  walk: 37.4,
+  heart: 47.8,
 };
 
 /** Free-play bet steps in credits. */

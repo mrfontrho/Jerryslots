@@ -17,8 +17,8 @@ It's a mobile-first installable web app (PWA). Open it on a phone and use **Add 
 
 A help chip on top of the reel box switches every 5 seconds between the two bonus triggers, shown with the real symbols: "3 [paw] = Doggy Park Bonus" and "[Jerry Bonus] + [Mama Bonus] = Heart Link Bonus".
 
-### Bonus 1: Doggy Park (3+ paws)
-5/7/9 free spins, with a **SPINS PLAYED | WON** tally on top of the reel box that adds up after every spin. Jerry is off the leash and roams the dog park as a **wild**: each spin he can romp up to 2 spaces in a random direction (he moves on about 3.5 of every 6 spins), and every square he leaves becomes a **sticky park wild for the rest of the bonus** (gold-bordered so locked squares stand out), so each spin can add up to 2 wilds. **Every Jerry that lands on the park reels is wild** for that spin. Trees, bushes, tulips and daisies on the park reels are Doggy Park symbols with small pays (tree 0.05/0.15/0.41x, bush 0.04/0.12/0.31x, tulips 0.03/0.10/0.31x, daisies 0.02/0.08/0.26x for 3/4/5). This is the swingy bonus: there is **no minimum**: it pays exactly what the wilds win, up to the 200x cap. 2+ paws add 2 spins. A Doggy Park that pays **100x or more** ends with **"YOU GOT THE ZOOMIES!"**: giant rainbow text and speed streaks while Jerry tears back and forth across the screen, then a glowing result card with the win as a multiple of the bet.
+### Bonus 1: Doggy Park (3 paws, reels 2–4)
+Paws land only on reels 2, 3 and 4; a paw on all three gives **5 free spins** (every Doggy Park is 5 spins, and no extra spins are added during it), with a **SPINS PLAYED | WON** tally on top of the reel box that adds up after every spin. Jerry is off the leash and roams the dog park as a **wild**: each spin he can romp up to 2 spaces in a random direction (he moves on about 3.5 of every 6 spins), and every square he leaves becomes a **sticky park wild for the rest of the bonus** (gold-bordered so locked squares stand out), so each spin can add up to 2 wilds. **Every Jerry that lands on the park reels is wild** for that spin. Trees, bushes, tulips and daisies on the park reels are Doggy Park symbols with small pays (tree 0.05/0.15/0.41x, bush 0.04/0.12/0.31x, tulips 0.03/0.10/0.31x, daisies 0.02/0.08/0.26x for 3/4/5). This is the swingy bonus: there is **no minimum**: it pays exactly what the wilds win, up to the 200x cap. A Doggy Park that pays **100x or more** ends with **"YOU GOT THE ZOOMIES!"**: giant rainbow text and speed streaks while Jerry tears back and forth across the screen, then a glowing result card with the win as a multiple of the bet.
 
 ### Bonus 2: Heart Link (Jerry Bonus + Mama Bonus): Mama multiplies the love
 Two special bonus symbols start it: the **Jerry Bonus**, which only lands on reel 1, and the **Mama Bonus**, which only lands on reel 5. Land both in one spin (a Jerry Bonus on reel 1 makes reel 5 spin longer). Jerry fills **all of reel 1** as one tall wild for the whole bonus. Food plates land on reels 2–4 only; any showing when the bonus starts turn into Ooh La La hearts worth their value. Hearts land on reels 2, 3 and 4 and stick over a **fixed 8 spins** (a SPIN 3 / 8 counter shows where you are; nothing that lands adds spins).
@@ -35,18 +35,18 @@ Three fixed jackpots show at the top of the screen, scaled to your bet and shown
 | Major | 50x | 1 in 14,700 spins |
 
 ### Foodie Parade (must hit by)
-Every food plate that lands on a regular spin **without** a bonus adds 1 to the **Foodie Parade meter** at the upper right of the reels (any value, jackpot plates too). The plates fly into the meter as they count. At **300** assorted food plates rain down behind a giant **"FOODIES FOR EVERYONE!"** and the parade awards a **free bonus: Doggy Park or Heart Link, 50/50** (played as the same spin a bonus buy gives you). It comes about every 253 spins on top of the regular bonuses.
+Every food plate that lands on a regular spin **without** a bonus adds 1 to the **Foodie Parade meter** at the upper right of the reels (any value, jackpot plates too). The plates fly into the meter as they count. At **300** assorted food plates rain down behind a giant **"FOODIES FOR EVERYONE!"** and the parade awards a **free bonus: Doggy Park or Heart Link, 50/50** (played as the same spin a bonus buy gives you). It comes about every 246 spins on top of the regular bonuses.
 
 - **One meter per bet size.** Change the bet and the meter shows where that bet left off.
 - **Saved between visits.**
 - **Only the parade resets it.** Winning a bonus the regular way doesn't.
 
-To pay for the parade and more frequent bonuses, regular spins pay **0.4256x** the original line pays (rounded to the cent), which keeps regular-spin line wins at an 18% share of the total payout. The Doggy Park pays **1.028x** them, which keeps its average where it was with the 200x bonus cap; the paytable shows both.
+To pay for the parade and more frequent bonuses, regular spins pay **0.4115x** the original line pays (rounded to the cent), about a 15% share of the total payout. The Doggy Park pays **1.028x** them, which keeps its average where it was with the 200x bonus cap; the paytable shows both.
 
 **Bonus cap: 200x.** Neither bonus pays more than 200x the bet (jackpots are paid on top). The RTP that used to come from 200–250x results was moved into the rest of each bonus: Doggy Park pays went up 2.8%, and Heart Link hearts are worth 1x a little more often (29% of hearts instead of 20%).
 
 ### Buy a bonus
-The **BUY** button skips the wait: pick the Doggy Park (**37.3x** bet, a spin that lands 3 paws and 5 free spins) or Heart Link (**47.0x** bet, a spin that lands the Jerry Bonus and Mama Bonus; its price includes its share of the jackpots). Prices are the measured average payout of that spin divided by 95%, so a buy returns the same 95% as regular play (simulated: 95.0% and 95.0%).
+The **BUY** button skips the wait: pick the Doggy Park (**37.4x** bet, a spin that lands 3 paws and 5 free spins) or Heart Link (**47.8x** bet, a spin that lands the Jerry Bonus and Mama Bonus; its price includes its share of the jackpots). Prices are the measured average payout of that spin divided by 95%, so a buy returns the same 95% as regular play (simulated: 95.0% and 95.0%).
 
 ### Controls
 **SPEED** cycles through three spin speeds (one, two or three arrows lit). Special moments always play at normal speed whatever the setting, then the game goes back to it: lucky moments (and the spin they ride on), the bonus trigger celebration, banners, Mama's multiplier, big wins, the Zoomies and Mega Love Win scenes, bonus result cards, the Foodie Parade and Mama paying the bills. **AUTO** plays 10–100 spins and stops when a bonus starts. Inside a bonus, each free spin or respin waits for a tap on SPIN; toggle **AUTO** during the bonus to let it play itself.
@@ -66,16 +66,16 @@ All numbers are multiples of the bet. Full details are in [`docs/MATH_REPORT.md`
 
 | | Target | Result |
 |---|---|---|
-| RTP | 95% | **94.47%** (±0.52%; 94.85% from the exact trigger odds) |
-| Hit frequency | ~25% | 28.2% |
-| Any bonus | about 1 in 65 | 1 in 65.6 (Doggy Park 1 in 106.5, Heart Link 1 in 170.6); 1 in 52 counting Foodie Parades |
-| Doggy Park | volatile | 5 free spins, no minimum, median 21x, 1 in 10 over 95x, 200x cap |
+| RTP | 95% | **94.84%** (±0.52%) |
+| Hit frequency | ~25% | 26.9% |
+| Any bonus | about 1 in 65 | 1 in 60.5 (Doggy Park 1 in 93.8, Heart Link 1 in 170.6); 1 in 48.6 counting Foodie Parades |
+| Doggy Park | volatile | 5 free spins (3 paws on reels 2–4), no minimum, median 20x, 1 in 10 over 87x, 200x cap |
 | Heart Link | Mama multiplies | 8 fixed spins, no minimum, median 25x, 1 in 10 over 100x, 200x cap; full board about 1 in 15 (Mama's bonus multiplier after the last spin); Mama about 1.8 visits on average (x2 80%, x3 20%) |
-| Foodie Parade | free bonus every 300 food | 1 in 253 spins, average 40.1x |
-| Bonus buy | 95% | Doggy Park 37.3x, Heart Link 47.0x (both 95%) |
+| Foodie Parade | free bonus every 300 food | 1 in 246 spins, average 40.4x |
+| Bonus buy | 95% | Doggy Park 37.4x, Heart Link 47.8x (both 95%) |
 | Max win per spin | no huge jackpot | 300x cap (jackpots paid on top; Major is 50x), no Grand |
 
-RTP split: regular-spin pays 17.2%, Doggy Park 35.6%, Heart Link 24.7%, Foodie Parade 15.4%, jackpots 2.0% (lucky moments are presentation only).
+RTP split: regular-spin pays 14.5%, Doggy Park 37.7%, Heart Link 24.7%, Foodie Parade 15.9%, jackpots 2.1% (lucky moments are presentation only).
 
 All tuning lives in [`src/math/config.ts`](src/math/config.ts). After changing it:
 
