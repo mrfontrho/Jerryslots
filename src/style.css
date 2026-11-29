@@ -713,3 +713,10 @@ body { background: linear-gradient(#4fb8ff, #d9f4ff); background-color: #9edcff;
 .install-chip { transition: opacity .25s; }
 .stage:has(.bubble:not(.hide)) .install-chip { opacity: 0; pointer-events: none; }
 @media (max-width: 340px) { .food-meter { width: 80px; padding: 3px 5px 4px; } .food-meter .fm-art { width: 20px; height: 20px; } .food-meter .fm-num { font-size: 11px; } .food-meter .fm-num b { font-size: 14px; } .food-meter .fm-label { font-size: 7.5px; } }
+/* Foodie Parade: huge text in front of the food raining down (no dark box, so the food shows behind) */
+.banner.parade-banner { z-index: 70; background: none; border: 0; padding: 0; white-space: normal; width: 96%; line-height: .95; font-size: clamp(46px, 15vw, 74px); font-weight: 900; letter-spacing: 1px; }
+.banner.parade-banner span { display: block; color: #ffd23a; -webkit-text-stroke: 3px #9a3a00; paint-order: stroke fill; text-shadow: 0 6px 0 #9a3a00, 0 0 26px rgba(255,140,40,.95), 0 0 50px rgba(255,255,255,.6); animation: paradeWord .9s cubic-bezier(.3,1.6,.5,1) both, paradeBounce 1s ease-in-out .9s infinite alternate; }
+.banner.parade-banner span:nth-child(2) { color: #fff; font-size: .7em; animation-delay: .15s, 1.05s; }
+.banner.parade-banner span:nth-child(3) { color: #ff6a3d; -webkit-text-stroke-color: #7a1a00; animation-delay: .3s, 1.2s; }
+@keyframes paradeWord { 0% { transform: scale(.2) rotate(-12deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes paradeBounce { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-6px) rotate(2deg); } }

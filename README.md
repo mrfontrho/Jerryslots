@@ -35,7 +35,7 @@ Three fixed jackpots show at the top of the screen, scaled to your bet and shown
 | Major | 50x | 1 in 14,700 spins |
 
 ### Foodie Parade (must hit by)
-Every food plate that lands on a regular spin **without** a bonus adds 1 to the **Foodie Parade meter** at the upper right of the reels (any value, jackpot plates too). The plates fly into the meter as they count. At **250** assorted food plates rain down over the screen and the parade awards a **free bonus: Doggy Park or Heart Link, 50/50** (played as the same spin a bonus buy gives you). It comes about every 215 spins on top of the regular bonuses.
+Every food plate that lands on a regular spin **without** a bonus adds 1 to the **Foodie Parade meter** at the upper right of the reels (any value, jackpot plates too). The plates fly into the meter as they count. At **250** assorted food plates rain down behind a giant **"FOODIES FOR EVERYONE!"** and the parade awards a **free bonus: Doggy Park or Heart Link, 50/50** (played as the same spin a bonus buy gives you). It comes about every 215 spins on top of the regular bonuses.
 
 - **One meter per bet size.** Change the bet and the meter shows where that bet left off.
 - **Saved between visits.**

@@ -589,8 +589,11 @@ export class Game {
       setTimeout(() => f.remove(), 5600);
     }
     this.confetti(30);
-    this.setWinbar('The food is on parade!');
-    await this.banner('FOODIE PARADE!<small>Jerry\u2019s food is on parade</small>', 2400);
+    this.setWinbar('FOODIES FOR EVERYONE!');
+    // Big, bouncy text in front of the falling food.
+    this.$.banner.classList.add('parade-banner');
+    await this.banner('<span>FOODIES</span><span>FOR</span><span>EVERYONE!</span>', 2800);
+    this.$.banner.classList.remove('parade-banner');
     const kind: BuyKind = Math.random() < FOODIE.walkChance ? 'walk' : 'heart';
     sound.special();
     await this.banner(`FREE ${kind === 'walk' ? 'DOGGY PARK' : 'HEART LINK'}!<small>On the house from the parade</small>`, 2000);
