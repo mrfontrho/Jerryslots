@@ -23,7 +23,7 @@ A help chip on top of the reel box switches every 5 seconds between the two bonu
 ### Bonus 2: Heart Link (Jerry Bonus + Mama Bonus): Mama multiplies the love
 Two special bonus symbols start it: the **Jerry Bonus**, which only lands on reel 1, and the **Mama Bonus**, which only lands on reel 5. Land both in one spin (a Jerry Bonus on reel 1 makes reel 5 spin longer). Jerry fills **all of reel 1** as one tall wild for the whole bonus. Food plates land on reels 2–4 only; any showing when the bonus starts turn into Ooh La La hearts worth their value. Hearts land on reels 2, 3 and 4 and stick over a **fixed 8 spins** (a SPIN 3 / 8 counter shows where you are; nothing that lands adds spins).
 
-**Mama is the multiplier.** The Mama Bonus starts the bonus but doesn't multiply. During the spins Mama can land on reel 5 (about 1.8 times a bonus on average, with no guarantee: about 1 in 8 Heart Links she never comes, and some get 4 or more visits). Each time she expands over reel 5, shows a random **x2, x3 or x5** and takes her time: and **every heart on screen is multiplied** before the next spin, so her visits stack. Every heart moves Jerry along the track toward Mama, and **filling the bar (every square of reels 2–4, about 1 in 15 Heart Links) guarantees a Mama multiplier**, as the note under the bar says. Hearts are worth 0.5x or 1x; after the last spin, every heart pays its value. There's no minimum: it pays exactly what the hearts are worth.
+**Mama is the multiplier.** The Mama Bonus starts the bonus but doesn't multiply. During the spins Mama can land on reel 5 (about 1.8 times a bonus on average, with no guarantee: about 1 in 8 Heart Links she never comes, and some get 4 or more visits). Each time she expands over reel 5, shows a random **x2, x3 or x5** and takes her time: and **every heart on screen is multiplied** before the next spin, so her visits stack. Every heart moves Jerry along the track toward Mama, and **filling the bar (every square of reels 2–4, about 1 in 15 Heart Links) guarantees Mama's bonus multiplier**, as the note under the bar says: any spins left still play (more chances for Mama to land), then after the last spin she pops up on reel 5 with her bonus multiplier for every heart. Hearts are worth 0.5x or 1x; after the last spin, every heart pays its value. There's no minimum: it pays exactly what the hearts are worth.
 
 ### Jackpots (Mini, Minor, Major)
 Three fixed jackpots show at the top of the screen, scaled to your bet and shown in whole dollars: **Mini 10x, Minor 25x, Major 50x** your bet. Food plates and Heart Link hearts can show **MINI**, **MINOR** or **MAJOR** instead of a value; a jackpot plate on reels 2–4 becomes a jackpot heart when Heart Link starts, and a jackpot heart on the board at the end pays its jackpot (Mama doesn't multiply jackpots). No Grand.
@@ -66,11 +66,11 @@ All numbers are multiples of the bet. Full details are in [`docs/MATH_REPORT.md`
 
 | | Target | Result |
 |---|---|---|
-| RTP | 95% | **94.90%** (±0.49%) |
+| RTP | 95% | **94.86%** (±0.49%) |
 | Hit frequency | ~25% | 25.2% |
 | Any bonus | about 1 in 75 | 1 in 73 (Doggy Park 1 in 119, Heart Link 1 in 190) |
 | Doggy Park | volatile | 5 free spins, no minimum, median 21x, 1 in 10 over 95x, 200x cap |
-| Heart Link | Mama multiplies | 8 fixed spins, no minimum, median 23.5x, 1 in 10 over 84x, 200x cap; full board about 1 in 15; Mama 1.8 visits on average (x2/x3/x5), none guaranteed |
+| Heart Link | Mama multiplies | 8 fixed spins, no minimum, median 23x, 1 in 10 over 85x, 200x cap; full board about 1 in 15 (Mama's bonus multiplier after the last spin); Mama about 1.8 visits on average (x2/x3/x5) |
 | Foodie Parade | free bonus every 250 food | 1 in 216 spins, average 37.9x |
 | Bonus buy | 95% | Doggy Park 37.3x, Heart Link 42.5x (both 95%) |
 | Max win per spin | no huge jackpot | 300x cap (jackpots paid on top; Major is 50x), no Grand |

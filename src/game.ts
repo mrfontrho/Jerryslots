@@ -622,7 +622,7 @@ export class Game {
     if (want === 'luckmama' || want === 'mamabonus') { this.forcedLuck = 'mama'; want = 'heart'; }
     if (want === 'luckjerry') { this.forcedLuck = 'jerry'; want = 'walk'; }
     const ok = (r: RoundResult) =>
-      want === 'walk' ? !!r.walk : want === 'jerry' ? !!r.walk && r.walk.spins.some((w) => w.jerryWilds.length > 0) : want === 'heart' ? !!r.heart && !r.walk : want === 'mama' ? !!r.heart && !r.walk && r.heart.mamaCount >= 2 : want === 'jackpot' ? !!r.heart && !r.walk && r.heart.wonJackpots.length > 0 : want === 'love' ? !!r.heart && !r.walk && r.heart.total >= 100 && r.heart.total < 130 : want === 'full' ? !!r.heart && !r.walk && r.heart.steps.some((st) => st.boardFull) : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : want === 'food' ? !r.walk && !r.heart && r.landedGrid.includes(S.PLATE) : want === 'zoomies' ? !!r.walk && !r.heart && r.walk.total >= 100 && r.walk.total < 150 : true;
+      want === 'walk' ? !!r.walk : want === 'jerry' ? !!r.walk && r.walk.spins.some((w) => w.jerryWilds.length > 0) : want === 'heart' ? !!r.heart && !r.walk : want === 'mama' ? !!r.heart && !r.walk && r.heart.mamaCount >= 2 : want === 'jackpot' ? !!r.heart && !r.walk && r.heart.wonJackpots.length > 0 : want === 'love' ? !!r.heart && !r.walk && r.heart.total >= 100 && r.heart.total < 130 : want === 'full' ? !!r.heart && !r.walk && r.heart.steps.some((st) => st.boardFull) : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : want === 'food' ? !r.walk && !r.heart && r.landedGrid.includes(S.PLATE) : want === 'zoomies' ? !!r.walk && !r.heart && r.walk.total >= 100 && r.walk.total < 150 : want === 'fullearly' ? !!r.heart && !r.walk && r.heart.steps.findIndex((st) => st.boardFull) >= 0 && r.heart.steps.findIndex((st) => st.boardFull) <= 4 : true;
     for (let i = 0; i < 2_000_000; i++) { const r = playRound(rng); if (ok(r)) return r; }
     return playRound(rng);
   }
@@ -1206,7 +1206,7 @@ export class Game {
       <h2>HEART LINK</h2>
       <p><b>Mama's here, and she's bringing the love!</b></p>
       <p>Jerry fills reel 1. Ooh La La hearts with values land on reels 2, 3 and 4 and stick. On any spin Mama may land on reel 5: she expands and <b>multiplies every heart on screen</b> by x${HEART.mamaValues.join(', x')}, and she can land again and again! After ${HEART.spins} spins, every heart pays.</p>
-      <p>Every heart moves Jerry closer to Mama. <b>Fill the bar with hearts and Mama is guaranteed to land!</b></p>
+      <p>Every heart moves Jerry closer to Mama. <b>Fill the bar with hearts and Mama\u2019s bonus multiplier is guaranteed after the last spin!</b></p>
       <p class="fineprint">${HEART.spins} spins, no matter what lands.</p>
       <button class="btn" data-close>Bring on the love!</button>`);
 
@@ -1253,8 +1253,13 @@ export class Game {
         cell.className = 'cell hl hl-spin';
         cell.innerHTML = this.miniReel(Math.floor(i / ROWS));
       }
+      // Board already full: the spin is only for Mama, so her slots on reel 5 light up.
+      const huntOnly = !empties.some((i) => i < CELLS - ROWS); // no open squares left on reels 2-4
+      const mamaSlots = [...Array(ROWS).keys()].map((r) => this.reels.cell((REELS - 1) * ROWS + r));
+      if (huntOnly) { this.setWinbar('All hearts in! Spinning for Mama...'); mamaSlots.forEach((c) => c.classList.add('hunt')); }
       sound.spinStart();
-      await wait(900);
+      await wait(huntOnly ? 1300 : 900);
+      if (huntOnly) mamaSlots.forEach((c) => c.classList.remove('hunt'));
       const landedAt = new Map(step.landed.map((l) => [l.cell, l]));
       for (const i of shuffle(empties)) {
         await wait(110 + Math.random() * 110);
@@ -1266,21 +1271,29 @@ export class Game {
         if (l) { sound.heart(); this.heartTrack(types); } else sound.tick();
       }
       this.fb('sum', fmt(sum() * bet), step.landed.length > 0);
+      if (step.boardFull) {
+        // Every square of reels 2-4 has a heart: Jerry reaches Mama, and her bonus multiplier comes after the last spin.
+        const game = this.root.querySelector('.game') as HTMLElement;
+        game.classList.add('linked');
+        this.$.trackLabel.textContent = 'Jerry made it to Mama!';
+        sound.link();
+        this.confetti(30);
+        await this.banner(`ALL HEARTS!<small>${step.spinsLeft ? 'Mama\u2019s bonus comes after the last spin' : 'Here comes Mama\u2019s bonus!'}</small>`, 1600);
+      }
       if (step.mama) {
-        if (step.boardFull) {
-          // Every square of reels 2-4 has a heart: Jerry reaches Mama, and she always comes.
-          const game = this.root.querySelector('.game') as HTMLElement;
-          game.classList.add('linked');
-          this.$.trackLabel.textContent = 'Jerry made it to Mama!';
-          sound.link();
-          this.confetti(30);
-          await this.banner('ALL HEARTS!<small>Jerry made it to Mama!</small>', 1400);
-        }
         { const m = step.mama; await this.slowly(() => this.mamaLands(m, step.values, ++mamaVisits, types, values, jackpots, bet)); }
       } else {
-        this.setWinbar(step.landed.length ? 'Love is landing!' : step.spinsLeft ? `Spins left: ${step.spinsLeft}` : 'Last spin!');
+        this.setWinbar(huntOnly ? (step.spinsLeft ? `No Mama this time. Spins left: ${step.spinsLeft}` : 'Last spin!') : step.landed.length ? 'Love is landing!' : step.spinsLeft ? `Spins left: ${step.spinsLeft}` : 'Last spin!');
         await wait(450);
       }
+    }
+
+    // Full board: after the last spin Mama pops up on reel 5 with her bonus multiplier.
+    if (heart.fullBoardMama) {
+      const fb = heart.fullBoardMama;
+      this.$.trackLabel.textContent = 'Mama\u2019s bonus!';
+      await this.banner('MAMA\u2019S BONUS!<small>For filling every square</small>', 1600);
+      await this.slowly(() => this.mamaLands(fb.mama, fb.values, ++mamaVisits, types, values, jackpots, bet, true));
     }
 
     // Payout: every heart on the board pays its value, left to right.
@@ -1395,7 +1408,7 @@ export class Game {
   }
 
   /** Mama lands on reel 5: she expands over the reel, shows her multiplier and multiplies every heart. */
-  private async mamaLands(m: MamaLanding, after: number[], visit: number, types: number[], values: number[], jackpots: number[], bet: number) {
+  private async mamaLands(m: MamaLanding, after: number[], visit: number, types: number[], values: number[], jackpots: number[], bet: number, bonus = false) {
     const game = this.root.querySelector('.game') as HTMLElement;
     const fx = this.reels.fx;
     const row = m.cell % ROWS;
@@ -1409,7 +1422,7 @@ export class Game {
     sound.bark(0.3, 1.1);
     if (m.mult >= 5) this.confetti(24);
     await wait(700); // let her expand and settle before the banner
-    await this.banner(`MAMA x${m.mult}!<small>${visit > 1 ? 'She’s back! ' : ''}Every heart is multiplied</small>`, 1900);
+    await this.banner(`MAMA x${m.mult}!<small>${bonus ? 'Her bonus for filling every square!' : `${visit > 1 ? 'She’s back! ' : ''}Every heart is multiplied`}</small>`, 1900);
     const cells = [...Array(CELLS).keys()].filter((i) => types[i] === HL_HEART && jackpots[i] < 0);
     if (!cells.length) this.setWinbar('No hearts yet... Mama will be back!');
     else this.setWinbar(`Every heart x${m.mult}!`);
@@ -1582,9 +1595,9 @@ export class Game {
         <div class="pay-item"><div class="pi-art">${cachedArt(S.MBONUS)}</div><div class="pi-pays">The Mama Bonus lands only on reel 5. Land both in the same spin to start Heart Link.</div></div>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.PLATE, { dish: 'filet' })}</div><div class="pi-pays">Food plates land on reels 2\u20134 and show their value: ${plateList}. They become hearts when Heart Link starts.</div></div>
         <ul><li>Jerry fills all of reel 1 as a wild for the whole bonus. Plates on reels 2\u20134 turn into Ooh La La hearts worth their value.</li>
-        <li>Hearts worth ${HEART.values.map((v) => fmt(v * bet)).join(' or ')} land on reels 2, 3 and 4 and stick. You get ${HEART.spins} spins, whatever lands (if every square fills first, the bonus ends there).</li>
+        <li>Hearts worth ${HEART.values.map((v) => fmt(v * bet)).join(' or ')} land on reels 2, 3 and 4 and stick. You get ${HEART.spins} spins, whatever lands.</li>
         <li>The Mama Bonus starts the bonus but doesn\u2019t multiply. During the spins Mama can land on reel 5 (about 1.8 times a bonus on average; about 1 bonus in 8 she doesn\u2019t come at all). Each time, she expands over reel 5, shows a multiplier of x${HEART.mamaValues.join(', x')}, and every heart on screen is multiplied before the next spin. Multipliers stack when she comes back.</li>
-        <li>Every heart moves Jerry along the track toward Mama. Fill the bar (every square of reels 2\u20134) and Mama is guaranteed to land and multiply them.</li>
+        <li>Every heart moves Jerry along the track toward Mama. Fill the bar (every square of reels 2\u20134) and Mama\u2019s bonus is guaranteed: any spins left still play (each one another chance for her to land), then after the last spin she pops up on reel 5 with a bonus multiplier for every heart.</li>
         <li>After the last spin, every heart on the board pays its value.</li>
         <li>Heart Link has no minimum: it pays exactly what the hearts are worth, up to ${LIMITS.bonusCap}x.</li></ul>
         <h3>Jackpots</h3>

@@ -111,7 +111,7 @@ export const HEART = {
   // Hearts fill reels 2-4 (a full board) in about 1 in 15 Heart Links.
   // Mama: the Mama Bonus that starts the bonus only triggers it. Mama lands on reel 5 during the
   // spins (about 1.8 times a bonus, none guaranteed except on a full board) and multiplies every heart.
-  pMama: 0.22, // chance Mama lands on a spin (she always lands when hearts fill reels 2-4)
+  pMama: 0.2135, // chance Mama lands on a spin (filling reels 2-4 also earns her bonus after the last spin)
   mamaValues: [2, 3, 5],
   mamaWeights: [94, 4.5, 1.5],
 };

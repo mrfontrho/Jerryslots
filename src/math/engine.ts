@@ -195,8 +195,8 @@ export interface MamaLanding {
 
 export interface HeartStep {
   landed: { cell: number; type: number; value: number; jackpot: number }[]; // new hearts (value before Mama); jackpot tier or -1
-  mama: MamaLanding | null; // Mama landed on this respin (guaranteed when the hearts fill reels 2-4)
-  boardFull: boolean; // the hearts filled every square of reels 2-4 on this respin
+  mama: MamaLanding | null; // Mama landed at random on this spin
+  boardFull: boolean; // the hearts filled every square of reels 2-4 on this spin (Mama is then guaranteed after the last spin)
   values: number[]; // every heart value on the board after this respin (Mama applied)
   spinsLeft: number; // after this spin
 }
@@ -212,7 +212,9 @@ export interface HeartResult {
   jackpots: number[]; // jackpot tier on each heart, or -1
   wonJackpots: number[]; // tiers of the jackpot hearts on the final board, left to right
   collected: number[]; // every heart on the final board, left to right (they all pay)
-  mamaCount: number; // how many times Mama landed on a respin
+  /** Full board: Mama's guaranteed bonus multiplier, awarded after the last spin (values after it). */
+  fullBoardMama: { mama: MamaLanding; values: number[] } | null;
+  mamaCount: number; // how many times Mama landed (random landings plus the full-board bonus)
   heartSum: number; // sum of every heart value at the end
   rawTotal: number;
   total: number; // after floor and cap
@@ -268,7 +270,9 @@ export function playHeart(grid: number[], plateValues: number[], rng: Rng, detai
   const steps: HeartStep[] = [];
   let spinsLeft = HEART.spins;
   const open = () => types.some((t, i) => t === HL_EMPTY && isHeartCol(i));
-  while (spinsLeft > 0 && open()) {
+  let fullDone = false; // the full-board guarantee happens once
+  // Every spin plays, even after the board fills: the rest are chances for Mama.
+  while (spinsLeft > 0) {
     const landed: { cell: number; type: number; value: number; jackpot: number }[] = [];
     for (let i = ROWS; i < CELLS - ROWS; i++) {
       if (types[i] !== HL_EMPTY) continue;
@@ -280,10 +284,11 @@ export function playHeart(grid: number[], plateValues: number[], rng: Rng, detai
       }
     }
     let mama: MamaLanding | null = null;
-    // Mama lands at random, and always when the hearts have just filled reels 2-4.
+    // Mama lands at random on any spin. Filling reels 2-4 earns her bonus multiplier after the last spin.
     const mamaRoll = rng() < HEART.pMama;
-    const boardFull = !open();
-    if (mamaRoll || boardFull) {
+    const boardFull = !fullDone && !open();
+    if (boardFull) fullDone = true;
+    if (mamaRoll) {
       mama = { cell: (REELS - 1) * ROWS + randInt(rng, ROWS), mult: rollMamaMultiplier(rng) };
       multiplyAll(mama.mult);
       mamaCount++;
@@ -292,13 +297,21 @@ export function playHeart(grid: number[], plateValues: number[], rng: Rng, detai
     spinsLeft--;
     if (details) steps.push({ landed, mama, boardFull, values: values.slice(), spinsLeft });
   }
+  // Full board: after every spin has played, Mama pops up with her bonus multiplier.
+  let fullBoardMama: HeartResult['fullBoardMama'] = null;
+  if (fullDone) {
+    const mama = { cell: (REELS - 1) * ROWS + randInt(rng, ROWS), mult: rollMamaMultiplier(rng) };
+    multiplyAll(mama.mult);
+    mamaCount++;
+    fullBoardMama = { mama, values: values.slice() };
+  }
   const collected = heartsOnBoard(types);
   const wonJackpots: number[] = [];
   let heartSum = 0;
   for (const c of collected) { heartSum += values[c]; if (jackpots[c] >= 0) wonJackpots.push(jackpots[c]); }
   const rawTotal = heartSum;
   const total = Math.min(LIMITS.bonusCap, Math.max(LIMITS.heartFloor, rawTotal));
-  return { kind: 'heart', initial, initialMama, startValues, steps, types, values, jackpots, wonJackpots, collected, mamaCount, heartSum, rawTotal, total };
+  return { kind: 'heart', initial, initialMama, startValues, steps, types, values, jackpots, wonJackpots, collected, fullBoardMama, mamaCount, heartSum, rawTotal, total };
 }
 
 /** Heart Link starts when a Jerry Bonus (reel 1) and a Mama Bonus (reel 5) land together. */
