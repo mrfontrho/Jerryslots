@@ -40,7 +40,7 @@ export const PX_DEFS = `
       <stop offset="0" stop-color="#7a4a32"/><stop offset=".5" stop-color="#4c2a1b"/><stop offset="1" stop-color="#2c160c"/>
     </linearGradient>
     <radialGradient id="pxMamaIris" cx="50%" cy="60%" r="60%">
-      <stop offset="0" stop-color="#b9d3e6"/><stop offset=".55" stop-color="#6f93ad"/><stop offset="1" stop-color="#2f4a5e"/>
+      <stop offset="0" stop-color="#cfe8b8"/><stop offset=".55" stop-color="#6ea85f"/><stop offset="1" stop-color="#2d5a2a"/>
     </radialGradient>
     <linearGradient id="pxShirt" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#a9c3e2"/><stop offset="1" stop-color="#5f80ab"/>

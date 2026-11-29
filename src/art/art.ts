@@ -300,7 +300,7 @@ export function mamaFace(): string {
     <path d="M70 88 Q80 82 90 87 M110 87 Q120 82 130 88" stroke="#4a2c1f" stroke-width="3.2" fill="none" stroke-linecap="round"/>
     <path d="M70 100 Q80 92 90 100 Q80 106 70 100Z" fill="#fff"/>
     <path d="M110 100 Q120 92 130 100 Q120 106 110 100Z" fill="#fff"/>
-    <circle cx="80" cy="99.5" r="4.6" fill="#6f8ca3"/><circle cx="120" cy="99.5" r="4.6" fill="#6f8ca3"/>
+    <circle cx="80" cy="99.5" r="4.6" fill="#5e9a52"/><circle cx="120" cy="99.5" r="4.6" fill="#5e9a52"/>
     <circle cx="80" cy="99.5" r="2.2" fill="#1d2630"/><circle cx="120" cy="99.5" r="2.2" fill="#1d2630"/>
     <circle cx="81.5" cy="98" r="1.2" fill="#fff"/><circle cx="121.5" cy="98" r="1.2" fill="#fff"/>
     <path d="M68 99 Q80 89 92 99 M108 99 Q120 89 132 99" stroke="#2e1d14" stroke-width="2.2" fill="none" stroke-linecap="round"/>
