@@ -720,3 +720,24 @@ body { background: linear-gradient(#4fb8ff, #d9f4ff); background-color: #9edcff;
 .banner.parade-banner span:nth-child(3) { color: #ff6a3d; -webkit-text-stroke-color: #7a1a00; animation-delay: .3s, 1.2s; }
 @keyframes paradeWord { 0% { transform: scale(.2) rotate(-12deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
 @keyframes paradeBounce { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-6px) rotate(2deg); } }
+
+/* You got the Zoomies! (Doggy Park 100x+) */
+.banner.zoom-banner { z-index: 70; background: none; border: 0; padding: 0; white-space: normal; width: 96%; line-height: .9; font-weight: 900; text-shadow: none; }
+.banner.zoom-banner span { display: block; }
+.banner.zoom-banner .zb-top { font-size: clamp(26px, 8vw, 40px); color: #fff; -webkit-text-stroke: 2px #1d5fae; paint-order: stroke fill; text-shadow: 0 4px 0 #1d5fae; animation: zoomIn .5s cubic-bezier(.3,1.5,.5,1) both; }
+.banner.zoom-banner .zb-main { margin: 4px 0; font-size: clamp(58px, 19vw, 96px); font-style: italic; letter-spacing: 1px; background: linear-gradient(90deg, #ff4f4f, #ffb21a, #ffe14a, #4fd16a, #3fa9ff, #b06aff); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 3px #3a1a00; filter: drop-shadow(0 6px 0 #3a1a00) drop-shadow(0 0 18px rgba(255,255,255,.8)); animation: zoomIn .55s cubic-bezier(.3,1.5,.5,1) .15s both, zoomWiggle .32s ease-in-out .7s infinite alternate; }
+.banner.zoom-banner .zb-x { display: inline-block !important; margin-top: 6px; padding: 4px 16px; border-radius: 14px; background: linear-gradient(#ffe680, #ffb21a); color: #7a3a00; font-size: clamp(18px, 5.5vw, 26px); box-shadow: 0 3px 0 #c8560a; animation: zoomIn .5s cubic-bezier(.3,1.6,.5,1) .5s both; }
+@keyframes zoomIn { 0% { transform: translateX(-120%) skewX(-25deg); opacity: 0; } 70% { transform: translateX(6%) skewX(8deg); opacity: 1; } 100% { transform: translateX(0) skewX(0); opacity: 1; } }
+@keyframes zoomWiggle { from { transform: skewX(-8deg) rotate(-2deg) scale(1); } to { transform: skewX(6deg) rotate(2deg) scale(1.05); } }
+/* speed streaks across the screen */
+.zoom-lines { position: absolute; inset: 0; z-index: 38; pointer-events: none; overflow: hidden; }
+.zoom-lines i { position: absolute; left: -40%; width: 40%; height: 4px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.9)); animation: zoomStreak linear infinite both; }
+@keyframes zoomStreak { from { transform: translateX(0); } to { transform: translateX(360%); } }
+/* Jerry runs back the other way */
+.runner.flip svg { transform: scaleX(-1); }
+/* result card */
+.card.zoom-card { border-color: #3fa9ff; animation: zoomCardGlow .9s ease-in-out infinite alternate; }
+@keyframes zoomCardGlow { from { box-shadow: 0 0 0 4px #ffd23a, 0 0 22px 6px rgba(63,169,255,.7), 0 12px 30px rgba(0,40,90,.45); } to { box-shadow: 0 0 0 6px #ffe680, 0 0 44px 16px rgba(79,209,106,.9), 0 12px 30px rgba(0,40,90,.45); } }
+.card.zoom-card h2 { font-size: 32px; font-style: italic; background: linear-gradient(90deg, #ff4f4f, #ffb21a, #4fd16a, #3fa9ff, #b06aff); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #3a1a00); animation: zoomWiggle .4s ease-in-out infinite alternate; }
+.card.zoom-card .bigwin { font-size: 58px; color: #ffb21a; text-shadow: 0 4px 0 #c8560a, 0 0 22px rgba(79,209,106,.8); }
+.card.zoom-card .zoom-x { color: #1d4a8a; }

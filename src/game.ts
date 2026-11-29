@@ -619,7 +619,7 @@ export class Game {
     if (want === 'luckmama' || want === 'mamabonus') { this.forcedLuck = 'mama'; want = 'heart'; }
     if (want === 'luckjerry') { this.forcedLuck = 'jerry'; want = 'walk'; }
     const ok = (r: RoundResult) =>
-      want === 'walk' ? !!r.walk : want === 'jerry' ? !!r.walk && r.walk.spins.some((w) => w.jerryWilds.length > 0) : want === 'heart' ? !!r.heart && !r.walk : want === 'mama' ? !!r.heart && !r.walk && r.heart.mamaCount >= 2 : want === 'jackpot' ? !!r.heart && !r.walk && r.heart.wonJackpots.length > 0 : want === 'love' ? !!r.heart && !r.walk && r.heart.total >= 100 && r.heart.total < 130 : want === 'full' ? !!r.heart && !r.walk && r.heart.steps.some((st) => st.boardFull) : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : want === 'food' ? !r.walk && !r.heart && r.landedGrid.includes(S.PLATE) : true;
+      want === 'walk' ? !!r.walk : want === 'jerry' ? !!r.walk && r.walk.spins.some((w) => w.jerryWilds.length > 0) : want === 'heart' ? !!r.heart && !r.walk : want === 'mama' ? !!r.heart && !r.walk && r.heart.mamaCount >= 2 : want === 'jackpot' ? !!r.heart && !r.walk && r.heart.wonJackpots.length > 0 : want === 'love' ? !!r.heart && !r.walk && r.heart.total >= 100 && r.heart.total < 130 : want === 'full' ? !!r.heart && !r.walk && r.heart.steps.some((st) => st.boardFull) : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : want === 'food' ? !r.walk && !r.heart && r.landedGrid.includes(S.PLATE) : want === 'zoomies' ? !!r.walk && !r.heart && r.walk.total >= 100 && r.walk.total < 150 : true;
     for (let i = 0; i < 2_000_000; i++) { const r = playRound(rng); if (ok(r)) return r; }
     return playRound(rng);
   }
@@ -642,17 +642,18 @@ export class Game {
   /* ------------------------------------------------------------ */
 
   /** Jerry gallops across the reels. `atFraction` callbacks fire as he passes points (0..1). */
-  private async runAcross(duration: number, events: { at: number; fn: () => void }[] = [], dust = true) {
+  private async runAcross(duration: number, events: { at: number; fn: () => void }[] = [], dust = true, reverse = false) {
     const runner = this.$.runner;
     const game = this.root.querySelector('.game') as HTMLElement;
     const gRect = game.getBoundingClientRect();
     const mRect = this.$.machine.getBoundingClientRect();
     runner.classList.add('go');
+    runner.classList.toggle('flip', reverse);
     const rw = runner.getBoundingClientRect().width;
     const top = mRect.top - gRect.top + mRect.height * 0.5 - rw * 0.4;
     runner.style.top = `${top}px`;
-    const from = -rw;
-    const to = gRect.width + 10;
+    const from = reverse ? gRect.width + 10 : -rw;
+    const to = reverse ? -rw : gRect.width + 10;
     const dur = speed.hurry ? 300 : duration * Math.max(0.45, speed.factor);
     sound.bark(); sound.bark(0.22);
     const anim = runner.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], { duration: dur, easing: 'linear', fill: 'forwards' });
@@ -662,7 +663,7 @@ export class Game {
       dustTimer = window.setInterval(() => {
         const m = new DOMMatrix(getComputedStyle(runner).transform);
         const d = el('div', 'dust');
-        d.style.left = `${m.m41 + rw * 0.2}px`;
+        d.style.left = `${m.m41 + rw * (reverse ? 0.8 : 0.2)}px`;
         d.style.top = `${top + rw * 0.55}px`;
         game.appendChild(d);
         setTimeout(() => d.remove(), 650);
@@ -672,7 +673,40 @@ export class Game {
     timers.forEach(clearTimeout);
     clearInterval(dustTimer);
     anim.cancel();
-    runner.classList.remove('go');
+    runner.classList.remove('go', 'flip');
+  }
+
+  /** Doggy Park 100x+: giant "YOU GOT THE ZOOMIES!" while Jerry tears back and forth across the screen. */
+  private async zoomies(mult: number) {
+    const game = this.root.querySelector('.game') as HTMLElement;
+    const lines = el('div', 'zoom-lines');
+    for (let i = 0; i < 14; i++) {
+      const l = el('i');
+      l.style.top = `${4 + Math.random() * 92}%`;
+      l.style.animationDelay = `${Math.random() * 0.8}s`;
+      l.style.animationDuration = `${0.45 + Math.random() * 0.4}s`;
+      lines.appendChild(l);
+    }
+    game.appendChild(lines);
+    sound.win('big');
+    sound.bark(0, 1.2); sound.bark(0.18, 1.35);
+    this.confetti(70);
+    this.$.banner.classList.add('zoom-banner');
+    const runs = (async () => {
+      await wait(250);
+      await this.runAcross(950, [], true);
+      await this.runAcross(800, [], true, true);
+      await this.runAcross(700, [], true);
+    })();
+    // Always plays in full, whatever the spin speed.
+    const b = this.$.banner;
+    b.innerHTML = `<span class="zb-top">YOU GOT THE</span><span class="zb-main">ZOOMIES!</span><span class="zb-x">${mult}x your bet!</span>`;
+    b.classList.add('show');
+    await Promise.all([sleep(3400), runs]);
+    b.classList.remove('show');
+    await sleep(300);
+    this.$.banner.classList.remove('zoom-banner');
+    lines.remove();
   }
 
   private async banner(html: string, ms = 1300) {
@@ -1032,14 +1066,28 @@ export class Game {
     const final = cents(walk.total * bet);
     const capped = walk.rawTotal > LIMITS.bonusCap;
     const wildsLeft = walk.spins[walk.spins.length - 1].crumbs.length;
+    // 100x or more: Jerry gets the zoomies before the result card.
+    const zoomies = walk.total >= 100;
+    if (zoomies) await this.zoomies(Math.floor(walk.total + 1e-9));
     await this.modal(`
       <div class="art">${svgWrap(jerryFace('happy'))}</div>
-      <h2>${final >= 1 * bet ? 'WHAT A ROMP!' : 'BACK ON THE LEASH...'}</h2>
+      <h2>${zoomies ? 'YOU GOT THE ZOOMIES!' : final >= 1 * bet ? 'WHAT A ROMP!' : 'BACK ON THE LEASH...'}</h2>
       <p>Jerry left <b>${wildsLeft}</b> wild${wildsLeft === 1 ? '' : 's'} around the dog park.</p>
       <div class="bigwin" data-c>0.00</div>
+      ${zoomies ? `<div class="love-x zoom-x">${Math.floor(walk.total + 1e-9)}x YOUR BET!</div>` : ''}
       ${capped ? `<p>Bonus maximum of ${LIMITS.bonusCap}x reached!</p>` : ''}
       <button class="btn" data-close>Collect</button>`,
-      async (card) => { sound.win('big'); await countUp(card.querySelector('[data-c]') as HTMLElement, 0, final, 1500, fmt, () => sound.tick()); },
+      async (card) => {
+        if (zoomies) card.classList.add('zoom-card');
+        sound.win('big');
+        await countUp(card.querySelector('[data-c]') as HTMLElement, 0, final, zoomies ? 2400 : 1500, fmt, () => sound.tick());
+        if (zoomies) {
+          card.querySelector('.zoom-x')?.classList.add('show');
+          sound.bark(0.2, 1.2); sound.bark(0.25, 1.4);
+          this.confetti(40);
+          await sleep(1200);
+        }
+      },
       this.bonusAuto ? 3000 : 0);
     fx.innerHTML = '';
     game.dataset.mode = 'base';
