@@ -162,7 +162,6 @@ export class Game {
         <div class="trigger-hint" aria-live="polite">
           <div class="th-slide on"><span class="th-num">3</span><span class="th-sym">${cachedArt(S.PAW)}</span><span>= <b>Doggy Park Bonus</b></span></div>
           <div class="th-slide"><span class="th-sym">${cachedArt(S.JBONUS)}</span><span>+</span><span class="th-sym">${cachedArt(S.MBONUS)}</span><span>= <b>Heart Link Bonus</b></span></div>
-          <div class="th-slide"><span class="th-num">${FOODIE.target}</span><span class="th-sym">${cachedArt(S.PLATE, { dish: 'pizza' })}</span><span>= <b>Foodie Parade</b></span></div>
         </div>
         <div class="food-meter" aria-label="Foodie Parade meter">
           <div class="fm-top"><span class="fm-art">${cachedArt(S.PLATE, { dish: 'burrito' })}</span><span class="fm-num"><b data-fm>0</b>/${FOODIE.target}</span></div>
