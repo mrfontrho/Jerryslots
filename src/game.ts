@@ -1205,9 +1205,9 @@ export class Game {
       <div class="art pair"><div>${svgWrap(jerryFace('happy'))}</div><div>${svgWrap(mamaFace())}</div></div>
       <h2>HEART LINK</h2>
       <p><b>Mama's here, and she's bringing the love!</b></p>
-      <p>Jerry fills reel 1. Ooh La La hearts with values land on reels 2, 3 and 4 and stick. On any respin Mama may land on reel 5: she expands and <b>multiplies every heart on screen</b> by x${HEART.mamaValues.join(', x')}, and she can land again and again! When the respins run out, every heart pays.</p>
+      <p>Jerry fills reel 1. Ooh La La hearts with values land on reels 2, 3 and 4 and stick. On any spin Mama may land on reel 5: she expands and <b>multiplies every heart on screen</b> by x${HEART.mamaValues.join(', x')}, and she can land again and again! After ${HEART.spins} spins, every heart pays.</p>
       <p>Every heart moves Jerry closer to Mama. <b>Fill the bar with hearts and Mama is guaranteed to land!</b></p>
-      <p class="fineprint">${HEART.respins} respins. A new heart resets them; Mama landing alone doesn\u2019t.</p>
+      <p class="fineprint">${HEART.spins} spins, no matter what lands.</p>
       <button class="btn" data-close>Bring on the love!</button>`);
 
     const game = this.root.querySelector('.game') as HTMLElement;
@@ -1221,10 +1221,9 @@ export class Game {
     for (let row = 0; row < ROWS; row++) types[row] = HL_JERRY;
     const jackpots = new Array<number>(CELLS).fill(-1);
     for (const p of heart.initial) { types[p.cell] = HL_HEART; values[p.cell] = p.value; jackpots[p.cell] = p.jackpot; }
-    const hearts = (n: number) => '♥'.repeat(n) + '♡'.repeat(HEART.respins - n);
     const sum = () => values.reduce((t, v, i) => t + (types[i] === HL_HEART ? v : 0), 0);
     this.featureBar([
-      { k: 'Respins', v: hearts(HEART.respins), id: 'rs' },
+      { k: 'Spin', v: `0 / ${HEART.spins}`, id: 'rs' },
       { k: 'Hearts', v: fmt(sum() * bet), id: 'sum' },
       { k: 'Mama', v: '—', id: 'mama' },
     ]);
@@ -1244,8 +1243,9 @@ export class Game {
     // The Mama Bonus that started it counts as her first landing.
     if (heart.initialMama) await this.slowly(() => this.mamaLands(heart.initialMama!, heart.startValues, ++mamaVisits, types, values, jackpots, bet));
 
-    for (const step of heart.steps) {
-      await this.bonusGate('Tap SPIN to respin');
+    for (const [k, step] of heart.steps.entries()) {
+      await this.bonusGate(`Tap SPIN for spin ${k + 1} of ${HEART.spins}`);
+      this.fb('rs', `${k + 1} / ${HEART.spins}`, true);
       speed.hurry = false;
       const empties = [...Array(CELLS).keys()].filter((i) => i >= ROWS && types[i] === HL_EMPTY);
       for (const i of empties) {
@@ -1278,10 +1278,9 @@ export class Game {
         }
         { const m = step.mama; await this.slowly(() => this.mamaLands(m, step.values, ++mamaVisits, types, values, jackpots, bet)); }
       } else {
-        this.setWinbar(step.landed.length ? 'Love is landing!' : `Respins left: ${step.respinsLeft}`);
+        this.setWinbar(step.landed.length ? 'Love is landing!' : step.spinsLeft ? `Spins left: ${step.spinsLeft}` : 'Last spin!');
         await wait(450);
       }
-      this.fb('rs', hearts(step.respinsLeft), step.landed.length > 0 || !!step.mama);
     }
 
     // Payout: every heart on the board pays its value, left to right.
@@ -1583,10 +1582,10 @@ export class Game {
         <div class="pay-item"><div class="pi-art">${cachedArt(S.MBONUS)}</div><div class="pi-pays">The Mama Bonus lands only on reel 5. Land both in the same spin to start Heart Link.</div></div>
         <div class="pay-item"><div class="pi-art">${cachedArt(S.PLATE, { dish: 'filet' })}</div><div class="pi-pays">Food plates land on reels 2\u20134 and show their value: ${plateList}. They become hearts when Heart Link starts.</div></div>
         <ul><li>Jerry fills all of reel 1 as a wild for the whole bonus. Plates on reels 2\u20134 turn into Ooh La La hearts worth their value.</li>
-        <li>Hearts worth ${HEART.values.map((v) => fmt(v * bet)).join(' or ')} land on reels 2, 3 and 4 and stick. You get ${HEART.respins} respins. Any new heart resets them; Mama landing on her own doesn\u2019t.</li>
-        <li>The Mama Bonus starts the bonus but doesn\u2019t multiply. During the respins Mama can land on reel 5 (about 1.6 times a bonus on average, and some bonuses she doesn\u2019t come at all). Each time, she expands over reel 5, shows a multiplier of x${HEART.mamaValues.join(', x')}, and every heart on screen is multiplied before the next spin. Multipliers stack when she comes back.</li>
+        <li>Hearts worth ${HEART.values.map((v) => fmt(v * bet)).join(' or ')} land on reels 2, 3 and 4 and stick. You get ${HEART.spins} spins, whatever lands (if every square fills first, the bonus ends there).</li>
+        <li>The Mama Bonus starts the bonus but doesn\u2019t multiply. During the spins Mama can land on reel 5 (about 1.8 times a bonus on average; about 1 bonus in 8 she doesn\u2019t come at all). Each time, she expands over reel 5, shows a multiplier of x${HEART.mamaValues.join(', x')}, and every heart on screen is multiplied before the next spin. Multipliers stack when she comes back.</li>
         <li>Every heart moves Jerry along the track toward Mama. Fill the bar (every square of reels 2\u20134) and Mama is guaranteed to land and multiply them.</li>
-        <li>When the respins run out, every heart on the board pays its value.</li>
+        <li>After the last spin, every heart on the board pays its value.</li>
         <li>Heart Link has no minimum: it pays exactly what the hearts are worth, up to ${LIMITS.bonusCap}x.</li></ul>
         <h3>Jackpots</h3>
         <ul><li>Three fixed jackpots: ${JACKPOTS.tiers.map((t) => `${t.name} ${t.seed}x`).join(', ')} your bet. The amounts at the top of the screen are for your current bet, in whole dollars.</li>

@@ -198,7 +198,7 @@ export interface HeartStep {
   mama: MamaLanding | null; // Mama landed on this respin (guaranteed when the hearts fill reels 2-4)
   boardFull: boolean; // the hearts filled every square of reels 2-4 on this respin
   values: number[]; // every heart value on the board after this respin (Mama applied)
-  respinsLeft: number; // after this respin
+  spinsLeft: number; // after this spin
 }
 
 export interface HeartResult {
@@ -239,7 +239,7 @@ export function rollMamaMultiplier(rng: Rng): number {
  * Heart Link: Jerry fills reel 1. Hearts with values land on reels 2-4 and stick. Whenever Mama
  * lands on reel 5 on a respin (at random, and always when the hearts fill reels 2-4) she expands,
  * shows a multiplier and multiplies every heart value on the board before the next spin. When the
- * respins run out, every heart pays its value. Jackpot hearts pay their jackpot (not multiplied).
+ * spins run out, every heart pays its value. Jackpot hearts pay their jackpot (not multiplied).
  */
 export function playHeart(grid: number[], plateValues: number[], rng: Rng, details = true): HeartResult {
   const types = new Array<number>(CELLS).fill(HL_EMPTY);
@@ -266,9 +266,9 @@ export function playHeart(grid: number[], plateValues: number[], rng: Rng, detai
   void mamaCell;
   const startValues = values.slice();
   const steps: HeartStep[] = [];
-  let respins = HEART.respins;
+  let spinsLeft = HEART.spins;
   const open = () => types.some((t, i) => t === HL_EMPTY && isHeartCol(i));
-  while (respins > 0 && open()) {
+  while (spinsLeft > 0 && open()) {
     const landed: { cell: number; type: number; value: number; jackpot: number }[] = [];
     for (let i = ROWS; i < CELLS - ROWS; i++) {
       if (types[i] !== HL_EMPTY) continue;
@@ -288,9 +288,9 @@ export function playHeart(grid: number[], plateValues: number[], rng: Rng, detai
       multiplyAll(mama.mult);
       mamaCount++;
     }
-    // New hearts reset the respins; Mama resets them too only if HEART.mamaResets is on.
-    respins = landed.length || (mama && HEART.mamaResets) ? HEART.respins : respins - 1;
-    if (details) steps.push({ landed, mama, boardFull, values: values.slice(), respinsLeft: respins });
+    // A fixed number of spins: nothing that lands adds more.
+    spinsLeft--;
+    if (details) steps.push({ landed, mama, boardFull, values: values.slice(), spinsLeft });
   }
   const collected = heartsOnBoard(types);
   const wonJackpots: number[] = [];
