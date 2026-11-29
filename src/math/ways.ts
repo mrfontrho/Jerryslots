@@ -1,4 +1,4 @@
-import { PAYTABLE } from './config';
+import { BASE_PAYTABLE } from './config';
 import { PAYING, REELS, ROWS, S } from './symbols';
 
 export interface WayWin {
@@ -14,9 +14,10 @@ export interface WayWin {
  * - Wild substitutes for every paying symbol.
  * - `weights` gives a per-cell multiplier for wilds (the walking Jerry); defaults to 1.
  * - A win needs at least one natural copy of the symbol (wilds alone pay nothing).
- * Returns the total pay; fills `out` with win details when given.
+ * Returns the total pay; fills `out` with win details when given. `table` defaults to the
+ * regular-spin pays; the Doggy Park passes its own.
  */
-export function evaluateWays(grid: ArrayLike<number>, weights?: ArrayLike<number>, out?: WayWin[]): number {
+export function evaluateWays(grid: ArrayLike<number>, weights?: ArrayLike<number>, out?: WayWin[], table: Record<number, [number, number, number]> = BASE_PAYTABLE): number {
   let total = 0;
   for (let p = 0; p < PAYING.length; p++) {
     const sym = PAYING[p];
@@ -36,7 +37,7 @@ export function evaluateWays(grid: ArrayLike<number>, weights?: ArrayLike<number
       len++;
     }
     if (len >= 3 && natural) {
-      const pay = PAYTABLE[sym][len - 3] * ways;
+      const pay = table[sym][len - 3] * ways;
       total += pay;
       if (out) {
         const cells: number[] = [];

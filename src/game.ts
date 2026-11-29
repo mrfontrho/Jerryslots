@@ -15,7 +15,7 @@ const jerryTall = jerryTallPx;
 const mamaTile = mamaTilePx;
 const SHARE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" style="vertical-align:-3px"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>';
 import { sound } from './audio';
-import { BET_STEPS, BUY, HEART, JACKPOTS, LIMITS, PAYTABLE, PLATES, STARTING_BALANCE, TRIGGERS, WALK } from './math/config';
+import { BASE_PAYTABLE, BET_STEPS, BUY, FOODIE, HEART, JACKPOTS, LIMITS, PAYTABLE, PLATES, STARTING_BALANCE, TRIGGERS, WALK } from './math/config';
 import {
   BuyKind, HL_EMPTY, HL_HEART, HL_JERRY, HL_MAMA, HeartResult, MamaLanding, plateJackpot, RoundResult, WalkResult, baseStrips, playBuyRound, playRound, walkStrips,
 } from './math/engine';
@@ -58,7 +58,12 @@ export class Game {
   private pots = new JackpotPots(load<number[] | undefined>('jhb-pots', undefined));
   /** Jackpot credits won during the current round. */
   private roundJackpot = 0;
-  /** Demo mode (?demo=walk|jerry|heart|mama|jackpot|lucky|big): the next spins show that feature. */
+  /** Foodie Parade counters, one per bet size (keyed by the bet), kept between sessions. */
+  private food: Record<string, number> = (() => {
+    const v = load<Record<string, number>>('jhb-food', {});
+    return v && typeof v === 'object' ? v : {};
+  })();
+  /** Demo mode (?demo=walk|jerry|heart|mama|jackpot|lucky|big|parade): the next spins show that feature. */
   private demo: string[] = (new URLSearchParams(location.search).get('demo') ?? '').split(',').filter(Boolean);
 
   private $ = {} as {
@@ -72,6 +77,9 @@ export class Game {
     if (!(this.betIndex >= 0 && this.betIndex < BET_STEPS.length)) this.betIndex = 2;
     if (!(this.balance >= 0)) this.balance = STARTING_BALANCE;
     speed.level = Math.min(3, Math.max(1, Number(load<number>('jhb-speed', load<boolean>('jhb-turbo', false) ? 2 : 1)) || 1)) as 1 | 2 | 3;
+    // ?demo=parade: this bet's food meter is one plate short of the parade.
+    const pi = this.demo.indexOf('parade');
+    if (pi >= 0) { this.food[this.foodKey(this.bet)] = FOODIE.target - 1; this.demo[pi] = 'food'; }
     this.build();
     this.idleGrid();
     this.updateHud();
@@ -154,6 +162,12 @@ export class Game {
         <div class="trigger-hint" aria-live="polite">
           <div class="th-slide on"><span class="th-num">3</span><span class="th-sym">${cachedArt(S.PAW)}</span><span>= <b>Doggy Park Bonus</b></span></div>
           <div class="th-slide"><span class="th-sym">${cachedArt(S.JBONUS)}</span><span>+</span><span class="th-sym">${cachedArt(S.MBONUS)}</span><span>= <b>Heart Link Bonus</b></span></div>
+          <div class="th-slide"><span class="th-num">${FOODIE.target}</span><span class="th-sym">${cachedArt(S.PLATE, { dish: 'pizza' })}</span><span>= <b>Foodie Parade</b></span></div>
+        </div>
+        <div class="food-meter" aria-label="Foodie Parade meter">
+          <div class="fm-top"><span class="fm-art">${cachedArt(S.PLATE, { dish: 'burrito' })}</span><span class="fm-num"><b data-fm>0</b>/${FOODIE.target}</span></div>
+          <div class="fm-bar"><i></i></div>
+          <div class="fm-label">FOODIE PARADE</div>
         </div>
       </section>
       <div class="winbar" aria-live="polite">Spin to help Jerry pay his bills!</div>
@@ -269,6 +283,7 @@ export class Game {
     this.$.spin.setAttribute('aria-label', this.bonusWaiter ? 'Spin' : this.autoLeft > 0 ? 'Stop autoplay' : this.busy ? 'Stop reels' : 'Spin');
     save('jhb-balance', this.balance);
     save('jhb-bet', this.betIndex);
+    this.renderFood();
     this.renderJackpots();
   }
 
@@ -372,9 +387,9 @@ export class Game {
   /* One paid spin                                                 */
   /* ------------------------------------------------------------ */
 
-  private async spin(buy?: BuyKind) {
+  private async spin(buy?: BuyKind, parade = false) {
     const bet = this.bet;
-    const cost = buy ? cents(BUY[buy] * bet) : bet;
+    const cost = parade ? 0 : buy ? cents(BUY[buy] * bet) : bet;
     if (this.balance + 1e-9 < cost) {
       // Not enough credits: Mama pays Jerry's bills and adds 1,000, then the spin goes ahead.
       this.autoLeft = 0;
@@ -386,7 +401,7 @@ export class Game {
     speed.hurry = false;
     this.balance = cents(this.balance - cost);
     this.roundJackpot = 0;
-    this.pots.contribute(buy ? BUY[buy] : 1);
+    if (!parade) this.pots.contribute(buy ? BUY[buy] : 1);
     this.spins++;
     this.updateHud();
     this.reels.clearWins();
@@ -394,7 +409,7 @@ export class Game {
     sound.spinStart();
 
     const result = buy ? playBuyRound(buy, rng) : this.nextRound();
-    if (buy) this.setWinbar(buy === 'walk' ? 'Bought: Doggy Park!' : 'Bought: Heart Link!');
+    if (buy) this.setWinbar(parade ? `Foodie Parade: ${buy === 'walk' ? 'Doggy Park' : 'Heart Link'}!` : buy === 'walk' ? 'Bought: Doggy Park!' : 'Bought: Heart Link!');
     const info = this.baseInfo(result.plateValues);
     // On a Lucky Run the reels keep spinning while the dog-park pack runs through.
     let releaseHold = () => {};
@@ -446,6 +461,9 @@ export class Game {
 
     if (result.baseWin > 0) await this.presentBaseWin(result, bet);
     const bonusTriggered = !!(result.walk || result.heart);
+    // Foodie Parade meter: every plate on a spin without a bonus adds 1 for this bet size.
+    let paradeDue = false;
+    if (!bonusTriggered && !buy) paradeDue = await this.addFood(result.landedGrid, bet);
     if (bonusTriggered) {
       this.reels.clearWins();
       const trigCells = [...Array(CELLS).keys()].filter((i) => (result.walk && result.grid[i] === S.PAW) || (result.heart && (result.grid[i] === S.JBONUS || result.grid[i] === S.MBONUS || (result.grid[i] === S.PLATE && i >= ROWS && i < CELLS - ROWS))));
@@ -482,6 +500,17 @@ export class Game {
     this.updateHud();
     this.flushIdle();
 
+    if (paradeDue) {
+      // The meter is full: the parade plays and a free bonus starts right away (autoplay stops).
+      this.autoLeft = 0;
+      this.busy = true;
+      this.updateHud();
+      const kind = await this.foodieParade();
+      this.busy = false;
+      void this.spin(kind, true);
+      return;
+    }
+
     if (this.autoLeft > 0) {
       await sleep(500 * speed.factor);
       // The player may have stopped autoplay during the pause.
@@ -490,6 +519,83 @@ export class Game {
         void this.spin();
       }
     }
+  }
+
+  private foodKey(bet: number) { return bet.toFixed(2); }
+
+  /** Show the Foodie Parade meter for the current bet. */
+  private renderFood(bump = false) {
+    const meter = this.root.querySelector('.food-meter') as HTMLElement | null;
+    if (!meter) return;
+    const n = Math.min(FOODIE.target, this.food[this.foodKey(this.bet)] ?? 0);
+    (meter.querySelector('[data-fm]') as HTMLElement).textContent = String(n);
+    (meter.querySelector('.fm-bar i') as HTMLElement).style.width = `${(n / FOODIE.target) * 100}%`;
+    meter.classList.toggle('near', n >= FOODIE.target * 0.9);
+    if (bump) { meter.classList.remove('bump'); void meter.offsetWidth; meter.classList.add('bump'); }
+  }
+
+  /**
+   * Plates from a spin without a bonus fly into the meter, +1 each. Returns true when the
+   * meter fills: it goes back to 0 for this bet and the parade is due.
+   */
+  private async addFood(grid: number[], bet: number): Promise<boolean> {
+    const cells = [...Array(CELLS).keys()].filter((i) => grid[i] === S.PLATE);
+    if (!cells.length) return false;
+    const key = this.foodKey(bet);
+    const meter = this.root.querySelector('.food-meter') as HTMLElement;
+    const to = meter.querySelector('.fm-art')!.getBoundingClientRect();
+    const game = this.root.querySelector('.game') as HTMLElement;
+    const flights = cells.map((c, k) => {
+      const from = this.reels.cell(c).getBoundingClientRect();
+      const fly = el('div', 'food-fly', cachedArt(S.PLATE, { dish: dishFor(this.lastPlateValues[c] || PLATES.values[0]) }));
+      const size = from.width * 0.7;
+      Object.assign(fly.style, { left: `${from.left + (from.width - size) / 2}px`, top: `${from.top + (from.height - size) / 2}px`, width: `${size}px`, height: `${size}px` });
+      game.appendChild(fly);
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+      const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+      const anim = fly.animate([
+        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+        { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 30}px) scale(.8)`, opacity: 1, offset: 0.5 },
+        { transform: `translate(${dx}px, ${dy}px) scale(.35)`, opacity: 0.9 },
+      ], { duration: 520 * Math.max(0.5, speed.factor), delay: k * 90 * speed.factor, easing: 'ease-in', fill: 'forwards' });
+      return anim.finished.then(() => {
+        fly.remove();
+        this.food[key] = Math.min(FOODIE.target, (this.food[key] ?? 0) + 1);
+        sound.plate();
+        this.renderFood(true);
+      });
+    });
+    await Promise.all(flights);
+    const full = (this.food[key] ?? 0) >= FOODIE.target;
+    if (full) await wait(400);
+    if (full) this.food[key] = 0;
+    save('jhb-food', this.food);
+    if (full) this.renderFood();
+    return full;
+  }
+
+  /** The meter is full: food rains down and the parade picks a free bonus. */
+  private async foodieParade(): Promise<BuyKind> {
+    const game = this.root.querySelector('.game') as HTMLElement;
+    this.$.machine.classList.add('parade-glow');
+    sound.win('big');
+    sound.munch();
+    const dishes = PLATES.dishes;
+    for (let i = 0; i < 46; i++) {
+      const f = el('div', 'food-rain', cachedArt(S.PLATE, { dish: dishes[i % dishes.length] }));
+      const size = 38 + Math.random() * 34;
+      Object.assign(f.style, { left: `${Math.random() * 96 - 4}%`, width: `${size}px`, height: `${size}px`, animationDuration: `${2.2 + Math.random() * 1.8}s`, animationDelay: `${Math.random() * 1.4}s` });
+      game.appendChild(f);
+      setTimeout(() => f.remove(), 5600);
+    }
+    this.confetti(30);
+    this.setWinbar('The food is on parade!');
+    await this.banner('FOODIE PARADE!<small>Jerry\u2019s food is on parade</small>', 2400);
+    const kind: BuyKind = Math.random() < FOODIE.walkChance ? 'walk' : 'heart';
+    sound.special();
+    await this.banner(`FREE ${kind === 'walk' ? 'DOGGY PARK' : 'HEART LINK'}!<small>On the house from the parade</small>`, 2000);
+    this.$.machine.classList.remove('parade-glow');
+    return kind;
   }
 
   /** Before each bonus spin: wait for a tap on SPIN, unless AUTO is toggled on for the bonus. */
@@ -510,7 +616,7 @@ export class Game {
     if (want === 'luckmama' || want === 'mamabonus') { this.forcedLuck = 'mama'; want = 'heart'; }
     if (want === 'luckjerry') { this.forcedLuck = 'jerry'; want = 'walk'; }
     const ok = (r: RoundResult) =>
-      want === 'walk' ? !!r.walk : want === 'jerry' ? !!r.walk && r.walk.spins.some((w) => w.jerryWilds.length > 0) : want === 'heart' ? !!r.heart && !r.walk : want === 'mama' ? !!r.heart && !r.walk && r.heart.mamaCount >= 2 : want === 'jackpot' ? !!r.heart && !r.walk && r.heart.wonJackpots.length > 0 : want === 'love' ? !!r.heart && !r.walk && r.heart.total >= 100 && r.heart.total < 130 : want === 'full' ? !!r.heart && !r.walk && r.heart.steps.some((st) => st.boardFull) : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : true;
+      want === 'walk' ? !!r.walk : want === 'jerry' ? !!r.walk && r.walk.spins.some((w) => w.jerryWilds.length > 0) : want === 'heart' ? !!r.heart && !r.walk : want === 'mama' ? !!r.heart && !r.walk && r.heart.mamaCount >= 2 : want === 'jackpot' ? !!r.heart && !r.walk && r.heart.wonJackpots.length > 0 : want === 'love' ? !!r.heart && !r.walk && r.heart.total >= 100 && r.heart.total < 130 : want === 'full' ? !!r.heart && !r.walk && r.heart.steps.some((st) => st.boardFull) : want === 'lucky' ? !!r.lucky && !r.walk && !r.heart : want === 'big' ? !r.walk && !r.heart && r.total >= 15 : want === 'food' ? !r.walk && !r.heart && r.landedGrid.includes(S.PLATE) : true;
     for (let i = 0; i < 2_000_000; i++) { const r = playRound(rng); if (ok(r)) return r; }
     return playRound(rng);
   }
@@ -1355,21 +1461,22 @@ export class Game {
 
   private openPaytable() {
     const bet = this.bet;
-    const pays = (sym: number) => PAYTABLE[sym].map((p, i) => `${5 - (2 - i)}× <b>${fmt(p * bet)}</b>`).reverse().join('<br>');
-    const item = (sym: number, art: string) => `
-      <div class="pay-item"><div class="pi-art">${art}</div><div><div class="pi-name">${SYMBOL_NAMES[sym]}</div><div class="pi-pays">${pays(sym)}</div></div></div>`;
+    const pays = (sym: number, table: Record<number, [number, number, number]>) => table[sym].map((p, i) => `${5 - (2 - i)}× <b>${fmt(p * bet)}</b>`).reverse().join('<br>');
+    const item = (sym: number, art: string, table = BASE_PAYTABLE) => `
+      <div class="pay-item"><div class="pi-art">${art}</div><div><div class="pi-name">${SYMBOL_NAMES[sym]}</div><div class="pi-pays">${pays(sym, table)}</div></div></div>`;
     const plateList = PLATES.values.map((v) => `<b>${fmt(v * bet)}</b>`).join(', ');
     void this.modal(`
       <h2>PAYTABLE</h2>
       <button class="btn share-btn" data-close="share">${SHARE_ICON} Share the game</button>
       <p class="fineprint">Pays shown for your current bet of ${fmt(bet)}. Each pay is per way.</p>
+      <h3>Regular spin pays</h3>
       <div class="pay-grid">
         ${PAYING.filter((s) => !PARK_ONLY.includes(s)).map((s) => item(s, cachedArt(s))).join('')}
       </div>
-      <h3>Doggy Park symbols</h3>
-      <p class="fineprint">These only land on the Doggy Park reels.</p>
+      <h3>Doggy Park pays</h3>
+      <p class="fineprint">In the Doggy Park every symbol pays more. Trees, bushes, tulips and daisies only land there.</p>
       <div class="pay-grid">
-        ${PARK_ONLY.map((s) => item(s, cachedArt(s))).join('')}
+        ${PAYING.map((s) => item(s, cachedArt(s), PAYTABLE)).join('')}
       </div>
       <div class="rules">
         <h3>Wild Jerry</h3>
@@ -1402,6 +1509,11 @@ export class Game {
         <ul><li>Three fixed jackpots: ${JACKPOTS.tiers.map((t) => `${t.name} ${t.seed}x`).join(', ')} your bet. The amounts at the top of the screen are for your current bet, in whole dollars.</li>
         <li>Food plates and Heart Link hearts can show MINI, MINOR or MAJOR instead of a value. A jackpot plate on reels 2\u20134 becomes a jackpot heart when Heart Link starts.</li>
         <li>A jackpot heart on the board at the end of Heart Link wins that jackpot. Mama doesn\u2019t multiply jackpots.</li></ul>
+        <h3>Foodie Parade</h3>
+        <div class="pay-item"><div class="pi-art">${cachedArt(S.PLATE, { dish: 'pizza' })}</div><div class="pi-pays">Every food plate that lands on a spin without a bonus adds 1 to the Foodie Parade meter (any value, jackpot plates too).</div></div>
+        <ul><li>At ${FOODIE.target} the food rains down and the parade gives you a free bonus: Doggy Park or Heart Link, 50/50.</li>
+        <li>Each bet size has its own meter. Change your bet and the meter shows where that bet left off.</li>
+        <li>Meters are saved between visits. A meter only goes back to 0 when its parade happens (winning a bonus the regular way doesn’t reset it).</li></ul>
         <h3>Buy a bonus</h3>
         <ul><li>Doggy Park: <b>${fmt(cents(BUY.walk * bet))}</b> (${BUY.walk}x bet) for a spin that lands 3 paws and ${WALK.spinsForPaws[TRIGGERS.walkPaws]} free spins.</li>
         <li>Heart Link: <b>${fmt(cents(BUY.heart * bet))}</b> (${BUY.heart}x bet) for a spin that lands the Jerry Bonus and the Mama Bonus.</li>

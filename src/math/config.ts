@@ -7,7 +7,7 @@ import type { StripSpec } from './strips';
  * `npm run sim` (full Monte Carlo) to verify the RTP target of 95%.
  */
 
-/** Pay per way, as a multiple of total bet, for 3/4/5 of a kind. */
+/** Doggy Park pays: pay per way, as a multiple of total bet, for 3/4/5 of a kind. */
 export const PAYTABLE: Record<number, [number, number, number]> = {
   [S.JERRY]: [0.7, 2.6, 8.5],
   [S.MAMA]: [0.5, 2, 7],
@@ -24,6 +24,22 @@ export const PAYTABLE: Record<number, [number, number, number]> = {
   [S.TULIPS]: [0.03, 0.1, 0.3],
   [S.DAISIES]: [0.02, 0.08, 0.25],
 };
+
+/**
+ * Regular-spin pays: the Doggy Park pays scaled down, which pays for the Foodie Parade.
+ * Rounded to the cent of a 1.00 bet, never below 0.01.
+ */
+export const BASE_PAY_SCALE = 0.575;
+export const BASE_PAYTABLE: Record<number, [number, number, number]> = Object.fromEntries(
+  Object.entries(PAYTABLE).map(([sym, pays]) => [sym, pays.map((p) => Math.max(0.01, Math.round(p * BASE_PAY_SCALE * 100) / 100)) as [number, number, number]]),
+);
+
+/**
+ * Foodie Parade (must hit by): every food plate that lands on a regular spin that doesn't
+ * trigger a bonus adds 1 to the counter for that bet size. At `target` the counter goes back
+ * to 0 and a free bonus is awarded (Doggy Park or Heart Link, 50/50).
+ */
+export const FOODIE = { target: 250, walkChance: 0.5 };
 
 /** Ordinary symbols shared by every base reel. */
 const BASE_SYMBOLS = { [S.JERRY]: 4, [S.MAMA]: 4, [S.VEST]: 5, [S.OOH]: 5, [S.BONE]: 10, [S.BALL]: 10, [S.BOWL]: 11, [S.LEASH]: 11, [S.HYDRANT]: 12 };
@@ -130,8 +146,8 @@ export const LIMITS = {
  * a spin divided by the 95% RTP target. `npm run sim` re-measures them.
  */
 export const BUY = {
-  walk: 37.1,
-  heart: 43.1,
+  walk: 37.0,
+  heart: 42.8,
 };
 
 /** Free-play bet steps in credits. */

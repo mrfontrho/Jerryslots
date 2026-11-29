@@ -5,11 +5,11 @@
  * Writes docs/MATH_REPORT.md.
  */
 import { writeFileSync } from 'node:fs';
-import { BUY, HEART, JACKPOTS, LIMITS, LUCKY, PAYTABLE, PLATES, TRIGGERS, WALK } from '../src/math/config';
+import { BASE_PAY_SCALE, BASE_PAYTABLE, BUY, FOODIE, HEART, JACKPOTS, LIMITS, LUCKY, PAYTABLE, PLATES, TRIGGERS, WALK } from '../src/math/config';
 import { JackpotPots } from '../src/math/jackpots';
-import { baseStrips, isBuyRound, playRound, walkStrips } from '../src/math/engine';
+import { baseStrips, isBuyRound, playBuyRound, playRound, walkStrips } from '../src/math/engine';
 import { seededRng } from '../src/math/rng';
-import { PAYING, SYMBOL_NAMES } from '../src/math/symbols';
+import { PAYING, S, SYMBOL_NAMES } from '../src/math/symbols';
 import { evaluateWays } from '../src/math/ways';
 
 const N = Number(process.argv[2] ?? 10_000_000);
@@ -32,6 +32,10 @@ let walkFloor = 0, walkCap = 0, heartFloor = 0, heartCap = 0;
 const pots = new JackpotPots();
 const jpCount = JACKPOTS.tiers.map(() => 0), jpWin = JACKPOTS.tiers.map(() => 0), jpMax = JACKPOTS.tiers.map(() => 0);
 let jpTotal = 0;
+// Foodie Parade: food plates on spins without a bonus fill the counter; at the target it pays a free bonus.
+let paradeJpSum = 0;
+let food = 0, paradeCount = 0, paradeWin = 0, paradeWalk = 0, foodSeen = 0;
+const prng = seededRng(SEED + 7);
 
 const t0 = Date.now();
 for (let i = 0; i < N; i++) {
@@ -62,6 +66,23 @@ for (let i = 0; i < N; i++) {
   }
   sinceBonus++;
   if (r.walk || r.heart) { bonusGaps.push(sinceBonus); sinceBonus = 0; }
+  else {
+    let plates = 0;
+    for (const s of r.landedGrid) if (s === S.PLATE) plates++;
+    food += plates; foodSeen += plates;
+    if (food >= FOODIE.target) {
+      // The parade: a free bonus round (the same spin as a bought bonus), played right after.
+      food = 0;
+      const kind = prng() < FOODIE.walkChance ? 'walk' : 'heart';
+      const pr = playBuyRound(kind, prng);
+      let pjp = 0;
+      if (pr.heart) for (const tier of pr.heart.wonJackpots) { const v = pots.award(tier); pjp += v; paradeJpSum += v; jpCount[tier]++; jpWin[tier] += v; jpTotal += v; }
+      const pw = pr.total + pjp;
+      paradeCount++; paradeWin += pw; if (kind === 'walk') paradeWalk++;
+      total += pw; sumSq += pw * pw + 2 * w * pw;
+      bonusGaps.push(sinceBonus); sinceBonus = 0;
+    }
+  }
   if (r.walk && r.heart) bothCount++;
   if (r.walk) {
     walkCount++; walkWin += r.walk.total; walkPays.push(r.walk.total);
@@ -84,12 +105,13 @@ const buyStats = (['walk', 'heart'] as const).map((kind) => {
   let n = 0, sum = 0, sq = 0;
   while (n < BUYS) { const r = playRound(brng, false); if (!isBuyRound(r, kind)) continue; n++; sum += r.total; sq += r.total * r.total; }
   // A bought Heart Link also has its share of jackpots, at the pots' average size from the main run.
-  const jpPerHeart = kind === 'heart' && heartCount ? jpTotal / heartCount : 0;
+  const jpPerHeart = kind === 'heart' && heartCount ? (jpTotal - paradeJpSum) / heartCount : 0;
   const avg = sum / n + jpPerHeart;
   const ci = 1.96 * Math.sqrt(Math.max(0, sq / n - (sum / n) ** 2)) / Math.sqrt(n);
   return { kind, avg, ci, price: BUY[kind], rtp: avg / BUY[kind], fair: avg / 0.95 };
 });
 
+const paradeJp = paradeJpSum;
 const rtp = total / N;
 const mean = rtp;
 const sd = Math.sqrt(sumSq / N - mean * mean);
@@ -134,13 +156,25 @@ Every amount is a multiple of the total bet.
 
 | Part | RTP | How often | Average pay |
 |---|---|---|---|
-| Base game ways wins | ${pct(lineWin / N)} | wins on ${pct(hits / N)} of spins | — |
+| Regular-spin ways wins | ${pct(lineWin / N)} | wins on ${pct(hits / N)} of spins | — |
 | Lucky Run (extra from Jerry's wilds) | ${pct(luckyExtra / N)} | 1 in ${oneIn(luckyCount)} | ${fx(luckyExtra / Math.max(1, luckyCount))} |
 | Bonus 1: Doggy Park | ${pct(walkWin / N)} | 1 in ${oneIn(walkCount)} | ${fx(walkWin / Math.max(1, walkCount))} |
 | Bonus 2: Heart Link | ${pct(heartWin / N)} | 1 in ${oneIn(heartCount)} | ${fx(heartWin / Math.max(1, heartCount))} |
 | Progressive jackpots | ${pct(jpTotal / N)} | 1 in ${oneIn(jpCount.reduce((a, b) => a + b, 0))} | ${fx(jpTotal / Math.max(1, jpCount.reduce((a, b) => a + b, 0)))} |
-| Round cap adjustment | ${pct((total - lineWin - luckyExtra - walkWin - heartWin - jpTotal) / N, 3)} | ${capped} rounds | — |
+| Foodie Parade (free bonus every ${FOODIE.target} food) | ${pct((paradeWin - (paradeJp)) / N)} | 1 in ${oneIn(paradeCount)} | ${fx(paradeWin / Math.max(1, paradeCount))} |
+| Round cap adjustment | ${pct((total - lineWin - luckyExtra - walkWin - heartWin - jpTotal - (paradeWin - paradeJp)) / N, 3)} | ${capped} rounds | — |
 | **Total** | **${pct(rtp, 3)}** | | |
+
+## Foodie Parade
+
+Every food plate that lands on a spin without a bonus adds 1 to the counter for that bet size. At ${FOODIE.target} the counter goes back to 0 and a free bonus is awarded (Doggy Park ${pct(FOODIE.walkChance, 0)}, Heart Link ${pct(1 - FOODIE.walkChance, 0)}), played as the same spin as a bought bonus.
+
+| Measure | Value |
+|---|---|
+| Food per spin | ${(foodSeen / N).toFixed(3)} |
+| Parades | 1 in ${oneIn(paradeCount)} spins (${paradeWalk} Doggy Park, ${paradeCount - paradeWalk} Heart Link) |
+| Average parade pay | ${fx(paradeWin / Math.max(1, paradeCount))} (jackpots included) |
+| Parade RTP | ${pct(paradeWin / N)} |
 
 ## Progressive jackpots
 
@@ -181,9 +215,11 @@ ${bucketCounts.map((c, b) => `| ${b === 0 ? 'nothing' : b === 1 ? 'under 1x' : b
 
 ## Paytable (pay per way, multiple of total bet)
 
-| Symbol | 3 | 4 | 5 |
-|---|---|---|---|
-${PAYING.map((s) => `| ${SYMBOL_NAMES[s]} | ${PAYTABLE[s].join(' | ')} |`).join('\n')}
+Regular spins pay the Doggy Park pays x${BASE_PAY_SCALE}, rounded.
+
+| Symbol | Regular 3 | 4 | 5 | Doggy Park 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+${PAYING.map((s) => `| ${SYMBOL_NAMES[s]} | ${BASE_PAYTABLE[s].join(' | ')} | ${PAYTABLE[s].join(' | ')} |`).join('\n')}
 
 ## Reel strips
 

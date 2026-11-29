@@ -683,3 +683,33 @@ body { background: linear-gradient(#4fb8ff, #d9f4ff); background-color: #9edcff;
 .banner.love-banner { background: linear-gradient(#ff8fb1, #e0336e); color: #fff; border-color: #ffd23a; font-size: 1.35em; box-shadow: 0 0 40px 10px rgba(255,79,134,.8); }
 .heart-rain { position: absolute; top: -40px; z-index: 60; pointer-events: none; text-shadow: 0 0 8px rgba(255,255,255,.9); animation: heartFall linear both; }
 @keyframes heartFall { 0% { transform: translateY(0) rotate(-15deg); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(110vh) rotate(25deg); opacity: .8; } }
+
+/* Foodie Parade meter: upper right of the reel box, one counter per bet size */
+.food-meter { position: absolute; right: 6px; bottom: calc(100% + 22px); z-index: 9; width: 92px; padding: 4px 7px 5px; border-radius: 14px; background: #fff; color: #23324d; box-shadow: 0 3px 0 rgba(0,0,0,.25), 0 0 0 3px #ffd23a; pointer-events: none; }
+.game:not([data-mode='base']) .food-meter { display: none; }
+.food-meter .fm-top { display: flex; align-items: center; gap: 4px; }
+.food-meter .fm-art { width: 26px; height: 26px; flex: none; }
+.food-meter .fm-art svg { width: 100%; height: 100%; display: block; }
+.food-meter .fm-num { font-size: 13px; font-weight: 800; white-space: nowrap; }
+.food-meter .fm-num b { font-size: 16px; color: #e8343f; }
+.food-meter .fm-bar { height: 7px; margin-top: 3px; border-radius: 4px; background: #f1e3c8; overflow: hidden; }
+.food-meter .fm-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, #ffb21a, #ff6a3d); transition: width .3s; }
+.food-meter .fm-label { margin-top: 2px; font-size: 8.5px; font-weight: 900; letter-spacing: .5px; text-align: center; color: #c8560a; }
+.food-meter.bump { animation: fmBump .35s cubic-bezier(.3,1.6,.5,1); }
+.food-meter.near { box-shadow: 0 3px 0 rgba(0,0,0,.25), 0 0 0 3px #ff6a3d, 0 0 14px 4px rgba(255,140,40,.8); }
+@keyframes fmBump { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.food-fly { position: fixed; z-index: 70; pointer-events: none; }
+.food-fly svg { width: 100%; height: 100%; display: block; }
+/* The parade: assorted food plates rain down over everything */
+.food-rain { position: absolute; top: -80px; z-index: 60; pointer-events: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,.25)); animation: foodFall linear both; }
+.food-rain svg { width: 100%; height: 100%; display: block; }
+@keyframes foodFall { 0% { transform: translateY(0) rotate(-25deg); opacity: 0; } 8% { opacity: 1; } 100% { transform: translateY(115vh) rotate(35deg); opacity: 1; } }
+.machine.parade-glow { box-shadow: 0 8px 0 #8a5a08, 0 0 0 4px #ffb21a, 0 0 40px 14px rgba(255,150,40,.85); }
+/* Jerry's speech bubble sits to his left, leaving the upper right for the Foodie Parade meter. */
+.bubble { left: auto; right: calc(50% + 46px); transform-origin: top right; }
+.bubble::after { left: auto; right: -8px; border-right-color: transparent; border-left: 8px solid #fff; border-right: 0; }
+.bubble { z-index: 5; }
+/* While Jerry is talking the install chip steps aside (it comes back when the bubble goes). */
+.install-chip { transition: opacity .25s; }
+.stage:has(.bubble:not(.hide)) .install-chip { opacity: 0; pointer-events: none; }
+@media (max-width: 340px) { .food-meter { width: 80px; padding: 3px 5px 4px; } .food-meter .fm-art { width: 20px; height: 20px; } .food-meter .fm-num { font-size: 11px; } .food-meter .fm-num b { font-size: 14px; } .food-meter .fm-label { font-size: 7.5px; } }

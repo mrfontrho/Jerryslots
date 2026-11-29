@@ -1,4 +1,4 @@
-import { BASE_STRIPS, HEART, JACKPOTS, LIMITS, LUCKY, PLATES, TRIGGERS, WALK, WALK_STRIPS } from './config';
+import { BASE_STRIPS, HEART, JACKPOTS, LIMITS, LUCKY, PAYTABLE, PLATES, TRIGGERS, WALK, WALK_STRIPS } from './config';
 import { Rng, pickWeighted, randInt, seededRng } from './rng';
 import { buildStrips } from './strips';
 import { CELLS, REELS, ROWS, S, cellReel, cellRow } from './symbols';
@@ -170,7 +170,7 @@ export function playWalk(paws: number, rng: Rng, details = true): WalkResult {
     }
     const wins: WayWin[] | undefined = details ? [] : undefined;
     // Jerry's appetite multiplier applies to every win on the spin.
-    const win = evaluateWays(finalGrid, undefined, wins) * mult;
+    const win = evaluateWays(finalGrid, undefined, wins, PAYTABLE) * mult;
     if (wins) for (const w of wins) w.pay *= mult;
     rawTotal += win;
     if (details) {

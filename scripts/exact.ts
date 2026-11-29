@@ -5,7 +5,7 @@
  *  - Monte Carlo averages for each bonus on its own (cheap, for tuning).
  * Run: npm run exact
  */
-import { LIMITS, PAYTABLE, TRIGGERS } from '../src/math/config';
+import { BASE_PAYTABLE as PAYTABLE, LIMITS, TRIGGERS } from '../src/math/config';
 import { baseStrips, heartTriggered, playHeart, playWalk, rollPlateValue } from '../src/math/engine';
 import { seededRng } from '../src/math/rng';
 import { CELLS, PAYING, REELS, ROWS, S } from '../src/math/symbols';
