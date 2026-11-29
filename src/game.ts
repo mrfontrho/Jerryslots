@@ -1353,8 +1353,11 @@ export class Game {
       async (card) => {
         if (bigLove) card.classList.add('love-card');
         sound.win('big');
+        // Mama tells Jerry she loves him while the win counts up, so it can't be missed.
+        const love = bigLove ? this.mamaLovesYou(card) : null;
         await countUp(card.querySelector('[data-c]') as HTMLElement, 0, cents(final + jpWon), bigLove ? 2400 : 1500, fmt, () => sound.tick());
-        if (bigLove) await this.mamaLovesYou(card);
+        if (bigLove) card.querySelector('.love-x')?.classList.add('show');
+        if (love) await love;
       },
       this.bonusAuto ? 3000 : 0);
     speed.slow--;
@@ -1377,7 +1380,6 @@ export class Game {
     say.classList.add('show');
     sound.call();
     sound.heart();
-    card.querySelector('.love-x')?.classList.add('show');
     this.confetti(50);
     this.heartRain(30);
     for (let i = 0; i < 18; i++) {
