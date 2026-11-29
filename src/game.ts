@@ -679,6 +679,31 @@ export class Game {
     runner.classList.remove('go', 'flip');
   }
 
+  /** Heart Link 100x+: giant "MEGA LOVE WIN!" over a beating heart while hearts pour down behind it. */
+  private async megaLove(mult: number) {
+    const game = this.root.querySelector('.game') as HTMLElement;
+    const burst = el('div', 'love-burst', '\u2665');
+    game.appendChild(burst);
+    sound.win('big');
+    sound.heart();
+    sound.call();
+    this.confetti(70);
+    this.heartRain(40);
+    const second = setTimeout(() => { this.heartRain(30); sound.heart(); }, 1300);
+    // Always plays in full, whatever the spin speed.
+    const b = this.$.banner;
+    b.classList.add('megalove-banner');
+    b.innerHTML = `<span class="ml-top">MEGA</span><span class="ml-main">LOVE WIN!</span><span class="ml-x">${mult}x your bet!</span>`;
+    b.classList.add('show');
+    await sleep(3400);
+    clearTimeout(second);
+    b.classList.remove('show');
+    burst.classList.add('leave');
+    await sleep(300);
+    b.classList.remove('megalove-banner');
+    burst.remove();
+  }
+
   /** Doggy Park 100x+: giant "YOU GOT THE ZOOMIES!" while Jerry tears back and forth across the screen. */
   private async zoomies(mult: number) {
     const game = this.root.querySelector('.game') as HTMLElement;
@@ -1300,13 +1325,7 @@ export class Game {
     const loveX = Math.floor((final + jpWon) / bet + 1e-9);
     if (bigLove) {
       // An extra big Heart Link win gets its own fanfare before the result card.
-      this.confetti(70);
-      this.heartRain(36);
-      sound.win('big');
-      sound.heart();
-      this.$.banner.classList.add('love-banner');
-      await this.banner(`MEGA LOVE WIN!<small>${loveX}x your bet!</small>`, 2400);
-      this.$.banner.classList.remove('love-banner');
+      await this.megaLove(loveX);
     }
     await this.modal(`
       <div class="art pair${bigLove ? ' love' : ''}"><div>${svgWrap(jerryFace('happy'))}</div><div>${svgWrap(mamaFace())}</div></div>
