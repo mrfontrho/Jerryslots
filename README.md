@@ -49,7 +49,7 @@ To pay for the parade, regular spins pay **0.575x** the original line pays (roun
 The **BUY** button skips the wait: pick the Doggy Park (**37.3x** bet, a spin that lands 3 paws and 5 free spins) or Heart Link (**42.7x** bet, a spin that lands the Jerry Bonus and Mama Bonus; its price includes its share of the jackpots). Prices are the measured average payout of that spin divided by 95%, so a buy returns the same 95% as regular play (simulated: 95.0% and 95.0%).
 
 ### Controls
-**SPEED** cycles through three spin speeds (one, two or three arrows lit). **AUTO** plays 10–100 spins and stops when a bonus starts. Inside a bonus, each free spin or respin waits for a tap on SPIN; toggle **AUTO** during the bonus to let it play itself.
+**SPEED** cycles through three spin speeds (one, two or three arrows lit). Special moments always play at normal speed whatever the setting, then the game goes back to it: lucky moments (and the spin they ride on), the bonus trigger celebration, banners, Mama's multiplier, big wins, the Zoomies and Mega Love Win scenes, bonus result cards, the Foodie Parade and Mama paying the bills. **AUTO** plays 10–100 spins and stops when a bonus starts. Inside a bonus, each free spin or respin waits for a tap on SPIN; toggle **AUTO** during the bonus to let it play itself.
 
 ### Share
 The info screen (the **i** button) has a **Share** button: it shows a QR code a friend can scan, a **Text the link** button that opens a text message with the link, **Copy link**, and on phones that support it, **More ways to share** (the phone's share sheet). The QR code is built into the app, so it works offline. Printable versions are in [`docs/qr/`](docs/qr/).

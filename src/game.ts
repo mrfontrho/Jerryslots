@@ -238,7 +238,7 @@ export class Game {
         break;
       case 'bet-': if (!this.busy) { this.betIndex = Math.max(0, this.betIndex - 1); sound.click(); this.updateHud(); this.repaintValues(); } break;
       case 'bet+': if (!this.busy) { this.betIndex = Math.min(BET_STEPS.length - 1, this.betIndex + 1); sound.click(); this.updateHud(); this.repaintValues(); } break;
-      case 'speed': speed.level = (speed.level % 3 + 1) as 1 | 2 | 3; save('jhb-speed', speed.level); this.renderSpeedBtn(); sound.click(); break;
+      case 'speed': speed.chosen = (speed.chosen % 3 + 1) as 1 | 2 | 3; save('jhb-speed', speed.chosen); this.renderSpeedBtn(); sound.click(); break;
       case 'auto':
         if (this.inBonus) {
           this.bonusAuto = !this.bonusAuto;
@@ -257,9 +257,9 @@ export class Game {
   /** SPEED with one, two or three arrows. */
   private renderSpeedBtn() {
     const b = this.$.speedBtn;
-    b.innerHTML = `SPEED <span class="arrows">${'<i class="lit">▶</i>'.repeat(speed.level)}${'<i>▶</i>'.repeat(3 - speed.level)}</span>`;
-    b.classList.toggle('on', speed.level > 1);
-    b.setAttribute('aria-label', `Spin speed ${speed.level} of 3`);
+    b.innerHTML = `SPEED <span class="arrows">${'<i class="lit">▶</i>'.repeat(speed.chosen)}${'<i>▶</i>'.repeat(3 - speed.chosen)}</span>`;
+    b.classList.toggle('on', speed.chosen > 1);
+    b.setAttribute('aria-label', `Spin speed ${speed.chosen} of 3`);
   }
 
   private renderSoundBtn() {
@@ -394,7 +394,7 @@ export class Game {
       // Not enough credits: Mama pays Jerry's bills and adds 1,000, then the spin goes ahead.
       this.autoLeft = 0;
       if (this.busy) return;
-      await this.mamaBailout();
+      await this.slowly(() => this.mamaBailout());
       if (this.balance + 1e-9 < cost) { this.updateHud(); return; }
     }
     this.busy = true;
@@ -421,6 +421,8 @@ export class Game {
       ? (this.forcedLuck ?? (Math.random() < 0.5 ? 'jerry' : 'mama')) : null;
     this.forcedLuck = null;
     const hold = luckStyle ? new Promise<void>((res) => { releaseHold = res; }) : undefined;
+    // A lucky moment and the spin it rides on always play at normal speed.
+    if (luckStyle) speed.slow++;
     const spinning = this.reels.spin({
       grid: result.landedGrid, strips: baseStrips, stops: result.stops, info, fillerInfo: this.fillerInfo, hold,
       onStop: (r) => {
@@ -447,6 +449,7 @@ export class Game {
     }
     await spinning;
     speed.hurry = false;
+    if (luckStyle) speed.slow--;
     for (let i = 0; i < CELLS; i++) {
       const sym = result.landedGrid[i];
       if (sym === S.PAW || sym === S.PLATE || sym === S.JBONUS || sym === S.MBONUS) this.reels.cell(i).classList.add('landed-special');
@@ -469,7 +472,7 @@ export class Game {
       const trigCells = [...Array(CELLS).keys()].filter((i) => (result.walk && result.grid[i] === S.PAW) || (result.heart && (result.grid[i] === S.JBONUS || result.grid[i] === S.MBONUS || (result.grid[i] === S.PLATE && i >= ROWS && i < CELLS - ROWS))));
       this.reels.showWins(trigCells);
       sound.special();
-      await this.victoryLap(result.walk ? 'TO THE DOG PARK!' : 'MAMA’S HERE!');
+      await this.slowly(() => this.victoryLap(result.walk ? 'TO THE DOG PARK!' : 'MAMA’S HERE!'));
       this.reels.clearWins();
     }
     if (bonusTriggered) {
@@ -488,7 +491,7 @@ export class Game {
     this.balance = cents(this.balance + total);
     if (total > 0) {
       this.setWinbar(`WIN ${fmt(total)}${bonusTriggered && result.baseWin > 0 ? `<span class="small">includes ${fmt(cents(result.baseWin * bet))} from the reels</span>` : ''}`, true);
-      if (!bonusTriggered && result.total >= 15) await this.bigWin(result.total, total);
+      if (!bonusTriggered && result.total >= 15) await this.slowly(() => this.bigWin(result.total, total));
       else if (Math.random() < 0.45) this.say(pick(QUIPS_WIN));
     } else {
       this.setWinbar(this.spins % 9 === 0 ? 'So close! Jerry believes in you.' : '&nbsp;');
@@ -505,7 +508,7 @@ export class Game {
       this.autoLeft = 0;
       this.busy = true;
       this.updateHud();
-      const kind = await this.foodieParade();
+      const kind = await this.slowly(() => this.foodieParade());
       this.busy = false;
       void this.spin(kind, true);
       return;
@@ -709,11 +712,17 @@ export class Game {
     lines.remove();
   }
 
+  /** Run an animation at normal speed whatever the SPEED setting, then go back to it. */
+  private async slowly<T>(fn: () => Promise<T>): Promise<T> {
+    speed.slow++;
+    try { return await fn(); } finally { speed.slow--; }
+  }
+
   private async banner(html: string, ms = 1300) {
     const b = this.$.banner;
     b.innerHTML = html;
     b.classList.add('show');
-    await wait(ms);
+    await this.slowly(() => wait(ms));
     b.classList.remove('show');
   }
 
@@ -1068,6 +1077,7 @@ export class Game {
     const wildsLeft = walk.spins[walk.spins.length - 1].crumbs.length;
     // 100x or more: Jerry gets the zoomies before the result card.
     const zoomies = walk.total >= 100;
+    speed.slow++; // the result scene plays at normal speed
     if (zoomies) await this.zoomies(Math.floor(walk.total + 1e-9));
     await this.modal(`
       <div class="art">${svgWrap(jerryFace('happy'))}</div>
@@ -1089,6 +1099,7 @@ export class Game {
         }
       },
       this.bonusAuto ? 3000 : 0);
+    speed.slow--;
     fx.innerHTML = '';
     game.dataset.mode = 'base';
     this.refit();
@@ -1206,7 +1217,7 @@ export class Game {
     await wait(1000);
     let mamaVisits = 0;
     // The Mama Bonus that started it counts as her first landing.
-    if (heart.initialMama) await this.mamaLands(heart.initialMama, heart.startValues, ++mamaVisits, types, values, jackpots, bet);
+    if (heart.initialMama) await this.slowly(() => this.mamaLands(heart.initialMama!, heart.startValues, ++mamaVisits, types, values, jackpots, bet));
 
     for (const step of heart.steps) {
       await this.bonusGate('Tap SPIN to respin');
@@ -1240,7 +1251,7 @@ export class Game {
           this.confetti(30);
           await this.banner('ALL HEARTS!<small>Jerry made it to Mama!</small>', 1400);
         }
-        await this.mamaLands(step.mama, step.values, ++mamaVisits, types, values, jackpots, bet);
+        { const m = step.mama; await this.slowly(() => this.mamaLands(m, step.values, ++mamaVisits, types, values, jackpots, bet)); }
       } else {
         this.setWinbar(step.landed.length ? 'Love is landing!' : `Respins left: ${step.respinsLeft}`);
         await wait(450);
@@ -1285,6 +1296,7 @@ export class Game {
     const capped = heart.rawTotal > LIMITS.bonusCap;
     await wait(500);
     const bigLove = heart.total >= 100;
+    speed.slow++; // the result scene plays at normal speed
     const loveX = Math.floor((final + jpWon) / bet + 1e-9);
     if (bigLove) {
       // An extra big Heart Link win gets its own fanfare before the result card.
@@ -1314,6 +1326,7 @@ export class Game {
         if (bigLove) await this.mamaLovesYou(card);
       },
       this.bonusAuto ? 3000 : 0);
+    speed.slow--;
     fx.innerHTML = '';
     game.dataset.mode = 'base';
     this.refit();

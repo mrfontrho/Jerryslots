@@ -7,7 +7,13 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html
 
 /** Spin speed: level 1 (normal), 2 (fast) or 3 (fastest). `hurry` is a tap to skip ahead. */
 export const speed = {
-  level: 1 as 1 | 2 | 3,
+  /** The level the player picked with the SPEED button. */
+  chosen: 1 as 1 | 2 | 3,
+  /** While above 0, everything plays at normal speed (lucky moments, bonus scenes, big wins). */
+  slow: 0,
+  /** The level in effect right now. */
+  get level(): 1 | 2 | 3 { return this.slow > 0 ? 1 : this.chosen; },
+  set level(v: 1 | 2 | 3) { this.chosen = v; },
   hurry: false,
   /** True at the two faster levels. */
   get turbo() { return this.level > 1; },
