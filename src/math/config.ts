@@ -35,7 +35,7 @@ export const PAYTABLE: Record<number, [number, number, number]> = Object.fromEnt
  * Regular-spin pays: the Doggy Park pays scaled down, which pays for the Foodie Parade.
  * Rounded to the cent of a 1.00 bet, never below 0.01.
  */
-export const BASE_PAY_SCALE = 0.575;
+export const BASE_PAY_SCALE = 0.4256;
 export const BASE_PAYTABLE: Record<number, [number, number, number]> = Object.fromEntries(
   Object.entries(LINE_PAYS).map(([sym, pays]) => [sym, pays.map((p) => Math.max(0.01, Math.round(p * BASE_PAY_SCALE * 100) / 100)) as [number, number, number]]),
 );
@@ -45,7 +45,7 @@ export const BASE_PAYTABLE: Record<number, [number, number, number]> = Object.fr
  * trigger a bonus adds 1 to the counter for that bet size. At `target` the counter goes back
  * to 0 and a free bonus is awarded (Doggy Park or Heart Link, 50/50).
  */
-export const FOODIE = { target: 250, walkChance: 0.5 };
+export const FOODIE = { target: 300, walkChance: 0.5 };
 
 /** Ordinary symbols shared by every base reel. */
 const BASE_SYMBOLS = { [S.JERRY]: 4, [S.MAMA]: 4, [S.VEST]: 5, [S.OOH]: 5, [S.BONE]: 10, [S.BALL]: 10, [S.BOWL]: 11, [S.LEASH]: 11, [S.HYDRANT]: 12 };
@@ -65,10 +65,11 @@ const baseReel = (paw: number, plate: number, platePairs: number, bonus: Partial
 export const BASE_STRIPS: StripSpec[] = [
   // Reels 1 and 5 carry no plates, so extra low symbols keep their length in line.
   baseReel(2, 0, 0, { [S.JBONUS]: 2, [S.HYDRANT]: 14 }),
-  baseReel(2, 8, 1),
-  baseReel(2, 8, 1),
-  baseReel(2, 8, 1),
-  baseReel(2, 0, 0, { [S.MBONUS]: 1, [S.HYDRANT]: 15 }),
+  // Reels 2-4 and 5 are a little shorter than the others, which makes both bonuses trigger more often.
+  baseReel(2, 8, 1, { [S.BOWL]: 10, [S.LEASH]: 10 }),
+  baseReel(2, 8, 1, { [S.BOWL]: 10, [S.LEASH]: 10 }),
+  baseReel(2, 8, 1, { [S.BOWL]: 10, [S.LEASH]: 10 }),
+  baseReel(2, 0, 0, { [S.MBONUS]: 1, [S.HYDRANT]: 12, [S.BOWL]: 9, [S.LEASH]: 9, [S.BONE]: 9 }),
 ];
 
 /** Dog Park free-spin strips. Jerry and the wilds he leaves are the only wilds; the park symbols
@@ -112,8 +113,8 @@ export const HEART = {
   // Mama: the Mama Bonus that starts the bonus only triggers it. Mama lands on reel 5 during the
   // spins (about 1.8 times a bonus, none guaranteed except on a full board) and multiplies every heart.
   pMama: 0.2135, // chance Mama lands on a spin (filling reels 2-4 also earns her bonus after the last spin)
-  mamaValues: [2, 3, 5],
-  mamaWeights: [94, 4.5, 1.5],
+  mamaValues: [2, 3],
+  mamaWeights: [80, 20],
 };
 
 export const LUCKY = {
@@ -152,7 +153,7 @@ export const LIMITS = {
  */
 export const BUY = {
   walk: 37.3,
-  heart: 42.5,
+  heart: 47.0,
 };
 
 /** Free-play bet steps in credits. */
