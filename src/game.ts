@@ -1128,19 +1128,32 @@ export class Game {
     const capped = heart.rawTotal > LIMITS.bonusCap;
     await wait(500);
     const bigLove = heart.total >= 100;
+    const loveX = Math.floor((final + jpWon) / bet + 1e-9);
+    if (bigLove) {
+      // An extra big Heart Link win gets its own fanfare before the result card.
+      this.confetti(70);
+      this.heartRain(36);
+      sound.win('big');
+      sound.heart();
+      this.$.banner.classList.add('love-banner');
+      await this.banner(`MEGA LOVE WIN!<small>${loveX}x your bet!</small>`, 2400);
+      this.$.banner.classList.remove('love-banner');
+    }
     await this.modal(`
       <div class="art pair${bigLove ? ' love' : ''}"><div>${svgWrap(jerryFace('happy'))}</div><div>${svgWrap(mamaFace())}</div></div>
       ${bigLove ? '<div class="love-say">Mama loves you very much</div>' : ''}
-      <h2>${heart.mamaCount >= 2 ? 'SO MUCH LOVE!' : heart.mamaCount === 1 ? 'LOVE YOU, JERS!' : 'HEARTS FOR JERRY!'}</h2>
+      <h2>${bigLove ? 'MEGA LOVE WIN!' : heart.mamaCount >= 2 ? 'SO MUCH LOVE!' : heart.mamaCount === 1 ? 'LOVE YOU, JERS!' : 'HEARTS FOR JERRY!'}</h2>
       <p>${heart.mamaCount > 0 ? `Mama showed up <b>${heart.mamaCount}</b> time${heart.mamaCount === 1 ? '' : 's'} and multiplied the hearts.` : 'Mama didn\u2019t make it this time, but every heart still pays.'}</p>
       <div class="bigwin" data-c>0.00</div>
+      ${bigLove ? `<div class="love-x">${loveX}x YOUR BET!</div>` : ''}
       ${toppedUp ? `<p>Mama topped it up to the ${LIMITS.heartFloor}x minimum!</p>` : ''}
       ${capped ? `<p>Bonus maximum of ${LIMITS.bonusCap}x reached!</p>` : ''}
       ${jpWon > 0 ? `<p>Includes <b>${fmt(jpWon)}</b> in jackpots!</p>` : ''}
       <button class="btn" data-close>Collect</button>`,
       async (card) => {
+        if (bigLove) card.classList.add('love-card');
         sound.win('big');
-        await countUp(card.querySelector('[data-c]') as HTMLElement, 0, cents(final + jpWon), 1500, fmt, () => sound.tick());
+        await countUp(card.querySelector('[data-c]') as HTMLElement, 0, cents(final + jpWon), bigLove ? 2400 : 1500, fmt, () => sound.tick());
         if (bigLove) await this.mamaLovesYou(card);
       },
       this.bonusAuto ? 3000 : 0);
@@ -1163,15 +1176,34 @@ export class Game {
     say.classList.add('show');
     sound.call();
     sound.heart();
-    for (let i = 0; i < 9; i++) {
+    card.querySelector('.love-x')?.classList.add('show');
+    this.confetti(50);
+    this.heartRain(30);
+    for (let i = 0; i < 18; i++) {
       const h = el('span', 'love-heart', '\u2665');
-      h.style.left = `${38 + Math.random() * 24}%`;
-      h.style.animationDelay = `${i * 0.16}s`;
-      h.style.fontSize = `${16 + Math.random() * 14}px`;
+      h.style.left = `${10 + Math.random() * 80}%`;
+      h.style.animationDelay = `${i * 0.12}s`;
+      h.style.fontSize = `${20 + Math.random() * 22}px`;
       pair.appendChild(h);
-      setTimeout(() => h.remove(), 2600 + i * 160);
+      setTimeout(() => h.remove(), 2600 + i * 120);
     }
-    await sleep(1800);
+    await sleep(2200);
+  }
+
+  /** Hearts fall across the whole screen. */
+  private heartRain(n: number) {
+    const game = this.root.querySelector('.game') as HTMLElement;
+    const colors = ['#ff4f86', '#ff8fb1', '#e0336e', '#ffd23a', '#fff'];
+    for (let i = 0; i < n; i++) {
+      const h = el('div', 'heart-rain', '\u2665');
+      h.style.left = `${Math.random() * 100}%`;
+      h.style.color = colors[i % colors.length];
+      h.style.fontSize = `${22 + Math.random() * 30}px`;
+      h.style.animationDuration = `${2 + Math.random() * 1.6}s`;
+      h.style.animationDelay = `${Math.random() * 0.8}s`;
+      game.appendChild(h);
+      setTimeout(() => h.remove(), 4600);
+    }
   }
 
   /** Mama lands on reel 5: she expands over the reel, shows her multiplier and multiplies every heart. */
