@@ -7,8 +7,8 @@ import type { StripSpec } from './strips';
  * `npm run sim` (full Monte Carlo) to verify the RTP target of 95%.
  */
 
-/** Doggy Park pays: pay per way, as a multiple of total bet, for 3/4/5 of a kind. */
-export const PAYTABLE: Record<number, [number, number, number]> = {
+/** Line pays per way, as a multiple of total bet, for 3/4/5 of a kind, before scaling. */
+const LINE_PAYS: Record<number, [number, number, number]> = {
   [S.JERRY]: [0.7, 2.6, 8.5],
   [S.MAMA]: [0.5, 2, 7],
   [S.VEST]: [0.4, 1.4, 4.5],
@@ -25,13 +25,19 @@ export const PAYTABLE: Record<number, [number, number, number]> = {
   [S.DAISIES]: [0.02, 0.08, 0.25],
 };
 
+/** Doggy Park pays: the line pays scaled up a little (keeps the bonus average with the 200x cap). */
+export const PARK_PAY_SCALE = 1.028;
+export const PAYTABLE: Record<number, [number, number, number]> = Object.fromEntries(
+  Object.entries(LINE_PAYS).map(([sym, pays]) => [sym, pays.map((p) => Math.round(p * PARK_PAY_SCALE * 1000) / 1000) as [number, number, number]]),
+);
+
 /**
  * Regular-spin pays: the Doggy Park pays scaled down, which pays for the Foodie Parade.
  * Rounded to the cent of a 1.00 bet, never below 0.01.
  */
 export const BASE_PAY_SCALE = 0.575;
 export const BASE_PAYTABLE: Record<number, [number, number, number]> = Object.fromEntries(
-  Object.entries(PAYTABLE).map(([sym, pays]) => [sym, pays.map((p) => Math.max(0.01, Math.round(p * BASE_PAY_SCALE * 100) / 100)) as [number, number, number]]),
+  Object.entries(LINE_PAYS).map(([sym, pays]) => [sym, pays.map((p) => Math.max(0.01, Math.round(p * BASE_PAY_SCALE * 100) / 100)) as [number, number, number]]),
 );
 
 /**
@@ -101,7 +107,7 @@ export const HEART = {
   respins: 3,
   pHeart: 0.13, // chance an empty square on reels 2-4 lands an Ooh La La heart on a respin
   values: [0.5, 1], // heart values (multiple of bet)...
-  weights: [80, 20], // ...and how likely each one is
+  weights: [71, 29], // ...and how likely each one is
   // Hearts fill reels 2-4 (a full board) in about 1 in 8 Heart Links.
   // Mama: the Mama Bonus that starts the bonus only triggers it. Mama lands on reel 5 on respins
   // (about 1.6 times a bonus, none guaranteed except on a full board) and multiplies every heart.
@@ -136,7 +142,7 @@ export const JACKPOTS = {
 export const LIMITS = {
   walkFloor: 0, // Doggy Park has no minimum: it pays exactly what Jerry wins
   heartFloor: 0, // Heart Link has no minimum: it pays exactly what the hearts are worth
-  bonusCap: 250, // and at most this
+  bonusCap: 200, // and at most this
   roundCap: 300, // nothing in one paid spin (base + bonuses) pays more
 };
 
@@ -146,8 +152,8 @@ export const LIMITS = {
  * a spin divided by the 95% RTP target. `npm run sim` re-measures them.
  */
 export const BUY = {
-  walk: 37.0,
-  heart: 42.8,
+  walk: 37.3,
+  heart: 42.7,
 };
 
 /** Free-play bet steps in credits. */

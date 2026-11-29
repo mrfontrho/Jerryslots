@@ -129,8 +129,8 @@ const maxOf = (a: number[]) => a.reduce((m, v) => (v > m ? v : m), -Infinity);
 const dist = (arr: number[]) =>
   `| ${fx(minOf(arr))} | ${fx(quant(arr, 0.1))} | ${fx(quant(arr, 0.25))} | ${fx(quant(arr, 0.5))} | ${fx(quant(arr, 0.75))} | ${fx(quant(arr, 0.9))} | ${fx(quant(arr, 0.99))} | ${fx(maxOf(arr))} |`;
 const ranges = (arr: number[]) => {
-  const edges = [0, 5, 15, 25, 50, 100, 150, 250.0001];
-  const labels = ['under 5x', '5–15x', '15–25x', '25–50x', '50–100x', '100–150x', '150–250x'];
+  const edges = [0, 5, 15, 25, 50, 100, 150, LIMITS.bonusCap + 0.0001];
+  const labels = ['under 5x', '5–15x', '15–25x', '25–50x', '50–100x', '100–150x', `150–${LIMITS.bonusCap}x`];
   const counts = new Array(labels.length).fill(0);
   for (const v of arr) for (let k = 0; k < labels.length; k++) if (v <= edges[k + 1] + 1e-9) { counts[k]++; break; }
   return labels.map((l, k) => `| ${l} | ${pct(counts[k] / arr.length, 1)} |`).join('\n');
