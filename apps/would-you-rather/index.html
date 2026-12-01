@@ -1,0 +1,298 @@
+<title>Would You Rather</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a party game, warm and loud but tidy
+   IDEA a 1970s TV game show board: marquee bulbs, sunset stripes, two big contestant doors
+   PICTURE the question board itself: door A (orange) OR door B (teal) inside a bulb-lit frame
+   COLOUR deep walnut ground, mustard / orange / rust stripes, teal for door B, cream ink
+   TYPE Shrikhand display + Rubik text
+   LAYOUT one column, centred board up to 640px; phone: title, modes, board, actions, share */
+:root{color-scheme:dark;--bg:#24140c;--frame:#3a2214;--panel:#2e1a10;--ink:#fff1db;--muted:#d9bfa0;--mustard:#f5b915;--orange:#f2841d;--rust:#d9471f;--teal:#1f7a70;--bulb:#ffd76a;--bulboff:#6b4426}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding-block:20px 32px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{text-align:center}
+h1{font:400 clamp(38px,9vw,56px)/1.05 Shrikhand,Georgia,serif;margin:0;color:var(--mustard);letter-spacing:-.01em;text-shadow:3px 3px 0 var(--rust),6px 6px 0 #8a2e1a}
+.stripes{height:18px;margin:14px auto 18px;max-width:420px;border-radius:9px;background:linear-gradient(var(--mustard) 0 25%,var(--orange) 25% 50%,var(--rust) 50% 75%,#8a2e1a 75%)}
+.modes{display:flex;gap:6px;padding:5px;border-radius:999px;background:var(--frame);margin-bottom:18px}
+.modes button{flex:1;border:0;border-radius:999px;padding:10px 6px;min-height:44px;background:transparent;color:var(--muted);font:500 15px Rubik,sans-serif;cursor:pointer}
+.modes button small{display:block;font-size:12px;opacity:.8;font-weight:400}
+.modes button[aria-pressed=true]{background:var(--mustard);color:var(--bg);font-weight:700}
+.modes button:focus-visible,.btn:focus-visible,.vote:focus-visible{outline:3px solid var(--bulb);outline-offset:2px}
+.marquee{padding:13px;border-radius:30px;background:radial-gradient(circle,var(--bulb) 0 3.5px,var(--bulboff) 4px 4.5px,transparent 5px) 0 0/20px 20px,var(--frame)}
+.marquee.busy{animation:chase .5s steps(2) infinite}
+@keyframes chase{to{background-position:20px 0,0 0}}
+@media (prefers-reduced-motion:reduce){.marquee.busy{animation:none}}
+.board{background:var(--panel);border-radius:18px;padding:18px 16px 16px}
+.lead{font:400 22px/1.1 Shrikhand,Georgia,serif;text-align:center;margin:0 0 14px;color:var(--mustard)}
+.door{position:relative;border-radius:16px;padding:16px 16px 12px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.door.a{background:var(--orange);color:#24140c}
+.door.b{background:var(--teal);color:#fff1db}
+.tag{font:400 15px Shrikhand,serif;opacity:.75}
+.opt{font-weight:700;font-size:clamp(19px,4.6vw,23px);line-height:1.2;margin:0;letter-spacing:-.01em}
+.opt::first-letter{text-transform:uppercase}
+.votes{display:flex;gap:8px;justify-content:flex-end}
+.vote{width:44px;height:44px;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;opacity:.7}
+.vote:hover{opacity:1}
+.vote svg{width:20px;height:20px}
+.vote[aria-pressed=true]{opacity:1;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.door.a .vote[aria-pressed=true]{background:#24140c;color:var(--mustard);border-color:#24140c}
+.or{width:54px;height:54px;margin:-10px auto;position:relative;z-index:1;border-radius:50%;background:var(--mustard);color:var(--bg);display:grid;place-items:center;font:400 20px Shrikhand,serif;box-shadow:0 0 0 5px var(--panel)}
+.board.loading .opt{opacity:.35}
+.src{text-align:center;color:var(--muted);font-size:13px;margin:12px 0 0;min-height:1.4em}
+.actions{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;margin-top:18px}
+.share{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 14px;border-radius:14px;border:0;font:700 16px Rubik,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
+.btn svg{width:19px;height:19px;flex:none}
+.btn.go{background:var(--mustard);color:var(--bg);font-size:18px;box-shadow:0 5px 0 #b3830a}
+.btn.go:active{transform:translateY(3px);box-shadow:0 2px 0 #b3830a}
+.btn.alt{background:var(--rust);color:#fff1db;box-shadow:0 5px 0 #8a2e1a}
+.btn.alt:active{transform:translateY(3px);box-shadow:0 2px 0 #8a2e1a}
+.btn.line{background:transparent;color:var(--ink);border:2px solid var(--bulboff)}
+.btn.line:hover{border-color:var(--muted)}
+.btn:disabled{opacity:.55;cursor:wait}
+.gate{background:var(--frame);border-radius:18px;padding:18px;margin-bottom:18px;text-align:center}
+.gate p{margin:0 0 12px}
+.gate .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.foot{margin-top:22px;text-align:center;color:var(--muted);font-size:13px}
+.foot button{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer;padding:6px}
+.hint{color:var(--muted);font-size:13px;text-align:center;margin:10px 0 0}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Would You Rather?</h1>
+    <div class="stripes" aria-hidden="true"></div>
+  </header>
+
+  <div class="modes" role="group" aria-label="Mode">
+    <button id="m-family" data-mode="family" aria-pressed="true">Family<small>all ages</small></button>
+    <button id="m-tough" data-mode="tough" aria-pressed="false">Tough stuff<small>hard choices</small></button>
+    <button id="m-spicy" data-mode="spicy" aria-pressed="false">Spicy<small>18+ only</small></button>
+  </div>
+
+  <div class="gate" id="gate" hidden>
+    <p><b>Spicy mode is for adults 18 and over.</b><br>Flirty, cheeky, suggestive questions.</p>
+    <div class="row">
+      <button class="btn go" id="gate-yes" type="button">I'm 18 or older</button>
+      <button class="btn line" id="gate-no" type="button">Take me back</button>
+    </div>
+  </div>
+
+  <div class="marquee" id="marquee">
+    <div class="board" id="board" aria-live="polite">
+      <p class="lead">Would you rather…</p>
+      <div class="door a">
+        <span class="tag">A</span>
+        <p class="opt" id="opt-a"></p>
+        <div class="votes" data-side="a"></div>
+      </div>
+      <div class="or" aria-hidden="true">or</div>
+      <div class="door b">
+        <span class="tag">B</span>
+        <p class="opt" id="opt-b"></p>
+        <div class="votes" data-side="b"></div>
+      </div>
+    </div>
+  </div>
+  <p class="src" id="src"></p>
+
+  <div class="actions">
+    <button class="btn go" id="new" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.6L20 9l-4.5 3.8L17 19l-5-3.2L7 19l1.5-6.2L4 9l5.8-.4z"/></svg>
+      New question</button>
+    <button class="btn alt" id="remix" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+      Remix</button>
+  </div>
+  <div class="share">
+    <button class="btn line" id="copy" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
+      <span id="copy-label">Copy</span></button>
+    <a class="btn line" id="sms" href="sms:">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+      Text it</a>
+  </div>
+  <p class="hint">Thumbs up or down on either option and Claude leans into what you like. Remix keeps the sides you liked and finds them a new rival.</p>
+
+  <div class="foot"><span id="tally"></span> <button id="reset" type="button">Reset my votes</button></div>
+</div>
+
+<script>
+{
+const MODES = {
+  family: "FAMILY FRIENDLY. Every option must be completely appropriate for kids aged 6 and up: silly, imaginative, light gross-out fun (food, animals, superpowers, school, space, adventures, everyday life twists). No romance, violence, scary, sad or adult themes.",
+  tough: "TOUGH CHOICES FOR ADULTS. Genuinely difficult trade-offs that spark real debate: money vs. time, career, family, friendship, loyalty, honesty, ambition, comfort, fame, privacy, sacrifice, what-ifs about life paths. Nothing sexual, no gore, no suicide or self-harm, no graphic death or abuse. Hard, not grim.",
+  spicy: "SPICY, for consenting adults 18+ at a party. Flirty, cheeky, romantic and sexually suggestive dilemmas about dating, kissing, attraction, crushes, exes, hookups, fantasies, turn-ons and embarrassing bedroom moments. Playful innuendo and boldness, but no graphic explicit description, nothing non-consensual, nothing involving minors, nothing degrading or hateful."
+};
+const BANK = {
+  family: ["have a pet dragon the size of a cat","have a cat the size of a dragon","be able to talk to animals","be able to breathe underwater","eat pizza for every meal for a week","never eat dessert again","have a slide instead of stairs in your house","have a trampoline floor in your bedroom","be invisible whenever you sneeze","fly but only two feet off the ground","live in a treehouse forever","live in an underwater bubble city","have spaghetti for hair","sweat maple syrup","be the size of an ant for a day","be as tall as a giraffe for a day","have a robot that does your chores","have a magic backpack that makes any snack","always have to hop instead of walk","always have to talk in rhymes"],
+  tough: ["know the exact date you will die","know the exact way you will die","double your salary but work weekends forever","keep your salary and get a four-day week","lose all your photos and memories online","lose your sense of taste","be wildly famous but constantly judged","be unknown but deeply respected by a few people","always tell the truth even when it hurts","have to lie once every single day","restart life at 18 with what you know now","get ten million dollars right now","live in a big city you love with no friends","live in a small town you dislike with all your friends","have your partner read every message you have ever sent","read every message your partner has ever sent","take a dream job across the world","stay close to family in a job you tolerate","never be able to say no","never be able to ask for help"],
+  spicy: ["have your search history read aloud at your wedding","have your ex give the toast at your wedding","only kiss in public for the rest of your life","never be allowed to kiss in public again","date someone who is amazing in bed but boring at dinner","date someone who is amazing at dinner but boring in bed","have your crush see your last ten texts","have your mom see your last ten photos","sleep with the lights on forever","never be allowed to make a sound in bed","get caught skinny dipping by your boss","get caught making out by your parents","only be able to flirt with dad jokes","only be able to flirt by interpretive dance","have a partner who wants it every day","have a partner who wants it once a month","be blindfolded on every date","be handcuffed to your date for 24 hours","accidentally send a spicy text to the family group chat","accidentally like your ex's photo from five years ago"]
+};
+const UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H3V10zM7 10l4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7"/></svg>';
+const DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleY(-1)"><path d="M7 10v11H3V10zM7 10l4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7"/></svg>';
+
+const $ = id => document.getElementById(id);
+const blank = () => ({family:{up:[],down:[]},tough:{up:[],down:[]},spicy:{up:[],down:[]}});
+let S = { votes: blank(), pool: {family:[],tough:[],spicy:[]} };
+let mode = "family", cur = {a:"",b:""}, recent = [], queue = {family:[],tough:[],spicy:[]};
+let sample = null, docRef = null, saveTimer = null, saving = Promise.resolve();
+
+const ls = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+             set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const norm = t => String(t||"").trim().replace(/^would you rather\s*/i,"").replace(/[?.!]+$/,"").slice(0,160);
+
+function load(data){
+  if (!data) return;
+  for (const m of Object.keys(MODES)) {
+    const v = data.votes && data.votes[m];
+    if (v) S.votes[m] = { up: (v.up||[]).map(String).slice(-40), down: (v.down||[]).map(String).slice(-40) };
+    if (data.pool && Array.isArray(data.pool[m])) S.pool[m] = data.pool[m].map(String).slice(-60);
+  }
+}
+function persist(){
+  ls.set("wyr-state", S);
+  if (!docRef) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { saving = saving.then(() => docRef.set(JSON.parse(JSON.stringify(S)))).catch(() => {}); }, 700);
+}
+
+function voteOf(text){ const v = S.votes[mode]; return v.up.includes(text) ? "up" : v.down.includes(text) ? "down" : ""; }
+function render(){
+  $("opt-a").textContent = cur.a; $("opt-b").textContent = cur.b;
+  for (const side of ["a","b"]) {
+    const v = voteOf(cur[side]), box = document.querySelector(`.votes[data-side=${side}]`);
+    box.innerHTML = `<button class="vote" data-v="up" aria-pressed="${v==="up"}" aria-label="Like option ${side.toUpperCase()}">${UP}</button><button class="vote" data-v="down" aria-pressed="${v==="down"}" aria-label="Dislike option ${side.toUpperCase()}">${DOWN}</button>`;
+  }
+  const text = shareText();
+  $("sms").href = "sms:?&body=" + encodeURIComponent(text);
+  const n = Object.values(S.votes).reduce((t,v) => t + v.up.length + v.down.length, 0);
+  $("tally").textContent = n ? `${n} vote${n===1?"":"s"} shaping your questions.` : "No votes yet.";
+  $("reset").hidden = !n;
+}
+const shareText = () => `Would you rather ${cur.a}, or ${cur.b}?`;
+function show(q, src){
+  cur = { a: norm(q.a), b: norm(q.b) };
+  recent.push(cur.a, cur.b); recent = recent.slice(-30);
+  for (const t of [cur.a, cur.b]) if (!S.pool[mode].includes(t)) S.pool[mode].push(t);
+  S.pool[mode] = S.pool[mode].slice(-60);
+  $("src").textContent = src;
+  render();
+}
+
+function fromDeck(keep){
+  const v = S.votes[mode];
+  const all = [...new Set([...BANK[mode], ...S.pool[mode]])].filter(t => !v.down.includes(t) && t !== cur.a && t !== cur.b);
+  const weighted = all.flatMap(t => v.up.includes(t) ? [t,t,t] : recent.includes(t) ? [] : [t]);
+  const src = weighted.length > 1 ? weighted : all;
+  const a = keep.a || pick(src);
+  let b = keep.b || pick(src.filter(t => t !== a));
+  return { a, b: b || pick(BANK[mode].filter(t => t !== a)) };
+}
+
+function promptFor(){
+  const v = S.votes[mode];
+  const list = a => a.length ? a.slice(-12).map(t => "- " + t).join("\n") : "(none yet)";
+  return `You write questions for a "Would you rather" party game app.
+
+MODE: ${MODES[mode]}
+
+Write 4 new questions. In each, the two options must be similarly tempting or similarly awful, so the choice is genuinely hard and fun to argue about. Each option is a short phrase that completes "Would you rather ...": start with a verb, at most 14 words, no ending punctuation, no "would you rather" prefix. Vary the topics across the 4 questions.
+
+The player LIKED these options. Write more in their spirit (similar themes, tone and humour) without repeating them:
+${list(v.up)}
+
+The player DISLIKED these options. Steer away from their themes and style:
+${list(v.down)}
+
+Do not reuse any of these recent options:
+${list(recent.slice(-16))}
+
+Reply with only a JSON array: [{"a":"...","b":"..."}, ...]`;
+}
+
+function busy(on){
+  $("marquee").classList.toggle("busy", on); $("board").classList.toggle("loading", on);
+  $("new").disabled = on; $("remix").disabled = on;
+}
+async function newQuestion(){
+  if (queue[mode].length) return show(queue[mode].shift(), "Fresh from Claude");
+  if (!sample) return show(fromDeck({}), "From the house deck");
+  busy(true); $("src").textContent = "Claude is writing…";
+  const m = mode;
+  try {
+    const out = await sample.json(promptFor(), { modelTier: "quick", cache: false });
+    const qs = (Array.isArray(out) ? out : []).filter(q => q && q.a && q.b).map(q => ({ a: norm(q.a), b: norm(q.b) }));
+    if (!qs.length) throw { code: "invalid_json" };
+    queue[m] = qs.slice(1);
+    if (m === mode) show(qs[0], "Fresh from Claude");
+  } catch (e) {
+    const why = { not_granted: "Claude isn't allowed here, so", sampling_disabled: "Claude isn't available, so", rate_limited: "Claude needs a breather, so", refused: "Claude passed on that one, so" }[e && e.code] || "Couldn't reach Claude, so";
+    if (e && (e.code === "not_granted" || e.code === "sampling_disabled" || e.code === "not_declared")) sample = null;
+    if (m === mode) show(fromDeck({}), why + " this one is from the house deck");
+  } finally { busy(false); }
+}
+function remix(){
+  const keep = {};
+  if (voteOf(cur.a) === "up") keep.a = cur.a;
+  if (voteOf(cur.b) === "up") keep.b = cur.b;
+  if (keep.a && keep.b) { keep.a = cur.b; keep.b = undefined; }
+  show(fromDeck(keep), keep.a || keep.b ? "Remixed: your liked side meets a new rival" : "Remixed from options you've seen");
+}
+
+function setMode(m){
+  if (m === "spicy" && !ls.get("wyr-18")) { $("gate").hidden = false; return; }
+  $("gate").hidden = true;
+  if (m === mode && cur.a) return;
+  mode = m;
+  document.querySelectorAll(".modes button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+  ls.set("wyr-mode", mode);
+  newQuestion();
+}
+
+document.querySelector(".modes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setMode(b.dataset.mode); });
+$("gate-yes").onclick = () => { ls.set("wyr-18", true); setMode("spicy"); };
+$("gate-no").onclick = () => { $("gate").hidden = true; };
+$("new").onclick = newQuestion;
+$("remix").onclick = remix;
+$("board").addEventListener("click", e => {
+  const b = e.target.closest(".vote"); if (!b) return;
+  const text = cur[b.parentElement.dataset.side], dir = b.dataset.v, other = dir === "up" ? "down" : "up", v = S.votes[mode];
+  v[other] = v[other].filter(t => t !== text);
+  v[dir] = v[dir].includes(text) ? v[dir].filter(t => t !== text) : [...v[dir], text].slice(-40);
+  queue[mode] = [];
+  persist(); render();
+});
+$("copy").onclick = async () => {
+  const text = shareText(); let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {
+    try { const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select(); ok = document.execCommand("copy"); t.remove(); } catch {}
+  }
+  $("copy-label").textContent = ok ? "Copied!" : "Copy failed";
+  setTimeout(() => { $("copy-label").textContent = "Copy"; }, 1600);
+};
+$("reset").onclick = () => { S.votes = blank(); queue = {family:[],tough:[],spicy:[]}; persist(); render(); };
+
+load(ls.get("wyr-state"));
+const saved = ls.get("wyr-mode");
+if (saved && MODES[saved] && (saved !== "spicy" || ls.get("wyr-18"))) mode = saved;
+document.querySelectorAll(".modes button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+show(fromDeck({}), "From the house deck. Tap New question for a fresh one from Claude");
+
+if (window.claude && window.claude.use) {
+  window.claude.use("sample").then(s => { sample = s; }).catch(() => {});
+  Promise.all([window.claude.use("db"), window.claude.use("user")]).then(async ([db, user]) => {
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    docRef = db.doc("data/users/" + id + "/wyr");
+    const snap = await docRef.get();
+    if (snap.exists) { load(snap.data()); render(); } else if (Object.values(S.votes).some(v => v.up.length || v.down.length)) persist();
+  }).catch(() => {});
+}
+}
+</script>
