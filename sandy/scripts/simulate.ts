@@ -51,6 +51,6 @@ for (const k of ['jerry', 'sandy', 'both'] as BonusKind[]) {
   pays.sort((a, b) => a - b);
   const avg = s / BONUS_N;
   const q = (p: number) => pays[Math.floor(p * (pays.length - 1))].toFixed(1);
-  console.log(`${k.padEnd(5)} bonus avg ${avg.toFixed(2)}x  median ${q(0.5)}  p10 ${q(0.1)}  p90 ${q(0.9)}  p99 ${q(0.99)}  capped 1 in ${cap ? (BONUS_N / cap).toFixed(0) : '-'}  buy ${( (avg + avgBaseGivenCoin) / 0.95).toFixed(1)}x (now ${BUY[k]}x)  lines ${(sl / BONUS_N).toFixed(1)} cascades ${(sc / BONUS_N).toFixed(1)} steps/spin ${(steps / BONUS_N / 3).toFixed(2)}`);
+  console.log(`${k.padEnd(5)} bonus avg ${avg.toFixed(2)}x  median ${q(0.5)}  p10 ${q(0.1)}  p90 ${q(0.9)}  p99 ${q(0.99)}  capped 1 in ${cap ? (BONUS_N / cap).toFixed(0) : '-'}  buy ${( (avg + avgBaseGivenCoin) / 0.95).toFixed(1)}x (now ${BUY[k]}x)  tumbles/spin ${(steps / BONUS_N / 3).toFixed(2)}`); void sl; void sc;
 }
 void BONUS;

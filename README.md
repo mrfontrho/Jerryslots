@@ -144,33 +144,32 @@ The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mi
 - Lines pay 3 to 6 matching symbols in a row from the leftmost reel.
 - **Tumbles:** every winning line pays, then its symbols disappear, everything above falls down and new symbols drop in. New winning lines pay and tumble too, until no line wins.
 - Symbols repeat the one to their left 17% of the time as they land, so 4, 5 and 6 in a row turn up regularly: 4 about every 4 spins, 5 every 15, 6 every 44.
-- Regular spins have no 8-anywhere pay; that's the bonuses' mechanic.
 - Symbols: Jerry, Sandy, the red vest, the Ooh La La heart (premium); bone, tennis ball, food bowl, leash, hippo toy (plain).
 
 ### Coins, bowls and the bonuses
 - **Jerry coins**, **Sandy coins** and **Jerry & Sandy coins** land on about 1 spin in 3. Each one kicks up to its dog bowl above the reels (the Jerry & Sandy coin goes to both), and its square fills in from above.
 - Every coin that reaches a bowl has a **1 in 35** chance to start that bowl's bonus. Start both in one spin for the **Combined Bonus** (a Jerry & Sandy coin that starts one bowl starts the other 35% of the time).
-- Every bonus: the reels grow to **6×6** for **3 spins**, and **only cascades pay** (no line pays); the bonus cascade pays are 10% bigger to make up for it.
+- Every bonus: the reels grow to **6×6 with 50 lines** for **3 spins**, with the same tumbles: winning lines pay, vanish and refill until no line wins. Bonus line pays are 1.85× the regular ones.
   - **Jerry's Bark Bonus:** each spin Jerry barks and scares away every plain symbol. New symbols fall in to fill the gaps: about 78% premium, with the odd plain one.
-  - **Sandy's Flop Bonus:** each spin Sandy flops onto a random 2×2 square as a **wild**. She counts as 4 of every symbol with at least 5 showing (once per symbol per spin), so she can pay for several sets of 8+ at once. She stays put while cascades fall around her.
+  - **Sandy's Flop Bonus:** each spin Sandy flops onto a random 2×2 square as a **wild** on every line through her. She stays put while the wins tumble around her, and helps each line once per spin.
   - **Combined Bonus:** Jerry barks and Sandy flops on every spin.
-- Also carried over: autoplay, 3-step speed, bonus buy (Bark 26.5x, Flop 31x, Combined 94x), Mama topping up the balance when you run out, big-win cards, the paytable with line diagrams, and share (QR, text, copy).
+- Also carried over: autoplay, 3-step speed, bonus buy (Bark 31.5x, Flop 28x, Combined 84x), Mama topping up the balance when you run out, big-win cards, the paytable with line diagrams, and share (QR, text, copy).
 
 ### The math (5M simulated spins)
 
 | | Result |
 |---|---|
-| RTP | about **95%** (95.00% ±0.43%) |
+| RTP | about **95%** (95.02% ±0.50%) |
 | Hit frequency | 35.9% |
 | Tumble on a regular spin | 1 in 2.9 (1.36 tumbles on average) |
 | Coins | on 1 spin in 3.0 |
-| Bark Bonus | 1 in 166, average 24.5x (median 19.9x) |
-| Flop Bonus | 1 in 166, average 28.8x |
-| Combined Bonus | 1 in 763, average 88.4x (1 in 100 over 227x) |
+| Bark Bonus | 1 in 166, average 29.5x (median 19.1x, 1 in 100 over 163x) |
+| Flop Bonus | 1 in 166, average 25.9x (median 22.5x) |
+| Combined Bonus | 1 in 769, average 79x (1 in 100 over 283x) |
 | Any bonus | 1 in 75 |
 | Caps | 500x per bonus and per spin |
 
-RTP split: regular-spin lines (with tumbles) 51.5%, Bark 15%, Flop 17%, Combined 12%. All tuning lives in [`sandy/src/math/config.ts`](sandy/src/math/config.ts).
+RTP split: regular-spin lines (with tumbles) 51.5%, Bark 17.7%, Flop 15.7%, Combined 10.2%. All tuning lives in [`sandy/src/math/config.ts`](sandy/src/math/config.ts).
 
 ```bash
 npm run dev              # the whole app, lobby included

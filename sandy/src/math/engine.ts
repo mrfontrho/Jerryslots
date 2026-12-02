@@ -1,10 +1,9 @@
 import {
-  BASE_FILL, BASE_LINE_PAYS, BASE_REFILL, BONUS, BONUS_CASCADE_PAYS, BONUS_FILL, BONUS_REFILL,
-  CASCADE_MIN, CASCADE_TIERS, COINS, Fill, LIMITS,
+  BASE_FILL, BASE_LINE_PAYS, BASE_REFILL, BONUS, BONUS_FILL, BONUS_LINE_PAYS, BONUS_REFILL, COINS, Fill, LIMITS,
 } from './config';
-import { BASE_LINES } from './lines';
+import { BASE_LINES, BONUS_LINES } from './lines';
 import { Rng, pickWeighted } from '../../../src/math/rng';
-import { BASE_ROWS, BONUS_ROWS, LOW, PAYING, REELS, S, isCoin } from './symbols';
+import { BASE_ROWS, BONUS_ROWS, LOW, REELS, S, isCoin } from './symbols';
 
 export type Pot = 'jerry' | 'sandy';
 export type BonusKind = 'jerry' | 'sandy' | 'both';
@@ -15,9 +14,8 @@ export interface Collapse {
   grid: number[]; // the grid after the fall
 }
 
-export interface CascadeWin { symbol: number; count: number; cells: number[]; wilds: number; pay: number }
-/** One pay-and-drop step: 8+ wins (bonuses) or line wins (regular spins), then the winners vanish. */
-export interface CascadeStep extends Collapse { wins: CascadeWin[]; lines: LineWin[]; pay: number }
+/** One pay-and-drop step: the winning lines pay, then their symbols vanish (Sandy stays). */
+export interface CascadeStep extends Collapse { lines: LineWin[]; pay: number }
 export interface LineWin { line: number; symbol: number; length: number; cells: number[]; pay: number }
 
 export interface SpinOutcome {
@@ -119,36 +117,18 @@ export function collapse(grid: number[], rows: number, removed: Set<number>, fix
   return out;
 }
 
-const tierIndex = (n: number) => { let t = -1; for (let i = 0; i < CASCADE_TIERS.length; i++) if (n >= CASCADE_TIERS[i]) t = i; return t; };
-
-/** Every symbol with 8+ on the reels (Sandy counting for each). */
-function findCascade(grid: number[], sandyWilds: number, minReal: number, pays: Record<number, number[]>, used: Set<number>): CascadeWin[] {
-  const wins: CascadeWin[] = [];
-  for (const sym of PAYING) {
-    // Sandy helps each symbol once a spin.
-    const wilds = used.has(sym) ? 0 : sandyWilds;
-    const cells: number[] = [];
-    for (let i = 0; i < grid.length; i++) if (grid[i] === sym) cells.push(i);
-    const real = cells.length;
-    const need = wilds > 0 ? Math.max(minReal, CASCADE_MIN - wilds) : CASCADE_MIN;
-    if (real < need) continue;
-    const count = real + (wilds > 0 ? wilds : 0);
-    const t = tierIndex(count);
-    if (t < 0) continue;
-    wins.push({ symbol: sym, count, cells, wilds: wilds > 0 ? wilds : 0, pay: pays[sym][t] });
-  }
-  return wins;
-}
-
-/** Line pays: matching symbols from the left on each line, Sandy (wild) standing in. */
-export function evaluateLines(grid: number[], rows: number, lines: number[][], pays: Record<number, number[]>): LineWin[] {
+/**
+ * Line pays: matching symbols from the left on each line, Sandy (wild) standing in, except on
+ * the lines in `noWild` (she helps each line once a spin).
+ */
+export function evaluateLines(grid: number[], rows: number, lines: number[][], pays: Record<number, number[]>, noWild?: Set<number>): LineWin[] {
   const wins: LineWin[] = [];
   for (let li = 0; li < lines.length; li++) {
     const line = lines[li];
     let sym = -1, len = 0;
     for (let r = 0; r < REELS; r++) {
       const s = grid[r * rows + line[r]];
-      if (s === S.WILD) { len++; continue; }
+      if (s === S.WILD) { if (noWild?.has(li)) break; len++; continue; }
       if (!pays[s]) break;
       if (sym === -1) { sym = s; len++; continue; }
       if (s === sym) { len++; continue; }
@@ -168,32 +148,29 @@ export function evaluateLines(grid: number[], rows: number, lines: number[][], p
 const sum = (a: { pay: number }[]) => a.reduce((s, w) => s + w.pay, 0);
 
 /**
- * Pay, vanish, drop, repeat.
- * Regular spins: every line of 3+ pays, the winning symbols disappear and new ones fall in,
- * until no line wins. Bonuses: every symbol with 8+ anywhere pays (Sandy counting for each)
- * and disappears, until no symbol has 8+. Bonuses have no line pays.
+ * Pay, vanish, drop, repeat: every winning line pays, its symbols disappear (Sandy's wild
+ * squares stay) and new ones fall in, until no line wins. Regular spins use the 20 lines on
+ * 6x3; the bonuses the 50 lines on 6x6.
  */
 function resolve(out: SpinOutcome, grid: number[], fixed: Set<number>, bonus: boolean, rng: Rng) {
   const rows = out.rows;
   const refill = bonus ? BONUS_REFILL : BASE_REFILL;
-  const wilds = fixed.size;
-  const used = new Set<number>();
+  // Sandy never leaves, so she helps each line once a spin (or the same lines would win forever).
+  const sandyUsed = new Set<number>();
   for (let k = 0; k < BONUS.maxCascades; k++) {
-    const wins = bonus ? findCascade(grid, wilds, BONUS.sandyMinReal, BONUS_CASCADE_PAYS, used) : [];
-    const lines = bonus ? [] : evaluateLines(grid, rows, BASE_LINES, BASE_LINE_PAYS);
-    if (!wins.length && !lines.length) break;
-    wins.forEach((w) => { if (w.wilds) used.add(w.symbol); });
+    const lines = evaluateLines(grid, rows, bonus ? BONUS_LINES : BASE_LINES, bonus ? BONUS_LINE_PAYS : BASE_LINE_PAYS, sandyUsed);
+    if (!lines.length) break;
+    lines.forEach((w) => { if (w.cells.some((c) => fixed.has(c))) sandyUsed.add(w.line); });
     const removed = new Set<number>();
-    wins.forEach((w) => w.cells.forEach((c) => removed.add(c)));
-    lines.forEach((w) => w.cells.forEach((c) => removed.add(c)));
+    lines.forEach((w) => w.cells.forEach((c) => { if (!fixed.has(c)) removed.add(c); }));
     grid = collapse(grid, rows, removed, fixed, refill, rng);
-    out.cascades.push({ wins, lines, removed: [...removed].sort((a, b) => a - b), grid, pay: sum(wins) + sum(lines) });
+    out.cascades.push({ lines, removed: [...removed].sort((a, b) => a - b), grid, pay: sum(lines) });
   }
   out.finalGrid = grid;
   out.lineWins = [];
-  out.cascadeWin = out.cascades.reduce((s, c) => s + sum(c.wins), 0);
-  out.lineWin = out.cascades.reduce((s, c) => s + sum(c.lines), 0);
-  out.win = out.cascadeWin + out.lineWin;
+  out.cascadeWin = 0;
+  out.lineWin = sum(out.cascades);
+  out.win = out.lineWin;
 }
 
 const emptyOutcome = (rows: number, landed: number[]): SpinOutcome => ({

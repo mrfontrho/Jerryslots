@@ -6,7 +6,6 @@ import { S } from './symbols';
  */
 
 type Pays4 = [number, number, number, number];
-type Pays5 = [number, number, number, number, number];
 
 /**
  * Regular spins: line pays for 3, 4, 5 and 6 of a kind from the left (per line, multiple of
@@ -24,38 +23,15 @@ const LINE_PAYS: Record<number, Pays4> = {
   [S.HIPPO]: [0.1, 0.3, 1, 2.5],
 };
 
-/**
- * Bonus cascade pays (base table, scaled below): 8 or more of one symbol anywhere pays, then
- * those symbols disappear and new ones fall in. Tiers: 8-9, 10-11, 12-14, 15-19, 20+.
- */
-const CASCADE_PAYS: Record<number, Pays5> = {
-  [S.JERRY]: [2, 4, 10, 30, 100],
-  [S.SANDY]: [2, 4, 10, 30, 100],
-  [S.VEST]: [1.5, 3, 7, 20, 60],
-  [S.HEART]: [1.5, 3, 7, 20, 60],
-  [S.BONE]: [0.6, 1.2, 3, 8, 25],
-  [S.BALL]: [0.6, 1.2, 3, 8, 25],
-  [S.BOWL]: [0.5, 1, 2.5, 6, 20],
-  [S.LEASH]: [0.5, 1, 2.5, 6, 20],
-  [S.HIPPO]: [0.4, 0.8, 2, 5, 15],
-};
-export const CASCADE_TIERS = [8, 10, 12, 15, 20];
-export const CASCADE_MIN = 8;
-
 /** Regular spins pay the line table x BASE_SCALE. */
 export const BASE_SCALE = { line: 1.03 };
-/** The bonuses pay cascades only (no line pays). */
-export const BONUS_SCALE = { cascade: 0.55 };
+/** The bonuses pay the same line table x BONUS_SCALE, on 50 lines. */
+export const BONUS_SCALE = { line: 1.85 };
 
 const scaled = <T extends number[]>(t: Record<number, T>, k: number): Record<number, T> =>
   Object.fromEntries(Object.entries(t).map(([s, p]) => [s, p.map((v) => Math.max(0.01, Math.round(v * k * 100) / 100)) as T]));
 export const BASE_LINE_PAYS = scaled(LINE_PAYS, BASE_SCALE.line);
-/** The bonuses lean their cascade pays toward the bigger counts (more swing). */
-export const BONUS_TIER_BOOST = [0.6, 0.9, 1.3, 2, 3];
-export const BONUS_CASCADE_PAYS = scaled(
-  Object.fromEntries(Object.entries(CASCADE_PAYS).map(([s, p]) => [s, p.map((v, i) => v * BONUS_TIER_BOOST[i]) as Pays5])),
-  BONUS_SCALE.cascade,
-);
+export const BONUS_LINE_PAYS = scaled(LINE_PAYS, BONUS_SCALE.line);
 
 /**
  * How symbols land. `stick` is the chance a square repeats the one above it; `hstick` the
@@ -74,6 +50,7 @@ export const BASE_REFILL: Fill = { ...BASE_FILL, stick: 0.2 };
 export const BONUS_FILL: Fill = {
   weights: { [S.JERRY]: 6, [S.SANDY]: 6, [S.VEST]: 8, [S.HEART]: 8, [S.BONE]: 16, [S.BALL]: 16, [S.BOWL]: 15, [S.LEASH]: 15, [S.HIPPO]: 14 },
   stick: 0.3,
+  hstick: 0.17,
 };
 export const BONUS_REFILL: Fill = { ...BONUS_FILL, stick: 0.2 };
 
@@ -96,7 +73,7 @@ export const COINS = {
   comboBoth: 0.35,
 };
 
-/** The bonuses: 6x6, 3 spins, cascade pays only (no line pays). */
+/** The bonuses: 6x6 with 50 lines, 3 spins, the same tumbling line pays. */
 export const BONUS = {
   spins: 3,
   /**
@@ -106,10 +83,9 @@ export const BONUS = {
   barkFill: {
     weights: { [S.JERRY]: 1, [S.SANDY]: 1, [S.VEST]: 1, [S.HEART]: 1, [S.BONE]: 0.23, [S.BALL]: 0.23, [S.BOWL]: 0.23, [S.LEASH]: 0.23, [S.HIPPO]: 0.23 },
     stick: 0.25,
+    hstick: 0.17,
   } as Fill,
-  /** Sandy flops on a 2x2 square each spin. She's wild, so she adds 4 to every symbol's count,
-   * as long as at least `sandyMinReal` of that symbol are showing. */
-  sandyMinReal: 6,
+  /** Sandy flops on a random 2x2 square each spin: wild on every line through her, and she stays put while wins tumble around her. */
   maxCascades: 40,
 };
 
@@ -119,9 +95,9 @@ export const LIMITS = {
 };
 
 /** Bonus buy prices (multiple of bet): average payout of a spin that starts that bonus / 0.95. */
-export const BUY = { jerry: 26.5, sandy: 31, both: 94 };
+export const BUY = { jerry: 31.5, sandy: 28, both: 84 };
 
 export const BET_STEPS = [0.2, 0.4, 1, 2, 5, 10];
 export const STARTING_BALANCE = 1000;
 
-export { CASCADE_PAYS, LINE_PAYS };
+export { LINE_PAYS };
