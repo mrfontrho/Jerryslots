@@ -35,7 +35,7 @@
       <stop offset="0" stop-color="#7a4a32"/><stop offset=".5" stop-color="#4c2a1b"/><stop offset="1" stop-color="#2c160c"/>
     </linearGradient>
     <radialGradient id="pxMamaIris" cx="50%" cy="60%" r="60%">
-      <stop offset="0" stop-color="#b9d3e6"/><stop offset=".55" stop-color="#6f93ad"/><stop offset="1" stop-color="#2f4a5e"/>
+      <stop offset="0" stop-color="#cfe8b8"/><stop offset=".55" stop-color="#6ea85f"/><stop offset="1" stop-color="#2d5a2a"/>
     </radialGradient>
     <linearGradient id="pxShirt" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#a9c3e2"/><stop offset="1" stop-color="#5f80ab"/>
@@ -60,6 +60,7 @@
     <linearGradient id="pxGoldBar" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#fff2a6"/><stop offset=".45" stop-color="#ffcf2e"/><stop offset=".55" stop-color="#f0a80e"/><stop offset="1" stop-color="#c47a00"/>
     </linearGradient>
+    <radialGradient id="pxHippo" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#d8cbf7"/><stop offset=".6" stop-color="#ad98e2"/><stop offset="1" stop-color="#7d67bf"/></radialGradient>
     <radialGradient id="pxPink" cx="38%" cy="30%" r="80%">
       <stop offset="0" stop-color="#fff0f5"/><stop offset=".45" stop-color="#ffc2d4"/><stop offset=".85" stop-color="#f48cab"/><stop offset="1" stop-color="#de6a8e"/>
     </radialGradient>
@@ -80,11 +81,14 @@
     </radialGradient>
   </defs>
 
-<defs><linearGradient id="iconSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb8ff"/><stop offset="1" stop-color="#bfeaff"/></linearGradient></defs>
+<defs>
+  <linearGradient id="iconSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb8ff"/><stop offset="1" stop-color="#bfeaff"/></linearGradient>
+  <linearGradient id="iconSlots" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd98a"/><stop offset="1" stop-color="#2e9e57"/></linearGradient>
+</defs>
 <rect width="512" height="512" rx="112" fill="url(#iconSky)"/>
 <g fill="#fff" opacity=".95"><ellipse cx="96" cy="110" rx="56" ry="24"/><ellipse cx="136" cy="96" rx="40" ry="28"/><ellipse cx="410" cy="150" rx="46" ry="20"/></g>
 <path d="M0 400 Q130 350 260 390 T512 380 V512 H0Z" fill="#6fd04a"/>
-<g transform="translate(40 40) scale(2.05)">
+<g transform="translate(40 30) scale(2.05)">
   <g class="jerry-head">
     <path class="ear-far" d="M80 50 C60 36 38 42 32 64 C30 84 40 100 56 108 C56 88 62 68 80 50Z" fill="url(#pxEar)"/>
     <path d="M120 34 C164 32 190 64 190 102 C190 138 166 164 130 170 C100 174 76 162 68 142 C58 120 60 86 74 64 C86 46 102 36 120 34Z" fill="url(#pxHead)"/>
@@ -131,6 +135,10 @@
       <path d="M182 40 C196 42 206 52 209 66" stroke="var(--rim, #fff4dc)" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/></g>
     <path d="M128 36 C162 36 186 60 189 96" stroke="var(--rim, #fff4dc)" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round" filter="url(#pxB1)"/>
   </g></g>
-<rect x="150" y="410" width="212" height="66" rx="16" fill="#3fc06a" stroke="#b8f5cb" stroke-width="6" transform="rotate(-5 256 443)"/>
-<text x="256" y="458" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-size="44" font-weight="900" fill="#fff" transform="rotate(-5 256 443)">BILLS</text>
+<path d="M436 48 L442.16 63.84 L458 70 L442.16 76.16 L436 92 L429.84 76.16 L414 70 L429.84 63.84Z" fill="#fff6c8"/><path d="M470 104 L473.36 112.64 L482 116 L473.36 119.36 L470 128 L466.64 119.36 L458 116 L466.64 112.64Z" fill="#fff6c8"/><path d="M62 200 L65.92 210.08 L76 214 L65.92 217.92 L62 228 L58.08 217.92 L48 214 L58.08 210.08Z" fill="#fff6c8"/>
+<g transform="rotate(-5 256 438)">
+  <rect x="120" y="396" width="272" height="84" rx="22" fill="#1b7a3c"/>
+  <rect x="120" y="388" width="272" height="84" rx="22" fill="url(#iconSlots)" stroke="#d8ffe6" stroke-width="7"/>
+  <text x="256" y="452" text-anchor="middle" font-family="Fredoka, 'Arial Rounded MT Bold', Arial, sans-serif" font-size="58" font-weight="700" letter-spacing="3" fill="#ffffff" stroke="#1b7a3c" stroke-width="3" paint-order="stroke fill">SLOTS</text>
+</g>
 </svg>
