@@ -151,9 +151,9 @@ The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mi
 - Every coin that reaches a bowl has a **1 in 35** chance to start that bowl's bonus. Start both in one spin for the **Combined Bonus** (a Jerry & Sandy coin that starts one bowl starts the other 35% of the time).
 - Every bonus: the reels grow to **6×6 with 50 lines** for **3 spins**, with the same tumbles: winning lines pay, vanish and refill until no line wins. Bonus line pays are 1.85× the regular ones.
   - **Jerry's Bark Bonus:** each spin Jerry barks and scares away every plain symbol. New symbols fall in to fill the gaps: about 78% premium, with the odd plain one.
-  - **Sandy's Flop Bonus:** each spin Sandy flops onto a random 2×2 square as a **wild** on every line through her. She stays put while the wins tumble around her, and helps each line once per spin.
+  - **Sandy's Snore Bonus:** each spin Sandy flops onto a random 2×2 square as a **wild** on every line through her. She stays put while the wins tumble around her, and helps each line once per spin.
   - **Combined Bonus:** Jerry barks and Sandy flops on every spin.
-- Also carried over: autoplay, 3-step speed, bonus buy (Bark 31.5x, Flop 28x, Combined 84x), Mama topping up the balance when you run out, big-win cards, the paytable with line diagrams, and share (QR, text, copy).
+- Also carried over: autoplay, 3-step speed, bonus buy (Bark 31.5x, Snore 28x, Combined 84x), Mama topping up the balance when you run out, big-win cards, the paytable with line diagrams, and share (QR, text, copy).
 
 ### The math (5M simulated spins)
 
@@ -164,12 +164,12 @@ The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mi
 | Tumble on a regular spin | 1 in 2.9 (1.36 tumbles on average) |
 | Coins | on 1 spin in 3.0 |
 | Bark Bonus | 1 in 166, average 29.5x (median 19.1x, 1 in 100 over 163x) |
-| Flop Bonus | 1 in 166, average 25.9x (median 22.5x) |
+| Snore Bonus | 1 in 166, average 25.9x (median 22.5x) |
 | Combined Bonus | 1 in 769, average 79x (1 in 100 over 283x) |
 | Any bonus | 1 in 75 |
 | Caps | 500x per bonus and per spin |
 
-RTP split: regular-spin lines (with tumbles) 51.5%, Bark 17.7%, Flop 15.7%, Combined 10.2%. All tuning lives in [`sandy/src/math/config.ts`](sandy/src/math/config.ts).
+RTP split: regular-spin lines (with tumbles) 51.5%, Bark 17.7%, Snore 15.7%, Combined 10.2%. All tuning lives in [`sandy/src/math/config.ts`](sandy/src/math/config.ts).
 
 ```bash
 npm run dev              # the whole app, lobby included

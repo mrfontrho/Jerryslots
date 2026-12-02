@@ -32,7 +32,7 @@ const QUIPS_IDLE: [Pot, string][] = [
   ['sandy', 'Eight of a kind? Ooh!'],
 ];
 const QUIPS_WIN: [Pot, string][] = [['jerry', 'Woof woof!'], ['sandy', 'Tail wags!'], ['jerry', 'Treats for Sandy!'], ['sandy', 'Belly rubs for Jerry!']];
-const BONUS_NAME: Record<BonusKind, string> = { jerry: 'Jerry’s Bark Bonus', sandy: 'Sandy’s Flop Bonus', both: 'Jerry + Sandy Bonus' };
+const BONUS_NAME: Record<BonusKind, string> = { jerry: 'Jerry’s Bark Bonus', sandy: 'Sandy’s Snore Bonus', both: 'Jerry + Sandy Bonus' };
 
 export class Game {
   private root: HTMLElement;
@@ -147,7 +147,7 @@ export class Game {
       <section class="machine">
         <div class="trigger-hint" aria-live="polite">
           <div class="th-slide on"><span class="th-sym">${symbolArt(S.COIN_J)}</span><span>to Jerry’s bowl = <b>Bark Bonus</b> chance</span></div>
-          <div class="th-slide"><span class="th-sym">${symbolArt(S.COIN_S)}</span><span>to Sandy’s bowl = <b>Flop Bonus</b> chance</span></div>
+          <div class="th-slide"><span class="th-sym">${symbolArt(S.COIN_S)}</span><span>to Sandy’s bowl = <b>Snore Bonus</b> chance</span></div>
           <div class="th-slide"><span class="th-sym">${symbolArt(S.COIN_JS)}</span><span>goes to <b>both bowls</b></span></div>
           <div class="th-slide"><span class="th-num">3+</span><span>on a line pays, then <b>tumbles</b></span></div>
         </div>
@@ -468,7 +468,7 @@ export class Game {
         this.$.dogs[p].classList.add('cheer');
         sound.link();
         if (p === 'jerry') { sound.bark(0.1); sound.bark(0.32); }
-        this.say(p, p === 'jerry' ? 'BARK BONUS! Woof!' : 'FLOP BONUS! Wheee!', 2600);
+        this.say(p, p === 'jerry' ? 'BARK BONUS! Woof!' : 'SNORE BONUS! Zzz…', 2600);
         this.confetti(18);
         await this.slowly(() => wait(900));
       }
@@ -575,7 +575,7 @@ export class Game {
     sound.special();
     this.heartRain(kind === 'both' ? 40 : 18);
     this.confetti(30);
-    const title = kind === 'jerry' ? '<span>JERRY’S</span><span>BARK BONUS!</span>' : kind === 'sandy' ? '<span>SANDY’S</span><span>FLOP BONUS!</span>' : '<span>JERRY + SANDY</span><span>COMBINED BONUS!</span>';
+    const title = kind === 'jerry' ? '<span>JERRY’S</span><span>BARK BONUS!</span>' : kind === 'sandy' ? '<span>SANDY’S</span><span>SNORE BONUS!</span>' : '<span>JERRY + SANDY</span><span>COMBINED BONUS!</span>';
     this.$.banner.classList.add('bonus-banner');
     await this.banner(`${title}<small>${BONUS.spins} spins on a 6x6 · ${BONUS_LINES.length} tumbling lines</small>`, 2400);
     this.$.banner.classList.remove('bonus-banner');
@@ -616,7 +616,7 @@ export class Game {
         sound.munch();
         await this.grid.sandyFlop(o.sandyAt, sandyFlop());
         sound.reelStop(0);
-        this.say('sandy', pick(['*flop*', 'Comfy!', 'This spot is mine!', 'Belly up!']), 1800);
+        this.say('sandy', pick(['*flop* Zzz…', 'Snore… snore…', 'Comfy! Zzz…', 'This spot is mine! Zzz…']), 1800);
         this.$.dogs.sandy.classList.remove('cheer');
         await wait(250);
       }
@@ -788,7 +788,7 @@ export class Game {
       <p class="fineprint">Skip the wait. You get one real spin whose coins start the bonus you pick. Prices are set so a buy returns about 95%, the same as the game.</p>
       <div class="buy-list">
         ${option('jerry', 'Bark Bonus', symbolArt(S.COIN_J), `Jerry scares off the plain symbols · ${BUY.jerry}x bet`)}
-        ${option('sandy', 'Flop Bonus', symbolArt(S.COIN_S), `Sandy flops as a 2x2 wild · ${BUY.sandy}x bet`)}
+        ${option('sandy', 'Snore Bonus', symbolArt(S.COIN_S), `Sandy naps as a 2x2 wild · ${BUY.sandy}x bet`)}
         ${option('both', 'Combined Bonus', symbolArt(S.COIN_JS), `Barks and flops together · ${BUY.both}x bet`)}
       </div>
       <button class="btn alt" data-close="0">Cancel</button>`);
@@ -826,7 +826,7 @@ export class Game {
         <h3>The bonuses</h3>
         <ul><li>The reels grow to <b>6x6</b> with <b>${BONUS_LINES.length} lines</b> for <b>${BONUS.spins} spins</b>, with the same tumbles: winning lines pay, vanish and new symbols fall in until no line wins. Bonus line pays are bigger (see below).</li>
         <li><b>Jerry’s Bark Bonus:</b> each spin Jerry barks at the reels and scares away every plain symbol (bones, balls, bowls, leashes, hippos). New symbols fall in to fill the gaps, mostly premium (Jerry, Sandy, vests, hearts) with the odd plain one, for a better chance at long lines of premium symbols.</li>
-        <li><b>Sandy’s Flop Bonus:</b> each spin Sandy flops down on a random 2x2 square. She’s <b>wild</b> on every line through her and stays put while the wins tumble around her. She helps each line once a spin.</li>
+        <li><b>Sandy’s Snore Bonus:</b> each spin Sandy flops down on a random 2x2 square. She’s <b>wild</b> on every line through her and stays put while the wins tumble around her. She helps each line once a spin.</li>
         <li><b>Combined Bonus:</b> both at once: Jerry barks and Sandy flops on every spin.</li>
         </ul>
         <h3>Bonus pays</h3>
@@ -836,7 +836,7 @@ export class Game {
         <div class="line-maps">${BASE_LINES.map((l) => lineMap(l, BASE_ROWS)).join('')}</div>
         <p class="fineprint">The bonuses use these ${BASE_LINES.length} lines in the top and bottom halves of the 6x6, plus ${BONUS_LINES.length - BASE_LINES.length * 2} that cross the middle.</p>
         <h3>Buy a bonus</h3>
-        <ul><li>Bark Bonus <b>${fmt(cents(BUY.jerry * bet))}</b> (${BUY.jerry}x), Flop Bonus <b>${fmt(cents(BUY.sandy * bet))}</b> (${BUY.sandy}x), Combined <b>${fmt(cents(BUY.both * bet))}</b> (${BUY.both}x).</li>
+        <ul><li>Bark Bonus <b>${fmt(cents(BUY.jerry * bet))}</b> (${BUY.jerry}x), Snore Bonus <b>${fmt(cents(BUY.sandy * bet))}</b> (${BUY.sandy}x), Combined <b>${fmt(cents(BUY.both * bet))}</b> (${BUY.both}x).</li>
         <li>Each is priced to return about 95%, the same as regular play.</li></ul>
         <h3>Out of credits?</h3>
         <ul><li>Tap SPIN without enough credits and Mama adds ${fmt(STARTING_BALANCE)} to your balance.</li></ul>
