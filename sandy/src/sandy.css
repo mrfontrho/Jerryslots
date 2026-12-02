@@ -188,3 +188,62 @@
 .wjms[data-mode='bonus'] { background: radial-gradient(110% 70% at 50% 25%, rgba(255, 120, 170, .3), transparent 70%); }
 .wjms .logo .l2 { white-space: nowrap; }
 @media (max-width: 360px) { .wjms .logo .l2 { font-size: 22px; } }
+
+/* ================================================================== */
+/* Puppy Love: a bonus paying 100x or more                             */
+/* ================================================================== */
+.wjms .puppy-love { position: absolute; inset: 0; z-index: 58; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity .3s; }
+.wjms .puppy-love.go { opacity: 1; }
+.wjms .puppy-love.out { opacity: 0; transition: opacity .45s; }
+.wjms .pl-glow { position: absolute; inset: 0; background: radial-gradient(70% 50% at 50% 45%, rgba(255, 79, 163, .45), rgba(20, 10, 40, .78) 75%); }
+.wjms .pl-heart { position: absolute; left: 50%; top: 46%; width: min(86vw, 420px); aspect-ratio: 1; translate: -50% -50%; filter: drop-shadow(0 0 30px rgba(255, 79, 163, .9)); }
+.wjms .pl-heart svg { width: 100%; height: 100%; display: block; opacity: .85; transform: scale(.2); }
+.wjms .puppy-love.go .pl-heart svg { animation: plHeartIn .6s cubic-bezier(.3,1.6,.5,1) .15s both; }
+.wjms .puppy-love.go .pl-heart { animation: plBeat 1s ease-in-out .8s infinite; }
+@keyframes plHeartIn { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: .85; } }
+@keyframes plBeat { 0%, 100% { scale: 1; } 15% { scale: 1.1; } 30% { scale: .97; } 45% { scale: 1.06; } }
+
+.wjms .pl-title { position: absolute; left: 0; right: 0; top: 13%; text-align: center; line-height: .9; }
+.wjms .pl-script {
+  display: block; font-family: 'Great Vibes', 'Brush Script MT', cursive; font-size: clamp(64px, 21vw, 104px); color: #fff0f7;
+  text-shadow: 0 0 3px #fff, 0 0 8px #ff9ccf, 0 0 16px #ff4fa3, 0 0 28px #ff2d8f, 0 0 48px #e0007a;
+  opacity: 0; transform: scale(.4) rotate(-8deg);
+}
+.wjms .pl-win {
+  display: block; margin-top: -4px; font-size: clamp(54px, 17vw, 86px); font-weight: 900; letter-spacing: 2px; color: #ffd23a;
+  -webkit-text-stroke: 3px #9a3a00; paint-order: stroke fill; text-shadow: 0 6px 0 #9a3a00, 0 0 26px rgba(255, 190, 60, .9);
+  opacity: 0; transform: scale(.3);
+}
+.wjms .pl-x {
+  display: inline-block; margin-top: 10px; padding: 5px 18px; border-radius: 16px; background: linear-gradient(#ffe680, #ffb21a);
+  color: #7a3a00; font-size: clamp(18px, 5.5vw, 26px); font-weight: 800; box-shadow: 0 3px 0 #c8560a, 0 0 18px rgba(255, 190, 60, .7);
+  opacity: 0; transform: translateY(20px);
+}
+.wjms .puppy-love.go .pl-script { animation: plPop .7s cubic-bezier(.3,1.5,.5,1) .35s forwards, sandyNeon 5s linear 1.5s infinite; }
+.wjms .puppy-love.go .pl-win { animation: plPop .55s cubic-bezier(.3,1.7,.5,1) .7s forwards, plBounce .9s ease-in-out 1.3s infinite alternate; }
+.wjms .puppy-love.go .pl-x { animation: plRise .45s ease-out 1.1s forwards; }
+@keyframes plPop { to { opacity: 1; transform: none; } }
+@keyframes plRise { to { opacity: 1; transform: none; } }
+@keyframes plBounce { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-6px) rotate(2deg); } }
+
+.wjms .pl-pups { position: absolute; left: 0; right: 0; bottom: 14%; height: min(44vw, 210px); }
+.wjms .pl-dog { position: absolute; bottom: 0; width: min(36vw, 170px); aspect-ratio: 3 / 4; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .5)); }
+.wjms .pl-dog svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.wjms .pl-dog .tail { transform-box: fill-box; transform-origin: 10% 90%; animation: wag .25s ease-in-out infinite alternate; }
+.wjms .pl-jerry { left: 50%; translate: -150vw 0; }
+.wjms .pl-sandy { right: 50%; translate: 150vw 0; }
+.wjms .puppy-love.go .pl-jerry { animation: plRunL 1.6s cubic-bezier(.25,.9,.35,1) .4s forwards, plHop .28s ease-in-out .4s 5; }
+.wjms .puppy-love.go .pl-sandy { animation: plRunR 1.6s cubic-bezier(.25,.9,.35,1) .4s forwards, plHop .3s ease-in-out .4s 5; }
+@keyframes plRunL { to { translate: -88% 0; } }
+@keyframes plRunR { to { translate: 88% 0; } }
+@keyframes plHop { 50% { transform: translateY(-14px); } }
+.wjms .puppy-love.boop .pl-jerry { animation: none; translate: -84% 0; transform: rotate(6deg); transition: transform .2s; }
+.wjms .puppy-love.boop .pl-sandy { animation: none; translate: 84% 0; transform: rotate(-6deg); transition: transform .2s; }
+.wjms .pl-boop { position: absolute; left: 50%; bottom: 62%; translate: -50% 0; font-size: 44px; color: #ff4fa3; text-shadow: 0 0 12px #fff, 0 0 24px #ff4fa3; opacity: 0; scale: .2; }
+.wjms .puppy-love.boop .pl-boop { animation: plBoop 1.2s cubic-bezier(.3,1.6,.5,1) forwards; }
+@keyframes plBoop { 0% { opacity: 0; scale: .2; } 30% { opacity: 1; scale: 1.6; } 100% { opacity: 1; scale: 1.2; translate: -50% -40px; } }
+
+.wjms .pl-firework { position: absolute; width: 0; height: 0; }
+.wjms .pl-firework i { position: absolute; left: -2px; top: -2px; width: 5px; height: 5px; border-radius: 50%; transform: rotate(var(--a)) translateX(0); animation: plSpark 1.1s ease-out forwards; }
+@keyframes plSpark { 0% { transform: rotate(var(--a)) translateX(0) scale(1.3); opacity: 1; } 70% { opacity: 1; } 100% { transform: rotate(var(--a)) translateX(64px) translateY(14px) scale(.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wjms .pl-firework { display: none; } }

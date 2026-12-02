@@ -48,7 +48,7 @@ export class Game {
   private lastBaseGrid: number[] = [];
   /** Coins in each bowl since its last bonus (just for show: every coin has the same chance). */
   private bowls = (() => { const v = load<Record<Pot, number>>(K + 'bowls', { jerry: 0, sandy: 0 }); return { jerry: Number(v?.jerry) || 0, sandy: Number(v?.sandy) || 0 }; })();
-  /** Demo mode (?demo=jerry|sandy|both|tumble|coin|big): the next spins show that feature. */
+  /** Demo mode (?demo=jerry|sandy|both|tumble|coin|big|love): the next spins show that feature. */
   private demo: string[] = (new URLSearchParams(location.search).get('demo') ?? '').split(',').filter(Boolean);
 
   private $ = {} as {
@@ -369,6 +369,7 @@ export class Game {
       want === 'jerry' || want === 'sandy' || want === 'both' ? r.bonus?.kind === want
         : want === 'cascade' || want === 'tumble' ? !r.bonus && r.base.cascades.length >= 3
         : want === 'coin' ? !r.bonus && r.base.coins.some((c) => c.kind === S.COIN_JS)
+        : want === 'love' ? !!r.bonus && r.bonus.total >= 100 && r.bonus.total < 160
         : want === 'big' ? !r.bonus && r.total >= 15
         : true;
     for (let i = 0; i < 3_000_000; i++) { const r = playRound(rng); if (ok(r)) return r; }
@@ -639,6 +640,8 @@ export class Game {
     await this.grid.sandyFlop(-1, '');
     const amount = cents(b.total * bet);
     if (b.rawTotal > b.total) this.say('jerry', `Bonus max reached: ${LIMITS.bonusCap}x!`, 3500);
+    // 100x or more, from any of the three bonuses: the Puppy Love celebration first.
+    if (b.total >= 100) await this.slowly(() => this.puppyLove(b.total));
     await this.slowly(() => this.bonusResult(kind, b.total, amount));
     g.dataset.mode = 'base';
     delete g.dataset.kind;
@@ -664,6 +667,63 @@ export class Game {
     this.grid.root.classList.remove('shake');
     dog.classList.remove('barking');
     setTimeout(() => woof.remove(), 400);
+  }
+
+  /**
+   * Puppy Love (a bonus paying 100x or more): fireworks over the bistro, a giant beating heart,
+   * Jerry and Sandy racing in from both sides to boop noses, and "Puppy Love WIN!" in pink
+   * neon. Always plays in full, whatever the spin speed.
+   */
+  private async puppyLove(mult: number) {
+    const ov = el('div', 'puppy-love', `
+      <div class="pl-glow"></div>
+      <div class="pl-heart">${loveHeart()}</div>
+      <div class="pl-title"><span class="pl-script">Puppy Love</span><span class="pl-win">WIN!</span><span class="pl-x">${Math.floor(mult)}x your bet!</span></div>
+      <div class="pl-pups">
+        <div class="pl-dog pl-jerry">${jerrySitting('joy')}</div>
+        <div class="pl-boop">♥</div>
+        <div class="pl-dog pl-sandy">${sandySitting('happy')}</div>
+      </div>`);
+    this.$.game.appendChild(ov);
+    sound.win('big');
+    sound.heart();
+    // Fireworks over the night sky, a few at a time.
+    const colors = ['#ff4fa3', '#ffd23a', '#7fd8ff', '#ff8a3d', '#b98cff', '#fff'];
+    const burst = () => {
+      const fw = el('div', 'pl-firework');
+      fw.style.left = `${10 + Math.random() * 80}%`;
+      fw.style.top = `${6 + Math.random() * 34}%`;
+      const c = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 14; i++) {
+        const sp = el('i');
+        sp.style.setProperty('--a', `${(360 / 14) * i}deg`);
+        sp.style.background = c;
+        sp.style.boxShadow = `0 0 6px ${c}`;
+        fw.appendChild(sp);
+      }
+      ov.appendChild(fw);
+      sound.tick();
+      setTimeout(() => fw.remove(), 1300);
+    };
+    const fwTimer = window.setInterval(() => { burst(); if (Math.random() < 0.5) burst(); }, 260);
+    burst(); burst();
+    this.heartRain(36);
+    this.confetti(50);
+    requestAnimationFrame(() => ov.classList.add('go'));
+    // The pups race in and meet in the middle...
+    await sleep(900);
+    sound.bark(0.05); sound.bark(0.3, 1.05);
+    await sleep(1100);
+    // ...and boop noses.
+    ov.classList.add('boop');
+    sound.call();
+    sound.heart();
+    this.heartRain(24);
+    await sleep(2600);
+    clearInterval(fwTimer);
+    ov.classList.add('out');
+    await sleep(500);
+    ov.remove();
   }
 
   private async bonusResult(kind: BonusKind, mult: number, amount: number) {

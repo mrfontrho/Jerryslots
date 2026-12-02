@@ -153,6 +153,7 @@ The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mi
   - **Jerry's Bark Bonus:** each spin Jerry barks and scares away every plain symbol. New symbols fall in to fill the gaps: about 78% premium, with the odd plain one.
   - **Sandy's Snore Bonus:** each spin Sandy flops onto a random 2×2 square as a **wild** on every line through her. She stays put while the wins tumble around her, and helps each line once per spin.
   - **Combined Bonus:** Jerry barks and Sandy flops on every spin.
+- **Puppy Love (100x+):** any bonus (Bark, Snore or Combined) that pays 100x or more ends with a full-screen celebration: fireworks over the bistro, a giant beating heart, Jerry and Sandy racing in from both sides to boop noses, and "Puppy Love WIN!" in pink neon script with the multiple of the bet. It always plays at full length, then the result card counts up the win. Demo: `?demo=love#sandy`.
 - Also carried over: autoplay, 3-step speed, bonus buy (Bark 31.5x, Snore 28x, Combined 84x), Mama topping up the balance when you run out, big-win cards, the paytable with line diagrams, and share (QR, text, copy).
 
 ### The math (5M simulated spins)
@@ -176,6 +177,6 @@ npm run dev              # the whole app, lobby included
 npm run sim:sandy        # 5M-spin Monte Carlo with bonus averages and buy prices
 ```
 
-Demo mode: open the game with `?demo=jerry`, `?demo=sandy`, `?demo=both`, `?demo=tumble`, `?demo=coin` or `?demo=big` before the hash, e.g. `/?demo=both#sandy` (chain them with commas).
+Demo mode: open the game with `?demo=jerry`, `?demo=sandy`, `?demo=both`, `?demo=love`, `?demo=tumble`, `?demo=coin` or `?demo=big` before the hash, e.g. `/?demo=both#sandy` (chain them with commas).
 
 Layout: `sandy/src/math/` (engine, lines, config), `sandy/src/art/sandy.ts` (Sandy, coins, bowls), `sandy/src/ui/grid.ts` (the cascading reel window), `sandy/src/game.ts` (game flow). It reuses Jerry's art, sounds, RNG and UI helpers from `src/`.
