@@ -84,11 +84,11 @@ export const BONUS = {
   /**
    * Jerry's bark. He only barks once the board has settled (no more natural wins): the first
    * time, EVERY plain (non-premium) symbol runs off; after each chain of tumbles that follows,
-   * a small bark scares off all of one random plain symbol. The symbols that fall in to fill
+   * a small bark (80% of the time, `smallBarkChance`) scares off all of one random plain symbol. The symbols that fall in to fill
    * the gaps are mostly premium (about 67%).
    */
   barkFill: {
-    weights: { [S.JERRY]: 1, [S.SANDY]: 1, [S.VEST]: 1, [S.HEART]: 1, [S.BONE]: 0.39, [S.BALL]: 0.39, [S.BOWL]: 0.39, [S.LEASH]: 0.39, [S.HIPPO]: 0.39 },
+    weights: { [S.JERRY]: 1, [S.SANDY]: 1, [S.VEST]: 1, [S.HEART]: 1, [S.BONE]: 0.37, [S.BALL]: 0.37, [S.BOWL]: 0.37, [S.LEASH]: 0.37, [S.HIPPO]: 0.37 },
     stick: 0.25,
     hstick: 0.495,
   } as Fill,
@@ -98,6 +98,8 @@ export const BONUS = {
    * leaves for the rest of the spin.
    */
   sandyMoveChance: 0.7,
+  /** After each chain of tumbles in the Bark and Combined bonuses, Jerry does a small bark this often. */
+  smallBarkChance: 0.8,
   maxCascades: 60,
 };
 

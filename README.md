@@ -150,7 +150,7 @@ The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mi
 - **Jerry coins**, **Sandy coins** and **Jerry & Sandy coins** land on about 1 spin in 3. Each one kicks up to its dog bowl above the reels (the Jerry & Sandy coin goes to both), and its square fills in from above.
 - Every coin that reaches a bowl has a **1 in 26.5** chance to start that bowl's bonus. Start both in one spin for the **Combined Bonus** (a Jerry & Sandy coin that starts one bowl starts the other 35% of the time).
 - Every bonus: the reels grow to **6×6 with 50 lines** for **3 spins**, with the same tumbles and **the same pay table as regular spins**. The bonus reels repeat the symbol on their left far more often (49.5% of squares against 17%), so long lines are common.
-  - **Jerry's Bark Bonus:** each spin first pays and tumbles what lands. Once the board settles, Jerry barks and every plain symbol runs off; new symbols fall in (about 67% premium) and new lines tumble. **Each time the tumbles stop**, he does a small bark that scares off all of one random plain symbol. The spin ends when a bark brings no new wins.
+  - **Jerry's Bark Bonus:** each spin first pays and tumbles what lands. Once the board settles, Jerry barks and every plain symbol runs off; new symbols fall in (about 67% premium) and new lines tumble. **Each time the tumbles stop**, he does a small bark **80%** of the time that scares off all of one random plain symbol. The spin ends when he doesn't bark, or a bark brings no new wins.
   - **Sandy's Snore Bonus:** each spin Sandy flops onto a random 2×2 square as a **wild** on every line through her. After any win she's part of, she gets up: **70%** of the time she hops to a new random 2×2 (new lines pay and tumble), otherwise she wanders off for the rest of that spin. She's back on the next spin.
   - **Combined Bonus:** both at once: Sandy hopping or wandering off during the tumbles, and Jerry's barks whenever the board settles.
 - **Puppy Love (100x+):** any bonus (Bark, Snore or Combined) that pays 100x or more ends with a full-screen celebration: fireworks over the bistro, a giant beating heart, Jerry and Sandy racing in from both sides to boop noses, and "Puppy Love WIN!" in pink neon script with the multiple of the bet. It always plays at full length, then the result card counts up the win. Demo: `?demo=love#sandy`.
@@ -160,17 +160,17 @@ The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mi
 
 | | Result |
 |---|---|
-| RTP | about **95%** (95.1% from the bonus averages; 95.18% ±0.55% on the run) |
+| RTP | about **95%** (95.0% from the bonus averages, ±0.5%) |
 | Hit frequency | 36.2% |
 | Tumble on a regular spin | 1 in 2.9 (1.36 tumbles on average) |
 | Coins | on 1 spin in 3.0 |
-| Bark Bonus | 1 in 127, average 43.3x (median 38.2x, 1 in 100 over 126x) |
+| Bark Bonus | 1 in 127, average 43.2x (median 38.0x, 1 in 100 over 126x) |
 | Snore Bonus | 1 in 127, average 32.3x (median 28.9x, 1 in 100 over 92x) |
-| Combined Bonus | 1 in 577, average 66.3x (median 61.0x, 1 in 100 over 163x) |
+| Combined Bonus | 1 in 577, average 66.2x (median 60.8x, 1 in 100 over 163x) |
 | Any bonus | 1 in 57 |
 | Caps | 500x per bonus and per spin |
 
-RTP split: regular spins 23.9% (25% of everything paid), Bark 34.2%, Snore 25.5%, Combined 11.5% (bonuses 71.2%, 75%). One pay table for everything (`LINE_SCALE`). All tuning lives in [`sandy/src/math/config.ts`](sandy/src/math/config.ts).
+RTP split: regular spins 23.9% (25% of everything paid), Bark 34.1%, Snore 25.5%, Combined 11.5% (bonuses 71.1%, 75%). One pay table for everything (`LINE_SCALE`). All tuning lives in [`sandy/src/math/config.ts`](sandy/src/math/config.ts).
 
 ```bash
 npm run dev              # the whole app, lobby included

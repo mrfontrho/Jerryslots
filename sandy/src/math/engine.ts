@@ -181,7 +181,8 @@ function bark(grid: number[], rows: number, fixed: Set<number>, rng: Rng, full: 
  * (`sandyMoveChance`) or else leaves for the rest of the spin.
  * Bark and Combined bonuses: Jerry only barks once the board has settled (no more natural
  * wins). The first time it's the big bark; after that, each chain of tumbles a bark sets off
- * ends with a small bark. A bark that sets off no wins ends the spin.
+ * ends with a small bark (`smallBarkChance`). A missed small bark, or a bark that sets off no
+ * wins, ends the spin.
  */
 function resolve(out: SpinOutcome, grid: number[], fixed: Set<number>, bonus: boolean, rng: Rng, barks = false) {
   const rows = out.rows;
@@ -190,8 +191,9 @@ function resolve(out: SpinOutcome, grid: number[], fixed: Set<number>, bonus: bo
   for (let k = 0; k < BONUS.maxCascades; k++) {
     const lines = evaluateLines(grid, rows, bonus ? BONUS_LINES : BASE_LINES, bonus ? BONUS_LINE_PAYS : BASE_LINE_PAYS);
     if (!lines.length) {
-      // Settled. Jerry barks: the big bark first, then a small one after each chain.
+      // Settled. Jerry barks: the big bark first, then (smallBarkChance) a small one after each chain.
       if (!barks || (bigDone && sinceBark === 0)) break;
+      if (bigDone && rng() >= BONUS.smallBarkChance) break;
       const b = bark(grid, rows, fixed, rng, !bigDone);
       bigDone = true;
       sinceBark = 0;
