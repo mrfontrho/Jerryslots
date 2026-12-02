@@ -26,6 +26,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   if (req.url.endsWith('/sw.js') || req.url.includes('version.json')) return;
+  // When Jerry Met Sandy lives under sandy/ with its own service worker.
+  if (new URL(req.url).pathname.includes('/sandy/')) return;
   if (req.mode === 'navigate') {
     event.respondWith(caches.match('./', { cacheName: CACHE }).then((hit) => hit || fetch(req)));
     return;

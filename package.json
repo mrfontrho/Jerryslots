@@ -3,15 +3,19 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Jerry Has Bills: a free-play 5x4, 1024-ways slot starring Jerry the dog.",
+  "description": "Jerry Has Bills (5x4 ways) and When Jerry Met Sandy (6x3 cascading lines): free-play slots starring Jerry the dog.",
   "scripts": {
     "dev": "vite --host",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && vite build --config sandy/vite.config.ts",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
     "exact": "tsx scripts/exact.ts",
     "sim": "tsx scripts/simulate.ts",
-    "sim:quick": "tsx scripts/simulate.ts 1000000 20261128 10000"
+    "sim:quick": "tsx scripts/simulate.ts 1000000 20261128 10000",
+    "dev:sandy": "vite --config sandy/vite.config.ts --host",
+    "build:sandy": "vite build --config sandy/vite.config.ts",
+    "sim:sandy": "tsx sandy/scripts/simulate.ts",
+    "sim:sandy:quick": "tsx sandy/scripts/simulate.ts 1000000 20261202 20000"
   },
   "devDependencies": {
     "@types/node": "^22.15.3",

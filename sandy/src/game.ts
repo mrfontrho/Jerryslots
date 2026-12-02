@@ -1,0 +1,888 @@
+import { DEFS, pawIcon } from '../../src/art/art';
+import { PARK_SCENE } from '../../src/art/park';
+import { jerryHead34, jerrySitting, mamaFace3D } from '../../src/art/pixar';
+import { sound } from '../../src/audio';
+import { cryptoRng } from '../../src/math/rng';
+import { countUp, cents, el, fmt, load, save, sleep, speed, wait } from '../../src/ui/dom';
+import { SHARE_QR_SVG, SHARE_URL } from './art/qr';
+import { SANDY_DEFS, dogBowl, loveHeart, sandyFlop, sandyHead, sandySitting, woofBurst } from './art/sandy';
+import { symbolArt } from './art/symbols';
+import {
+  BASE_CASCADE_PAYS, BASE_LINE_PAYS, BET_STEPS, BONUS, BONUS_CASCADE_PAYS, BONUS_LINE_PAYS, BUY, CASCADE_TIERS, COINS, LIMITS, STARTING_BALANCE,
+} from './math/config';
+import { BonusKind, BonusResult, Pot, RoundResult, SpinOutcome, playBuyRound, playRound } from './math/engine';
+import { BASE_LINES, BONUS_LINES } from './math/lines';
+import { BASE_ROWS, BONUS_ROWS, PAYING, PREMIUM, REELS, S, SYMBOL_NAMES } from './math/symbols';
+import { CascadeGrid } from './ui/grid';
+
+const rng = cryptoRng();
+const K = 'wjms-'; // storage key prefix (separate from Jerry Has Bills)
+
+const svgWrap = (inner: string) => `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+const jerryFace = () => `<g transform="translate(-10 4) scale(.95)">${jerryHead34('joy')}</g>`;
+const SHARE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" style="vertical-align:-3px"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>';
+
+const QUIPS_IDLE: [Pot, string][] = [
+  ['jerry', 'Sandy! Look at all these treats!'],
+  ['sandy', 'Jerry, you’re such a good boy.'],
+  ['jerry', 'Coins go in my bowl!'],
+  ['sandy', 'Can I flop now?'],
+  ['jerry', 'I’ll bark at the bones for you!'],
+  ['sandy', 'Eight of a kind? Ooh!'],
+];
+const QUIPS_WIN: [Pot, string][] = [['jerry', 'Woof woof!'], ['sandy', 'Tail wags!'], ['jerry', 'Treats for Sandy!'], ['sandy', 'Belly rubs for Jerry!']];
+const BONUS_NAME: Record<BonusKind, string> = { jerry: 'Jerry’s Bark Bonus', sandy: 'Sandy’s Flop Bonus', both: 'Jerry + Sandy Bonus' };
+
+export class Game {
+  private root: HTMLElement;
+  private grid!: CascadeGrid;
+  private balance = load<number>(K + 'balance', STARTING_BALANCE);
+  private betIndex = load<number>(K + 'bet', 2);
+  private busy = false;
+  private autoLeft = 0;
+  private inBonus = false;
+  private bonusAuto = false;
+  private bonusWaiter: (() => void) | null = null;
+  private spins = 0;
+  private lastBaseGrid: number[] = [];
+  /** Coins in each bowl since its last bonus (just for show: every coin has the same chance). */
+  private bowls = (() => { const v = load<Record<Pot, number>>(K + 'bowls', { jerry: 0, sandy: 0 }); return { jerry: Number(v?.jerry) || 0, sandy: Number(v?.sandy) || 0 }; })();
+  /** Demo mode (?demo=jerry|sandy|both|cascade|coin|big): the next spins show that feature. */
+  private demo: string[] = (new URLSearchParams(location.search).get('demo') ?? '').split(',').filter(Boolean);
+
+  private $ = {} as {
+    balance: HTMLElement; bet: HTMLElement; win: HTMLElement; spin: HTMLButtonElement; auto: HTMLButtonElement; speedBtn: HTMLButtonElement;
+    betDown: HTMLButtonElement; betUp: HTMLButtonElement; bubble: HTMLElement; modal: HTMLElement; banner: HTMLElement; fbar: HTMLElement;
+    machine: HTMLElement; sound: HTMLButtonElement; game: HTMLElement; pots: Record<Pot, HTMLElement>; dogs: Record<Pot, HTMLElement>;
+  };
+
+  constructor(root: HTMLElement) {
+    this.root = root;
+    if (!(this.betIndex >= 0 && this.betIndex < BET_STEPS.length)) this.betIndex = 2;
+    if (!(this.balance >= 0)) this.balance = STARTING_BALANCE;
+    speed.level = Math.min(3, Math.max(1, Number(load<number>(K + 'speed', 1)) || 1)) as 1 | 2 | 3;
+    this.build();
+    this.idleGrid();
+    this.updateHud();
+    this.say('jerry', 'Sandy, wanna play?', 4000);
+  }
+
+  private get bet() { return BET_STEPS[this.betIndex]; }
+
+  /* ------------------------------------------------------------ */
+  /* App shell hooks: install, update, toasts                      */
+  /* ------------------------------------------------------------ */
+
+  onInstall: (() => void | Promise<void>) | null = null;
+  private idleQueue: (() => void)[] = [];
+
+  setInstallable(on: boolean) { (this.root.querySelector('.install-chip') as HTMLElement).hidden = !on; }
+  whenIdle(fn: () => void) { if (this.isIdle()) fn(); else this.idleQueue.push(fn); }
+  private isIdle() { return !this.busy && this.autoLeft === 0 && !this.$.modal.classList.contains('open'); }
+  private flushIdle() { if (!this.isIdle()) return; this.idleQueue.splice(0).forEach((f) => f()); }
+
+  toast(text: string, ms = 3200) {
+    const t = this.root.querySelector('.toast') as HTMLElement;
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout((t as unknown as { _t?: number })._t);
+    (t as unknown as { _t?: number })._t = window.setTimeout(() => t.classList.remove('show'), ms);
+  }
+
+  showInstallHelp(ios: boolean) {
+    void this.modal(`
+      <div class="art pair"><div>${sandy()}</div><div>${svgWrap(jerryFace())}</div></div>
+      <h2>PUT JERRY &amp; SANDY ON YOUR PHONE</h2>
+      ${ios
+        ? `<p>In Safari, tap the <b>Share</b> button (the square with an arrow), then <b>Add to Home Screen</b>.</p>`
+        : `<p>Open your browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>`}
+      <p>Once installed, the game plays offline and updates itself automatically.</p>
+      <button class="btn" data-close>Got it</button>`);
+  }
+
+  /* ------------------------------------------------------------ */
+  /* Layout                                                        */
+  /* ------------------------------------------------------------ */
+
+  private build() {
+    this.root.innerHTML = `${DEFS}${SANDY_DEFS}<div class="park">${PARK_SCENE}</div>
+    <div class="game wjms" data-mode="base">
+      <header class="top">
+        <button class="icon-btn" data-act="info" aria-label="Paytable and rules">i</button>
+        <h1 class="logo"><span class="l1">WHEN JERRY</span><span class="l2">MET <span class="sandy-tag">SANDY</span></span></h1>
+        <button class="icon-btn" data-act="sound" aria-label="Sound on or off"></button>
+      </header>
+      <section class="stage">
+        <div class="feature-bar"></div>
+        <div class="pal jerry">
+          <div class="dog">${jerrySitting('joy')}</div>
+          <div class="pot" data-pot="jerry">${dogBowl('jerry', 0)}</div>
+        </div>
+        <div class="love">${loveHeart()}</div>
+        <div class="pal sandy">
+          <div class="pot" data-pot="sandy">${dogBowl('sandy', 0)}</div>
+          <div class="dog">${sandySitting('soft')}</div>
+        </div>
+        <div class="bubble hide"></div>
+        <button class="install-chip" data-act="install" hidden>Install app</button>
+      </section>
+      <section class="machine">
+        <div class="trigger-hint" aria-live="polite">
+          <div class="th-slide on"><span class="th-sym">${symbolArt(S.COIN_J)}</span><span>to Jerry’s bowl = <b>Bark Bonus</b> chance</span></div>
+          <div class="th-slide"><span class="th-sym">${symbolArt(S.COIN_S)}</span><span>to Sandy’s bowl = <b>Flop Bonus</b> chance</span></div>
+          <div class="th-slide"><span class="th-sym">${symbolArt(S.COIN_JS)}</span><span>goes to <b>both bowls</b></span></div>
+          <div class="th-slide"><span class="th-num">8+</span><span>alike anywhere = <b>cascade pay</b></span></div>
+        </div>
+      </section>
+      <div class="winbar" aria-live="polite">Spin to help Jerry win Sandy’s heart!</div>
+      <footer class="controls">
+        <div class="left-col">
+          <div class="box"><div class="k">Balance</div><div class="v" data-el="balance"></div></div>
+          <div class="small-btns"><button data-act="auto">AUTO</button><button data-act="buy" class="buy">BUY</button></div>
+        </div>
+        <button class="spin-btn" data-act="spin" aria-label="Spin"><span class="paw">${pawIcon('#fff')}</span></button>
+        <div class="right-col">
+          <div class="box"><div class="k">Bet</div>
+            <div class="bet-row"><button data-act="bet-" aria-label="Lower bet">−</button><span class="v" data-el="bet"></span><button data-act="bet+" aria-label="Raise bet">+</button></div>
+          </div>
+          <div class="small-btns"><button data-act="speed" aria-label="Spin speed">SPEED</button></div>
+        </div>
+      </footer>
+      <div class="banner"></div>
+      <div class="modal" role="dialog" aria-modal="true"><div class="card"></div></div>
+      <div class="toast" role="status" aria-live="polite"></div>
+    </div>`;
+    const q = <T extends HTMLElement>(sel: string) => this.root.querySelector(sel) as T;
+    this.$ = {
+      balance: q('[data-el=balance]'), bet: q('[data-el=bet]'), win: q('.winbar'), spin: q('[data-act=spin]'),
+      auto: q('[data-act=auto]'), speedBtn: q('[data-act=speed]'), betDown: q('[data-act="bet-"]'), betUp: q('[data-act="bet+"]'),
+      bubble: q('.bubble'), modal: q('.modal'), banner: q('.banner'), fbar: q('.feature-bar'), machine: q('.machine'),
+      sound: q('[data-act=sound]'), game: q('.game'),
+      pots: { jerry: q('[data-pot=jerry]'), sandy: q('[data-pot=sandy]') },
+      dogs: { jerry: q('.pal.jerry .dog'), sandy: q('.pal.sandy .dog') },
+    };
+    this.grid = new CascadeGrid(this.$.machine);
+    this.grid.root.addEventListener('pointerdown', () => { if (this.busy && !this.bonusWaiter) speed.hurry = true; });
+    const refit = () => this.fit();
+    window.addEventListener('resize', refit);
+    window.visualViewport?.addEventListener('resize', refit);
+    window.addEventListener('orientationchange', () => setTimeout(refit, 250));
+    requestAnimationFrame(refit);
+    document.fonts?.ready.then(refit).catch(() => {});
+    this.root.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest('[data-act]') as HTMLElement | null;
+      if (!btn || (btn as HTMLButtonElement).disabled) return;
+      sound.unlock();
+      this.onAction(btn.dataset.act!);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !this.$.modal.classList.contains('open')) { e.preventDefault(); sound.unlock(); this.onAction('spin'); }
+    });
+    this.renderSpeedBtn();
+    this.renderSoundBtn();
+    this.renderBowls();
+    const slides = this.root.querySelectorAll<HTMLElement>('.trigger-hint .th-slide');
+    let slide = 0;
+    setInterval(() => {
+      slides[slide].classList.remove('on');
+      slide = (slide + 1) % slides.length;
+      slides[slide].classList.add('on');
+    }, 4000);
+  }
+
+  private onAction(act: string) {
+    switch (act) {
+      case 'spin':
+        if (this.bonusWaiter) { const go = this.bonusWaiter; this.bonusWaiter = null; go(); return; }
+        if (this.autoLeft > 0) { this.autoLeft = 0; this.updateHud(); return; }
+        if (this.busy) { speed.hurry = true; return; }
+        void this.spin();
+        break;
+      case 'bet-': if (!this.busy) { this.betIndex = Math.max(0, this.betIndex - 1); sound.click(); this.updateHud(); } break;
+      case 'bet+': if (!this.busy) { this.betIndex = Math.min(BET_STEPS.length - 1, this.betIndex + 1); sound.click(); this.updateHud(); } break;
+      case 'speed': speed.chosen = (speed.chosen % 3 + 1) as 1 | 2 | 3; save(K + 'speed', speed.chosen); this.renderSpeedBtn(); sound.click(); break;
+      case 'auto':
+        if (this.inBonus) {
+          this.bonusAuto = !this.bonusAuto;
+          sound.click();
+          this.updateHud();
+          if (this.bonusAuto && this.bonusWaiter) { const go = this.bonusWaiter; this.bonusWaiter = null; go(); }
+        } else if (!this.busy) void this.openAutoplay();
+        break;
+      case 'buy': if (!this.busy && this.autoLeft === 0) void this.openBuy(); break;
+      case 'info': if (!this.busy) this.openPaytable(); break;
+      case 'sound': sound.setMuted(!sound.muted); this.renderSoundBtn(); break;
+      case 'install': void this.onInstall?.(); break;
+    }
+  }
+
+  private renderSpeedBtn() {
+    const b = this.$.speedBtn;
+    b.innerHTML = `SPEED <span class="arrows">${'<i class="lit">▶</i>'.repeat(speed.chosen)}${'<i>▶</i>'.repeat(3 - speed.chosen)}</span>`;
+    b.classList.toggle('on', speed.chosen > 1);
+    b.setAttribute('aria-label', `Spin speed ${speed.chosen} of 3`);
+  }
+
+  private renderSoundBtn() {
+    this.$.sound.innerHTML = sound.muted
+      ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+  }
+
+  private renderBowls() {
+    for (const p of ['jerry', 'sandy'] as Pot[]) this.$.pots[p].innerHTML = dogBowl(p, Math.min(1, this.bowls[p] / 12));
+    save(K + 'bowls', this.bowls);
+  }
+
+  private updateHud() {
+    this.$.balance.textContent = fmt(this.balance);
+    this.$.bet.textContent = fmt(this.bet);
+    this.$.betDown.disabled = this.busy || this.betIndex === 0;
+    this.$.betUp.disabled = this.busy || this.betIndex === BET_STEPS.length - 1;
+    this.$.auto.textContent = this.inBonus ? (this.bonusAuto ? 'AUTO ON' : 'AUTO') : this.autoLeft > 0 ? `${this.autoLeft} LEFT` : 'AUTO';
+    this.$.auto.classList.toggle('on', this.inBonus ? this.bonusAuto : this.autoLeft > 0);
+    (this.root.querySelector('[data-act=buy]') as HTMLButtonElement).disabled = this.busy || this.autoLeft > 0;
+    this.$.auto.disabled = this.busy && this.autoLeft === 0 && !this.inBonus;
+    this.$.spin.classList.toggle('stop', this.autoLeft > 0);
+    this.$.spin.classList.toggle('busy', this.busy && !this.bonusWaiter);
+    this.$.spin.classList.toggle('ready', !!this.bonusWaiter);
+    this.$.spin.setAttribute('aria-label', this.bonusWaiter ? 'Spin' : this.autoLeft > 0 ? 'Stop autoplay' : this.busy ? 'Hurry' : 'Spin');
+    save(K + 'balance', this.balance);
+    save(K + 'bet', this.betIndex);
+  }
+
+  /** Size the symbols to the space really left once everything else is placed. */
+  private fit() {
+    const game = this.$.game;
+    if (!game) return;
+    const h = (sel: string) => (this.root.querySelector(sel) as HTMLElement | null)?.getBoundingClientRect().height ?? 0;
+    const cs = getComputedStyle(game);
+    const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const gap = parseFloat(cs.rowGap || cs.gap || '8') || 8;
+    const fixed = h('.top') + h('.winbar') + h('.controls');
+    const rows = this.grid.rows;
+    const stageMin = rows > BASE_ROWS ? 58 : 128;
+    const machineExtra = 16 + 10 + 14;
+    const byHeight = (game.clientHeight - pad - fixed - stageMin - machineExtra - gap * 4) / rows;
+    const byWidth = (game.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 16) / REELS;
+    const cell = Math.max(34, Math.floor(Math.min(byHeight, byWidth, 84)));
+    game.style.setProperty('--cell', `${cell}px`);
+  }
+
+  private say(who: Pot, text: string, ms = 2600) {
+    const b = this.$.bubble;
+    b.textContent = text;
+    b.dataset.who = who;
+    b.classList.remove('hide');
+    clearTimeout((b as unknown as { _t?: number })._t);
+    (b as unknown as { _t?: number })._t = window.setTimeout(() => b.classList.add('hide'), ms);
+  }
+
+  private setWinbar(html: string, win = false) {
+    this.$.win.innerHTML = html;
+    this.$.win.classList.toggle('win', win);
+  }
+
+  private idleGrid() {
+    const g = [S.JERRY, S.BONE, S.BALL, S.HEART, S.SANDY, S.BOWL, S.VEST, S.LEASH, S.HIPPO, S.BONE, S.SANDY, S.BALL, S.HEART, S.BOWL, S.JERRY, S.HIPPO, S.LEASH, S.VEST];
+    this.lastBaseGrid = g;
+    this.grid.render(g, BASE_ROWS);
+  }
+
+  private async slowly<T>(fn: () => Promise<T>): Promise<T> {
+    speed.slow++;
+    try { return await fn(); } finally { speed.slow--; }
+  }
+
+  private async banner(html: string, ms = 1300) {
+    const b = this.$.banner;
+    b.innerHTML = html;
+    b.classList.add('show');
+    await this.slowly(() => wait(ms));
+    b.classList.remove('show');
+  }
+
+  private confetti(n: number) {
+    const colors = ['#ffcf3f', '#ff8fb1', '#3fbf6a', '#7fb8f0', '#1fb3a6', '#fff'];
+    for (let i = 0; i < n; i++) {
+      const c = el('div', 'confetti');
+      c.style.left = `${Math.random() * 100}%`;
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = `${1.6 + Math.random() * 1.6}s`;
+      c.style.animationDelay = `${Math.random() * 0.4}s`;
+      this.$.game.appendChild(c);
+      setTimeout(() => c.remove(), 3800);
+    }
+  }
+
+  private heartRain(n: number) {
+    for (let i = 0; i < n; i++) {
+      const h = el('div', 'heart-rain', '♥');
+      h.style.left = `${Math.random() * 96}%`;
+      h.style.fontSize = `${18 + Math.random() * 26}px`;
+      h.style.animationDuration = `${2 + Math.random() * 1.6}s`;
+      h.style.animationDelay = `${Math.random() * 0.8}s`;
+      this.$.game.appendChild(h);
+      setTimeout(() => h.remove(), 4600);
+    }
+  }
+
+  /** A pay floating up from a spot on the reels (page coordinates). */
+  private floatPay(x: number, y: number, text: string, cls = '') {
+    const g = this.$.game.getBoundingClientRect();
+    const f = el('div', `float-pay ${cls}`, text);
+    f.style.left = `${x - g.left}px`;
+    f.style.top = `${y - g.top}px`;
+    this.$.game.appendChild(f);
+    setTimeout(() => f.remove(), 1400);
+  }
+
+  /* ------------------------------------------------------------ */
+  /* One paid spin                                                 */
+  /* ------------------------------------------------------------ */
+
+  private nextRound(): RoundResult {
+    const want = this.demo.shift();
+    if (!want) return playRound(rng);
+    const ok = (r: RoundResult) =>
+      want === 'jerry' || want === 'sandy' || want === 'both' ? r.bonus?.kind === want
+        : want === 'cascade' ? !r.bonus && r.base.cascades.length > 0
+        : want === 'coin' ? !r.bonus && r.base.coins.some((c) => c.kind === S.COIN_JS)
+        : want === 'big' ? !r.bonus && r.total >= 15
+        : true;
+    for (let i = 0; i < 3_000_000; i++) { const r = playRound(rng); if (ok(r)) return r; }
+    return playRound(rng);
+  }
+
+  private async spin(buy?: BonusKind) {
+    const bet = this.bet;
+    const cost = buy ? cents(BUY[buy] * bet) : bet;
+    if (this.balance + 1e-9 < cost) {
+      this.autoLeft = 0;
+      if (this.busy) return;
+      await this.slowly(() => this.mamaBailout());
+      if (this.balance + 1e-9 < cost) { this.updateHud(); return; }
+    }
+    this.busy = true;
+    speed.hurry = false;
+    this.balance = cents(this.balance - cost);
+    this.spins++;
+    this.updateHud();
+    this.grid.clearWins();
+    this.clearLines();
+    this.setWinbar(buy ? `Bought: ${BONUS_NAME[buy]}!` : 'Good luck, Jerry &amp; Sandy!');
+    sound.spinStart();
+
+    const result = buy ? playBuyRound(buy, rng) : this.nextRound();
+    const base = result.base;
+    await this.grid.dropIn(base.landed, (r) => {
+      sound.reelStop(r);
+      for (let row = 0; row < base.rows; row++) if (base.landed[r * base.rows + row] >= S.COIN_J) sound.special();
+    }, BASE_ROWS);
+    speed.hurry = false;
+
+    // Coins kick up to the bowls (each one can start that bowl's bonus), then their squares fill in.
+    if (result.coinEvents.length) {
+      await this.kickCoins(result);
+      if (base.coinFill) await this.grid.collapse(base.coinFill.removed, new Set(), base.coinFill.grid);
+    }
+    let shown = await this.playCascades(base, bet, 0, new Set());
+    shown = await this.showLines(base, bet, shown);
+    this.lastBaseGrid = base.finalGrid.slice();
+
+    const bonus = result.bonus;
+    if (bonus) {
+      this.autoLeft = 0;
+      this.inBonus = true;
+      this.bonusAuto = false;
+      this.updateHud();
+      await this.playBonus(bonus, bet);
+      this.inBonus = false;
+      this.bonusAuto = false;
+      this.bonusWaiter = null;
+    }
+
+    const total = cents(result.total * bet);
+    if (result.capped) this.say('jerry', `Max win reached: ${LIMITS.roundCap}x!`, 3500);
+    this.balance = cents(this.balance + total);
+    if (total > 0) {
+      this.setWinbar(`WIN ${fmt(total)}${bonus && base.win > 0 ? `<span class="small">includes ${fmt(cents(base.win * bet))} from the spin</span>` : ''}`, true);
+      if (!bonus && result.total >= 15) await this.slowly(() => this.bigWin(result.total, total));
+      else if (Math.random() < 0.4) { const [who, line] = pick(QUIPS_WIN); this.say(who, line); }
+    } else {
+      this.setWinbar(this.spins % 9 === 0 ? 'So close! Sandy believes in you.' : '&nbsp;');
+      if (this.spins % 7 === 0) { const [who, line] = pick(QUIPS_IDLE); this.say(who, line, 3000); }
+    }
+    this.busy = false;
+    speed.hurry = false;
+    this.updateHud();
+    this.flushIdle();
+
+    if (this.autoLeft > 0) {
+      await sleep(500 * speed.factor);
+      if (this.autoLeft > 0 && !this.busy) { this.autoLeft--; void this.spin(); }
+    }
+  }
+
+  /** Each coin flies to its bowl (a Jerry & Sandy coin splits and goes to both). */
+  private async kickCoins(result: RoundResult) {
+    const events = result.coinEvents.slice().sort((a, b) => a.cell - b.cell);
+    for (const e of events) {
+      const from = this.grid.cellCenter(e.cell);
+      const coinEl = this.grid.cell(e.cell);
+      coinEl?.classList.add('coin-kick');
+      sound.plate();
+      await wait(220);
+      this.grid.remove(e.cell);
+      await Promise.all(e.pots.map((p, k) => this.flyCoin(from, p, e.pots.length > 1 ? (k ? S.COIN_S : S.COIN_J) : e.kind, k * 60)));
+      for (const p of e.pots) {
+        this.bowls[p]++;
+        this.renderBowls();
+      }
+      // The bowl rattles for a moment: will it start the bonus?
+      e.pots.forEach((p) => this.$.pots[p].classList.add('rattle'));
+      await wait(320);
+      e.pots.forEach((p) => this.$.pots[p].classList.remove('rattle'));
+      for (const p of e.triggered) {
+        this.$.pots[p].classList.add('triggered');
+        this.$.dogs[p].classList.add('cheer');
+        sound.link();
+        if (p === 'jerry') { sound.bark(0.1); sound.bark(0.32); }
+        this.say(p, p === 'jerry' ? 'BARK BONUS! Woof!' : 'FLOP BONUS! Wheee!', 2600);
+        this.confetti(18);
+        await this.slowly(() => wait(900));
+      }
+    }
+  }
+
+  private async flyCoin(from: { x: number; y: number; size: number }, pot: Pot, kind: number, delay: number) {
+    await sleep(delay);
+    const g = this.$.game.getBoundingClientRect();
+    const to = this.$.pots[pot].getBoundingClientRect();
+    const size = from.size * 0.8;
+    const fly = el('div', 'coin-fly', symbolArt(kind));
+    Object.assign(fly.style, { left: `${from.x - g.left - size / 2}px`, top: `${from.y - g.top - size / 2}px`, width: `${size}px`, height: `${size}px` });
+    this.$.game.appendChild(fly);
+    const dx = to.left + to.width / 2 - from.x;
+    const dy = to.top + to.height * 0.35 - from.y;
+    await fly.animate([
+      { transform: 'translate(0,0) scale(1) rotate(0)' },
+      { transform: `translate(${dx * 0.45}px, ${dy * 0.55 - 70}px) scale(1.15) rotate(200deg)`, offset: 0.5 },
+      { transform: `translate(${dx}px, ${dy}px) scale(.5) rotate(400deg)` },
+    ], { duration: Math.max(260, 640 * speed.factor), easing: 'cubic-bezier(.3,.1,.6,1)', fill: 'forwards' }).finished;
+    fly.remove();
+    sound.plate();
+    const pe = this.$.pots[pot];
+    pe.classList.remove('bump'); void pe.offsetWidth; pe.classList.add('bump');
+  }
+
+  /** Every 8+ pays, pops, and new symbols fall in, until there are no more. */
+  private async playCascades(o: SpinOutcome, bet: number, shown: number, fixed: Set<number>, onWin?: (v: number) => void): Promise<number> {
+    let step = 0;
+    for (const c of o.cascades) {
+      step++;
+      const cells = new Set<number>();
+      c.wins.forEach((w) => w.cells.forEach((i) => cells.add(i)));
+      this.grid.showWins(cells);
+      const usesSandy = c.wins.some((w) => w.wilds > 0);
+      if (usesSandy) this.grid.sandyWin(true);
+      sound.win(c.pay >= 5 ? 'big' : c.pay >= 1 ? 'medium' : 'small');
+      for (const w of c.wins) {
+        const pts = w.cells.map((i) => this.grid.cellCenter(i));
+        const x = pts.reduce((s, p) => s + p.x, 0) / pts.length, y = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+        this.floatPay(x, y, `${w.count}× ${fmt(cents(w.pay * bet))}`, 'cascade');
+      }
+      const best = c.wins.reduce((a, b) => (b.pay > a.pay ? b : a), c.wins[0]);
+      const label = c.wins.length > 1 ? `${c.wins.length} cascade pays` : `${best.count} × ${SYMBOL_NAMES[best.symbol]}${best.wilds ? ' with Sandy' : ''}`;
+      this.setWinbar(`WIN <span data-c>${fmt(cents(shown * bet))}</span><span class="small">CASCADE${step > 1 ? ` x${step}` : ''}! ${label}</span>`, true);
+      const next = shown + c.pay;
+      await countUp(this.$.win.querySelector('[data-c]') as HTMLElement, shown * bet, next * bet, Math.min(1200, 380 + c.pay * 90), fmt, () => sound.tick());
+      shown = next;
+      onWin?.(shown);
+      await wait(520);
+      this.grid.clearWins();
+      this.grid.sandyWin(false);
+      await this.grid.pop(c.removed);
+      sound.munch();
+      await this.grid.collapse(c.removed, fixed, c.grid);
+      await wait(120);
+    }
+    return shown;
+  }
+
+  /** Line pays on what's left: the winning lines are drawn over the reels. */
+  private async showLines(o: SpinOutcome, bet: number, shown: number, onWin?: (v: number) => void): Promise<number> {
+    if (!o.lineWins.length) return shown;
+    const cells = new Set<number>();
+    o.lineWins.forEach((w) => w.cells.forEach((i) => cells.add(i)));
+    this.grid.showWins(cells, 'win');
+    if (o.lineWins.some((w) => w.cells.some((i) => o.sandy.includes(i)))) this.grid.sandyWin(true);
+    this.drawLines(o);
+    sound.win(o.lineWin >= 5 ? 'big' : o.lineWin >= 1 ? 'medium' : 'small');
+    const best = o.lineWins.reduce((a, b) => (b.pay > a.pay ? b : a), o.lineWins[0]);
+    this.setWinbar(`WIN <span data-c>${fmt(cents(shown * bet))}</span><span class="small">${best.length} × ${SYMBOL_NAMES[best.symbol]}${o.lineWins.length > 1 ? ` + ${o.lineWins.length - 1} more line${o.lineWins.length > 2 ? 's' : ''}` : ' · 1 line'}</span>`, true);
+    const next = shown + o.lineWin;
+    await countUp(this.$.win.querySelector('[data-c]') as HTMLElement, shown * bet, next * bet, Math.min(1400, 380 + o.lineWin * 110), fmt, () => sound.tick());
+    onWin?.(next);
+    await wait(o.lineWin >= 1 ? 900 : 600);
+    return next;
+  }
+
+  private drawLines(o: SpinOutcome) {
+    this.clearLines();
+    const lines = o.rows > BASE_ROWS ? BONUS_LINES : BASE_LINES;
+    const colors = ['#ff3d7f', '#ffb400', '#1fb3a6', '#7a5cff', '#ff6a00', '#2a9df4'];
+    const paths = o.lineWins.map((w, k) => {
+      const pts = lines[w.line].slice(0, w.length).map((row, r) => `${r + 0.5},${row + 0.5}`).join(' ');
+      return `<polyline points="${pts}" stroke="${colors[k % colors.length]}"/>`;
+    }).join('');
+    const svg = el('div', 'line-overlay', `<svg viewBox="0 0 ${REELS} ${o.rows}" preserveAspectRatio="none">${paths}</svg>`);
+    this.grid.fx.appendChild(svg);
+  }
+  private clearLines() { this.grid.fx.querySelectorAll('.line-overlay').forEach((n) => n.remove()); }
+
+  /* ------------------------------------------------------------ */
+  /* The bonuses                                                   */
+  /* ------------------------------------------------------------ */
+
+  private featureBar(items: { k: string; v: string; id: string }[]) {
+    this.$.fbar.innerHTML = items.map((i) => `<div class="fb-item"><div class="k">${i.k}</div><div class="v" data-fb="${i.id}">${i.v}</div></div>`).join('');
+  }
+  private fb(id: string, v: string, pulse = false) {
+    const n = this.$.fbar.querySelector(`[data-fb="${id}"]`) as HTMLElement | null;
+    if (!n) return;
+    n.textContent = v;
+    if (pulse) { n.classList.remove('big'); void n.offsetWidth; n.classList.add('big'); }
+  }
+
+  private bonusGate(hint: string): Promise<void> {
+    if (this.bonusAuto) return wait(450);
+    return new Promise<void>((resolve) => {
+      this.bonusWaiter = () => { clearTimeout(t); this.updateHud(); resolve(); };
+      this.updateHud();
+      const t = setTimeout(() => { if (this.bonusWaiter) this.setWinbar(hint); }, 900);
+    });
+  }
+
+  private async playBonus(b: BonusResult, bet: number) {
+    const kind = b.kind;
+    sound.special();
+    this.heartRain(kind === 'both' ? 40 : 18);
+    this.confetti(30);
+    const title = kind === 'jerry' ? '<span>JERRY’S</span><span>BARK BONUS!</span>' : kind === 'sandy' ? '<span>SANDY’S</span><span>FLOP BONUS!</span>' : '<span>JERRY + SANDY</span><span>COMBINED BONUS!</span>';
+    this.$.banner.classList.add('bonus-banner');
+    await this.banner(`${title}<small>${BONUS.spins} spins on a 6x6 with ${BONUS_LINES.length} lines</small>`, 2400);
+    this.$.banner.classList.remove('bonus-banner');
+    (['jerry', 'sandy'] as Pot[]).forEach((p) => { this.$.pots[p].classList.remove('triggered'); this.$.dogs[p].classList.remove('cheer'); });
+
+    // The reels grow to 6x6.
+    const g = this.$.game;
+    g.dataset.mode = 'bonus';
+    g.dataset.kind = kind;
+    this.clearLines();
+    this.grid.clearWins();
+    sound.startMusic(kind === 'sandy' ? 'heart' : 'walk');
+    const blank = new Array(REELS * BONUS_ROWS).fill(S.HEART).map((_, i) => PAYING[(i * 7) % PAYING.length]);
+    this.grid.render(blank, BONUS_ROWS);
+    this.fit();
+    this.featureBar([{ k: 'Spin', v: `0 / ${BONUS.spins}`, id: 'spin' }, { k: 'Bonus win', v: '0.00', id: 'win' }]);
+    this.setWinbar(kind === 'jerry' ? 'Jerry barks the plain symbols away!' : kind === 'sandy' ? 'Sandy flops down as a 2x2 wild!' : 'Jerry barks AND Sandy flops!');
+    await this.slowly(() => wait(900));
+
+    let total = 0;
+    for (let k = 0; k < b.spins.length; k++) {
+      const o = b.spins[k];
+      await this.bonusGate(`Tap SPIN for spin ${k + 1} of ${BONUS.spins}`);
+      this.busy = true;
+      this.updateHud();
+      speed.hurry = false;
+      this.fb('spin', `${k + 1} / ${BONUS.spins}`, true);
+      this.grid.clearWins();
+      this.clearLines();
+      this.setWinbar(`Spin ${k + 1} of ${BONUS.spins}`);
+      await this.grid.sandyFlop(-1, '');
+      sound.spinStart();
+      await this.grid.dropIn(o.landed, (r) => sound.reelStop(r), BONUS_ROWS);
+      speed.hurry = false;
+      const fixed = new Set(o.sandy);
+      if (o.sandyAt >= 0) {
+        this.$.dogs.sandy.classList.add('cheer');
+        sound.munch();
+        await this.grid.sandyFlop(o.sandyAt, sandyFlop());
+        sound.reelStop(0);
+        this.say('sandy', pick(['*flop*', 'Comfy!', 'This spot is mine!', 'Belly up!']), 1800);
+        this.$.dogs.sandy.classList.remove('cheer');
+        await wait(250);
+      }
+      if (o.bark) {
+        await this.jerryBark(o.bark.removed.length);
+        await this.grid.scare(o.bark.removed);
+        await this.grid.collapse(o.bark.removed, fixed, o.bark.grid);
+        await wait(150);
+      }
+      const update = (v: number) => this.fb('win', fmt(cents(Math.min(LIMITS.bonusCap, v) * bet)), true);
+      total = await this.playCascades(o, bet, total, fixed, update);
+      total = await this.showLines(o, bet, total, update);
+      if (!o.win) this.setWinbar(k + 1 < b.spins.length ? 'No win this spin. Keep going!' : '&nbsp;');
+      await wait(400);
+      this.busy = false;
+      this.updateHud();
+    }
+    this.busy = true;
+    this.updateHud();
+    sound.stopMusic();
+    await this.grid.sandyFlop(-1, '');
+    const amount = cents(b.total * bet);
+    if (b.rawTotal > b.total) this.say('jerry', `Bonus max reached: ${LIMITS.bonusCap}x!`, 3500);
+    await this.slowly(() => this.bonusResult(kind, b.total, amount));
+    g.dataset.mode = 'base';
+    delete g.dataset.kind;
+    this.$.fbar.innerHTML = '';
+    this.grid.clearWins();
+    this.clearLines();
+    this.grid.render(this.lastBaseGrid, BASE_ROWS);
+    this.fit();
+    for (const p of ['jerry', 'sandy'] as Pot[]) if (kind === p || kind === 'both') this.bowls[p] = 0;
+    this.renderBowls();
+  }
+
+  /** Jerry barks at the reels: the plain symbols get scared and run off. */
+  private async jerryBark(n: number) {
+    const dog = this.$.dogs.jerry;
+    dog.classList.add('barking');
+    const woof = el('div', 'woof-burst', woofBurst());
+    this.$.machine.appendChild(woof);
+    sound.bark(0); sound.bark(0.2, 1.05); sound.bark(0.42, 0.95);
+    this.grid.root.classList.add('shake');
+    this.say('jerry', n > 6 ? 'WOOF! Scram, you lot!' : 'Woof! Go away!', 1600);
+    await wait(650);
+    this.grid.root.classList.remove('shake');
+    dog.classList.remove('barking');
+    setTimeout(() => woof.remove(), 400);
+  }
+
+  private async bonusResult(kind: BonusKind, mult: number, amount: number) {
+    const big = mult >= 100;
+    sound.win('big');
+    this.confetti(big ? 70 : 36);
+    this.heartRain(big ? 40 : 16);
+    await this.modal(`
+      <div class="art pair"><div>${svgWrap(jerryFace())}</div><div>${sandy()}</div></div>
+      <h2>${big ? 'PUPPY LOVE WIN!' : BONUS_NAME[kind].toUpperCase()}</h2>
+      <div class="bigwin" data-c>0.00</div>
+      <p>${mult.toFixed(mult >= 10 ? 0 : 1)}x your bet${big ? ' · Jerry and Sandy are so happy!' : ''}</p>
+      <button class="btn" data-close>Woof!</button>`,
+      async (card) => { await countUp(card.querySelector('[data-c]') as HTMLElement, 0, amount, 1800, fmt, () => sound.tick()); },
+      this.bonusAuto ? 3500 : 0);
+  }
+
+  private async bigWin(mult: number, amount: number) {
+    const title = mult >= 100 ? 'PAWSOME WIN!' : mult >= 40 ? 'HUGE WIN!' : 'BIG WIN!';
+    this.confetti(40);
+    sound.win('big');
+    await this.modal(`
+      <div class="art pair"><div>${svgWrap(jerryFace())}</div><div>${sandy()}</div></div>
+      <h2>${title}</h2>
+      <div class="bigwin" data-c>0.00</div>
+      <p>Treats for everyone!</p>
+      <button class="btn" data-close>Woof!</button>`,
+      async (card) => { await countUp(card.querySelector('[data-c]') as HTMLElement, 0, amount, 1800, fmt, () => sound.tick()); },
+      this.autoLeft > 0 ? 3000 : 0);
+  }
+
+  /* ------------------------------------------------------------ */
+  /* Dialogs                                                       */
+  /* ------------------------------------------------------------ */
+
+  private modal(html: string, onOpen?: (card: HTMLElement) => Promise<void> | void, autoMs = 0): Promise<string> {
+    const modal = this.$.modal;
+    const card = modal.querySelector('.card') as HTMLElement;
+    card.innerHTML = html;
+    card.scrollTop = 0;
+    modal.classList.add('open');
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (val: string) => {
+        if (done) return;
+        done = true;
+        modal.classList.remove('open');
+        card.removeEventListener('click', onClick);
+        resolve(val);
+        setTimeout(() => this.flushIdle(), 0);
+      };
+      const onClick = (e: Event) => {
+        const b = (e.target as HTMLElement).closest('[data-close]') as HTMLElement | null;
+        if (b) { sound.unlock(); sound.click(); finish(b.dataset.close || 'ok'); }
+      };
+      card.addEventListener('click', onClick);
+      void Promise.resolve(onOpen?.(card)).then(() => { if (autoMs) setTimeout(() => finish('auto'), autoMs); });
+      (card.querySelector('[data-close]') as HTMLElement | null)?.focus({ preventScroll: true });
+    });
+  }
+
+  private async openAutoplay() {
+    const choice = await this.modal(`
+      <h2>AUTOPLAY</h2>
+      <p>How many spins? Autoplay stops when a bonus starts or when you tap the spin button. Inside a bonus, tap SPIN for each spin, or toggle AUTO to let it play itself.</p>
+      <div class="btn-row">${[10, 25, 50, 100].map((n) => `<button class="btn" data-close="${n}">${n}</button>`).join('')}</div>
+      <button class="btn alt" data-close="0">Cancel</button>`);
+    const n = Number(choice);
+    if (n > 0) { this.autoLeft = n - 1; void this.spin(); }
+  }
+
+  /** Not enough credits: Mama swoops in and adds 1,000. */
+  private async mamaBailout() {
+    this.busy = true;
+    this.updateHud();
+    const ov = el('div', 'bailout', `
+      <div class="bo-bubble">Don’t worry, pups.<br><b>Mama’s got your treats!</b></div>
+      <div class="bo-mama">${svgWrap(mamaFace3D())}</div>
+      <div class="bo-jerry">${svgWrap(jerryFace())}</div>
+      <div class="bo-sandy">${sandy()}</div>
+      <div class="bo-title">TREATS PAID!<small>+${fmt(STARTING_BALANCE)}</small></div>`);
+    this.$.game.appendChild(ov);
+    sound.call();
+    await sleep(900);
+    sound.win('big');
+    for (let i = 0; i < 34; i++) {
+      const b = el('div', 'bill-fall', '<span>$</span>');
+      b.style.left = `${Math.random() * 92}%`;
+      b.style.animationDuration = `${1.4 + Math.random() * 1.4}s`;
+      b.style.animationDelay = `${Math.random() * 0.9}s`;
+      b.style.setProperty('--spin', `${(Math.random() * 2 - 1) * 540}deg`);
+      ov.appendChild(b);
+    }
+    ov.querySelector('.bo-jerry')!.classList.add('wiggle');
+    sound.bark(0.2); sound.bark(0.45, 1.1);
+    ov.classList.add('paid');
+    const from = this.balance;
+    this.balance = cents(this.balance + STARTING_BALANCE);
+    await countUp(this.$.balance, from, this.balance, 1800, fmt, () => sound.tick());
+    this.updateHud();
+    await sleep(1200);
+    ov.classList.add('out');
+    await sleep(450);
+    ov.remove();
+    this.busy = false;
+    this.updateHud();
+    this.setWinbar(`Mama added ${fmt(STARTING_BALANCE)}. Back to it!`);
+  }
+
+  private async openBuy() {
+    const bet = this.bet;
+    const option = (kind: BonusKind, title: string, art: string, text: string) => {
+      const cost = cents(BUY[kind] * bet);
+      const ok = this.balance + 1e-9 >= cost;
+      return `<button class="buy-option" data-close="${kind}">
+        <div class="bo-art">${art}</div>
+        <div class="bo-text"><b>${title}</b><span>${text}</span><em>${fmt(cost)}</em>${ok ? '' : '<small>Mama will chip in!</small>'}</div>
+      </button>`;
+    };
+    const choice = await this.modal(`
+      <h2>BUY A BONUS</h2>
+      <p class="fineprint">Skip the wait. You get one real spin whose coins start the bonus you pick. Prices are set so a buy returns about 95%, the same as the game.</p>
+      <div class="buy-list">
+        ${option('jerry', 'Bark Bonus', symbolArt(S.COIN_J), `Jerry scares off the plain symbols · ${BUY.jerry}x bet`)}
+        ${option('sandy', 'Flop Bonus', symbolArt(S.COIN_S), `Sandy flops as a 2x2 wild · ${BUY.sandy}x bet`)}
+        ${option('both', 'Combined Bonus', symbolArt(S.COIN_JS), `Barks and flops together · ${BUY.both}x bet`)}
+      </div>
+      <button class="btn alt" data-close="0">Cancel</button>`);
+    if (choice === 'jerry' || choice === 'sandy' || choice === 'both') void this.spin(choice);
+  }
+
+  private openPaytable() {
+    const bet = this.bet;
+    const tierLabel = CASCADE_TIERS.map((t, i) => (i === CASCADE_TIERS.length - 1 ? `${t}+` : `${t}-${CASCADE_TIERS[i + 1] - 1}`));
+    const lineCell = (sym: number) => BASE_LINE_PAYS[sym].map((p, i) => `${i + 3}× <b>${fmt(p * bet)}</b>`).reverse().join('<br>');
+    const cascCell = (sym: number) => BASE_CASCADE_PAYS[sym].slice(0, 4).map((p, i) => `${tierLabel[i]} <b>${fmt(p * bet)}</b>`).reverse().join('<br>');
+    const item = (sym: number, body: string) => `<div class="pay-item"><div class="pi-art">${symbolArt(sym)}</div><div><div class="pi-name">${SYMBOL_NAMES[sym]}</div><div class="pi-pays">${body}</div></div></div>`;
+    const bonusRow = (sym: number) => `<tr><td>${SYMBOL_NAMES[sym]}</td>${BONUS_CASCADE_PAYS[sym].map((p) => `<td>${fmt(p * bet)}</td>`).join('')}<td>${fmt(BONUS_LINE_PAYS[sym][3] * bet)}</td></tr>`;
+    const lineMap = (line: number[], rows: number) => `<div class="line-map" style="--rows:${rows}">${Array.from({ length: rows * REELS }, (_, k) => {
+      const r = k % REELS, row = Math.floor(k / REELS);
+      return `<i class="${line[r] === row ? 'on' : ''}"></i>`;
+    }).join('')}</div>`;
+    const pJ = Math.round(1 / COINS.triggerChance);
+    void this.modal(`
+      <h2>PAYTABLE</h2>
+      <button class="btn share-btn" data-close="share">${SHARE_ICON} Share the game</button>
+      <p class="fineprint">Pays shown for your current bet of ${fmt(bet)}.</p>
+      <h3>Line pays (per line, from the left)</h3>
+      <div class="pay-grid">${PAYING.map((s) => item(s, lineCell(s))).join('')}</div>
+      <h3>Cascade pays: 8 or more alike, anywhere</h3>
+      <div class="pay-grid">${PAYING.map((s) => item(s, cascCell(s))).join('')}</div>
+      <div class="rules">
+        <h3>How a spin plays</h3>
+        <ul><li>6 reels, 3 rows, <b>${BASE_LINES.length} lines</b>. Lines pay 3 to 6 matching symbols in a row from the leftmost reel.</li>
+        <li><b>Cascades:</b> after the spin, if there are 8 or more of the same symbol anywhere on the reels, they pay as their own line and disappear. Everything above falls down and new symbols drop in. This keeps going until no symbol has 8 or more.</li>
+        <li>Then the regular line pays are counted on what’s left, and the spin is over.</li>
+        <li>Two or more symbols with 8+ at once all pay.</li></ul>
+        <h3>Coins and the dog bowls</h3>
+        <div class="pay-item"><div class="pi-art">${symbolArt(S.COIN_J)}</div><div class="pi-pays">A <b>Jerry coin</b> kicks up to Jerry’s bowl.</div></div>
+        <div class="pay-item"><div class="pi-art">${symbolArt(S.COIN_S)}</div><div class="pi-pays">A <b>Sandy coin</b> kicks up to Sandy’s bowl.</div></div>
+        <div class="pay-item"><div class="pi-art">${symbolArt(S.COIN_JS)}</div><div class="pi-pays">A <b>Jerry &amp; Sandy coin</b> kicks up to both bowls.</div></div>
+        <ul><li>Coins land on about 1 spin in ${Math.round(1 / COINS.spinChance)}. After they fly up, their squares fill in from above.</li>
+        <li>Every time a coin reaches a bowl there’s about a <b>1 in ${pJ}</b> chance that bowl’s bonus starts. The coins in a bowl are just for show: every coin has the same chance.</li>
+        <li>If both bowls start in the same spin, the two bonuses play together as the <b>Combined Bonus</b>. A Jerry &amp; Sandy coin that starts one bowl is more likely to start the other too.</li></ul>
+        <h3>The bonuses</h3>
+        <ul><li>The reels grow to <b>6x6</b> with <b>${BONUS_LINES.length} lines</b>, for <b>${BONUS.spins} spins</b>, with the same cascades and line pays.</li>
+        <li><b>Jerry’s Bark Bonus:</b> each spin Jerry barks at the reels and scares away plain symbols (bones, balls, bowls, leashes, hippos). Premium symbols (Jerry, Sandy, vests, hearts) fall in to fill the gaps, for a better chance at 8 or more.</li>
+        <li><b>Sandy’s Flop Bonus:</b> each spin Sandy flops down on a random 2x2 square. She’s <b>wild</b>: she counts as 4 of every symbol that has at least ${BONUS.sandyMinReal} showing, so she can help pay several sets of 8+ at once (once per symbol each spin). She stays put while the cascades fall around her and also stands in on lines.</li>
+        <li><b>Combined Bonus:</b> both at once: Jerry barks and Sandy flops on every spin.</li>
+        <li>A line of nothing but Sandy pays as Jerry.</li></ul>
+        <h3>Bonus pays</h3>
+        <p class="fineprint">In the bonuses, cascades of bigger counts pay more:</p>
+        <table class="bonus-pays"><tr><th></th>${tierLabel.map((t) => `<th>${t}</th>`).join('')}<th>6 line</th></tr>${PAYING.map(bonusRow).join('')}</table>
+        <h3>Lines</h3>
+        <div class="line-maps">${BASE_LINES.map((l) => lineMap(l, BASE_ROWS)).join('')}</div>
+        <p class="fineprint">The bonus uses these ${BASE_LINES.length} lines in the top and bottom halves of the 6x6, plus ${BONUS_LINES.length - BASE_LINES.length * 2} that cross the middle.</p>
+        <h3>Buy a bonus</h3>
+        <ul><li>Bark Bonus <b>${fmt(cents(BUY.jerry * bet))}</b> (${BUY.jerry}x), Flop Bonus <b>${fmt(cents(BUY.sandy * bet))}</b> (${BUY.sandy}x), Combined <b>${fmt(cents(BUY.both * bet))}</b> (${BUY.both}x).</li>
+        <li>Each is priced to return about 95%, the same as regular play.</li></ul>
+        <h3>Out of credits?</h3>
+        <ul><li>Tap SPIN without enough credits and Mama adds ${fmt(STARTING_BALANCE)} to your balance.</li></ul>
+        <h3>Limits</h3>
+        <ul><li>A bonus pays at most ${LIMITS.bonusCap}x and no single spin pays more than ${LIMITS.roundCap}x your bet.</li>
+        <li>Return to player: about <b>95%</b> (simulated over millions of spins).</li></ul>
+      </div>
+      <p class="fineprint">Free play for fun. Credits have no cash value and can’t be bought or cashed out.</p>
+      <div class="btn-row"><button class="btn alt" data-close="share">Share</button><button class="btn" data-close>Got it</button></div>`)
+      .then((r) => { if (r === 'share') void this.openShare(); });
+    void PREMIUM;
+  }
+
+  private async openShare() {
+    const text = `Come play When Jerry Met Sandy, a free slot starring Jerry and Sandy! ${SHARE_URL}`;
+    const canShare = typeof navigator.share === 'function';
+    await this.modal(`
+      <h2>SHARE THE GAME</h2>
+      <p>Have a friend scan this with their phone camera:</p>
+      <div class="share-qr">${SHARE_QR_SVG}</div>
+      <p class="share-url">${SHARE_URL.replace('https://', '')}</p>
+      <div class="share-actions">
+        <a class="btn" data-share="text" href="sms:?&body=${encodeURIComponent(text)}">Text the link</a>
+        ${canShare ? '<button class="btn alt" data-share="native">More ways to share</button>' : ''}
+        <button class="btn alt" data-share="copy">Copy link</button>
+      </div>
+      <button class="btn alt" data-close>Done</button>`,
+      (card) => {
+        card.querySelector('[data-share="native"]')?.addEventListener('click', () => {
+          sound.click();
+          navigator.share({ title: 'When Jerry Met Sandy', text, url: SHARE_URL }).catch(() => { /* cancelled */ });
+        });
+        card.querySelector('[data-share="copy"]')?.addEventListener('click', async (e) => {
+          sound.click();
+          const btn = e.currentTarget as HTMLButtonElement;
+          try { await navigator.clipboard.writeText(SHARE_URL); btn.textContent = 'Link copied!'; }
+          catch { btn.textContent = SHARE_URL.replace('https://', ''); }
+        });
+      });
+  }
+}
+
+function sandy(): string {
+  return svgWrap(`<g transform="translate(0 4)">${sandyHead('happy')}</g>`);
+}
+
+function pick<T>(arr: readonly T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
