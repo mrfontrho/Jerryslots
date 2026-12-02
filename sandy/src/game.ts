@@ -1,5 +1,4 @@
 import { DEFS, pawIcon } from '../../src/art/art';
-import { PARK_SCENE } from '../../src/art/park';
 import { jerryHead34, jerrySitting, mamaFace3D } from '../../src/art/pixar';
 import { sound } from '../../src/audio';
 import { cryptoRng } from '../../src/math/rng';
@@ -7,6 +6,7 @@ import { countUp, cents, el, fmt, load, save, sleep, speed, wait } from '../../s
 import { SHARE_QR_SVG, SHARE_URL } from './art/qr';
 import { SANDY_DEFS, dogBowl, loveHeart, sandyFlop, sandyHead, sandySitting, woofBurst } from './art/sandy';
 import { symbolArt } from './art/symbols';
+import { NIGHT_SCENE } from './art/night';
 import {
   BASE_CASCADE_PAYS, BASE_LINE_PAYS, BET_STEPS, BONUS, BONUS_CASCADE_PAYS, BUY, CASCADE_TIERS, COINS, LIMITS, STARTING_BALANCE,
 } from './math/config';
@@ -123,7 +123,7 @@ export class Game {
   /* ------------------------------------------------------------ */
 
   private build() {
-    this.root.innerHTML = `${DEFS}${SANDY_DEFS}<div class="park">${PARK_SCENE}</div>
+    this.root.innerHTML = `${DEFS}${SANDY_DEFS}<div class="park night">${NIGHT_SCENE}</div>
     <div class="game wjms" data-mode="base">
       <header class="top">
         <div class="hdr-left"><button class="icon-btn home-btn" data-act="home" aria-label="Home: choose a game">${HOME_ICON}</button><button class="icon-btn" data-act="info" aria-label="Paytable and rules">i</button></div>
@@ -480,7 +480,7 @@ export class Game {
     await sleep(delay);
     const g = this.$.game.getBoundingClientRect();
     const to = this.$.pots[pot].getBoundingClientRect();
-    const size = from.size * 0.8;
+    const size = from.size * 1.3;
     const fly = el('div', 'coin-fly', symbolArt(kind));
     Object.assign(fly.style, { left: `${from.x - g.left - size / 2}px`, top: `${from.y - g.top - size / 2}px`, width: `${size}px`, height: `${size}px` });
     this.$.game.appendChild(fly);

@@ -138,6 +138,8 @@ public/        PWA manifest and icons
 
 The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mix with a tan patch over one eye, long hound ears and a freckled muzzle. It's a **cascading-symbols slot**: 6 reels × 3 rows, **20 lines**. Its code lives in [`sandy/`](sandy/); it's the second game in the lobby (https://mrfontrho.github.io/Jerryslots/#sandy), with its own balance.
 
+**Look:** a warm night outside **Le Bark Bistro**: starry sky and moon, twinkling string lights, a striped awning under a flickering neon sign, glowing windows, a lamppost and a candlelit table, with a wine-red and brass cabinet. Coins are drawn oversized and glowing, like Jerry Has Bills' bonus symbols (gold for Jerry, silver-blue for Sandy, pink for both).
+
 ### How a spin plays
 - Lines pay 3 to 6 matching symbols in a row from the leftmost reel.
 - **Cascades:** after the spin, any symbol with **8 or more anywhere on the reels** pays as its own line (tiers 8–9, 10–11, 12–14, 15–19, 20+). Those symbols disappear, everything above falls down and new symbols drop in. This repeats until no symbol has 8+, then the regular line pays are counted and the spin is over.

@@ -68,8 +68,6 @@
 .wjms .grid .cell.win { z-index: 3; }
 .wjms .grid .cell.coin-kick { animation: coinKick .25s ease-out forwards; z-index: 6; }
 @keyframes coinKick { to { transform: translateY(-30%) scale(1.25); filter: drop-shadow(0 0 10px #ffd23a); } }
-.wjms .grid .cell.s10 > svg, .wjms .grid .cell.s11 > svg, .wjms .grid .cell.s12 > svg { filter: drop-shadow(0 0 5px rgba(255, 210, 58, .9)); animation: coinShine 1.4s ease-in-out infinite alternate; }
-@keyframes coinShine { from { transform: rotateY(0); } to { transform: rotateY(25deg) scale(1.05); } }
 .wjms .grid.shake { animation: gridShake .09s linear 6; }
 @keyframes gridShake { 0%, 100% { translate: 0 0; } 25% { translate: -3px 1px; } 75% { translate: 3px -1px; } }
 
@@ -93,7 +91,7 @@
 }
 @keyframes payFloat { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -160%) scale(1); } }
 
-.wjms .coin-fly { position: absolute; z-index: 50; pointer-events: none; filter: drop-shadow(0 0 8px rgba(255, 210, 58, .9)); }
+.wjms .coin-fly { position: absolute; z-index: 50; pointer-events: none; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px #ffc21a) drop-shadow(0 0 22px #ffb800); }
 .wjms .coin-fly svg { width: 100%; height: 100%; display: block; }
 
 .wjms .woof-burst { position: absolute; left: 4%; top: 2%; width: min(44%, 170px); z-index: 20; pointer-events: none; animation: woofPop .7s cubic-bezier(.3,1.6,.5,1) forwards; }
@@ -122,3 +120,60 @@
 .wjms table.bonus-pays th { color: #e8590c; }
 .wjms .trigger-hint .th-slide { font-size: 13px; }
 @media (max-width: 360px) { .wjms .pal .dog { width: 68px; } .wjms .pal .pot { width: 62px; } .wjms .trigger-hint .th-slide { font-size: 12px; } }
+
+/* ================================================================== */
+/* Coins: oversized and glowing (the same treatment as Jerry Has Bills' */
+/* bonus symbols: drawn big over a pulsing halo and a glowing ring,      */
+/* in front of their neighbours). Gold Jerry, silver-blue Sandy, pink both. */
+/* ================================================================== */
+.wjms .grid .cell.s10, .wjms .grid .cell.s11, .wjms .grid .cell.s12 { padding: 0; z-index: 6; --c1: #ffc21a; --c2: #ffb800; --halo: rgba(255,214,58,.8); --ring: #ffe066; --ring2: #fff8d0; }
+.wjms .grid .cell.s11 { --c1: #7fd8ff; --c2: #3fa9ff; --halo: rgba(140,210,255,.8); --ring: #bfe9ff; --ring2: #f0faff; }
+.wjms .grid .cell.s12 { --c1: #ff6aa8; --c2: #ff3d8f; --halo: rgba(255,120,175,.8); --ring: #ff9cc6; --ring2: #ffe3f0; }
+.wjms .grid .cell.s10::before, .wjms .grid .cell.s11::before, .wjms .grid .cell.s12::before {
+  content: ''; display: block; position: absolute; inset: -14%; border-radius: 50%; z-index: 0; pointer-events: none; box-shadow: none;
+  background: radial-gradient(circle, rgba(255,255,240,.95) 0%, var(--halo) 42%, transparent 70%);
+  animation: bonusHalo .9s ease-in-out infinite alternate;
+}
+.wjms .grid .cell.s10::after, .wjms .grid .cell.s11::after, .wjms .grid .cell.s12::after {
+  content: ''; position: absolute; inset: -6%; border-radius: 50%; z-index: 0; pointer-events: none;
+  border: 3px solid var(--ring); box-shadow: 0 0 0 2px var(--ring2), 0 0 18px 6px var(--c2), inset 0 0 12px 3px var(--c1);
+  animation: bonusRing .9s ease-in-out infinite alternate;
+}
+.wjms .grid .cell.s10 > svg, .wjms .grid .cell.s11 > svg, .wjms .grid .cell.s12 > svg {
+  position: relative; z-index: 1; scale: 1.42;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px var(--c1)) drop-shadow(0 0 14px var(--c2));
+  animation: coinBob 1.6s ease-in-out infinite alternate;
+}
+@keyframes coinBob { from { transform: translateY(2%) rotate(-5deg); } to { transform: translateY(-4%) rotate(5deg); } }
+.wjms .grid.showing-wins .cell.s10, .wjms .grid.showing-wins .cell.s11, .wjms .grid.showing-wins .cell.s12 { opacity: 1; filter: none; }
+
+/* ================================================================== */
+/* Night out at the bistro                                             */
+/* ================================================================== */
+.park.night .star1 { animation: twinkle 2.6s ease-in-out infinite alternate; }
+.park.night .star2 { animation: twinkle 3.8s ease-in-out 1s infinite alternate; }
+.park.night .bulb { filter: drop-shadow(0 0 4px #ffcf73) drop-shadow(0 0 8px #ffb24a); }
+.park.night .bulb.b1 { animation: twinkle 1.8s ease-in-out infinite alternate; }
+.park.night .neon-flicker { animation: neon 6s linear infinite; }
+.park.night .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flame .35s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: .35; } to { opacity: 1; } }
+@keyframes neon { 0%, 46%, 50%, 53%, 100% { opacity: 1; } 48%, 52% { opacity: .35; } }
+@keyframes flame { from { transform: scale(1, .9) rotate(-4deg); } to { transform: scale(.92, 1.08) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .park.night * { animation: none !important; } }
+
+.wjms .logo .l1 { color: #ffe9c2; text-shadow: 0 2px 0 #5a2d4a, 0 0 10px rgba(255, 200, 120, .5); }
+.wjms .logo .l2 { text-shadow: 0 3px 0 #a8420a, 0 0 18px rgba(255, 190, 80, .6); }
+.wjms .icon-btn, .wjms .box, .wjms .small-btns button:not(.buy):not(.on), .wjms .feature-bar {
+  background: rgba(40, 18, 52, .78); border-color: rgba(255, 214, 150, .45);
+}
+.wjms .box .k, .wjms .fb-item .k { color: #f3d9b8; }
+.wjms .winbar { text-shadow: 0 2px 6px rgba(0, 0, 0, .8); }
+.wjms .machine {
+  background: linear-gradient(160deg, #8a2a40, #561230 60%, #2e0818);
+  box-shadow: inset 0 0 0 3px #e8b04a, 0 8px 0 #1a0510, 0 0 30px rgba(255, 190, 90, .35), 0 14px 24px rgba(0, 0, 0, .5);
+}
+.wjms .grid { background-color: #fff8ec; }
+.wjms .pal .dog, .wjms .pal .pot { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .55)) drop-shadow(0 0 10px rgba(255, 200, 120, .25)); }
+.wjms .spin-btn { background: radial-gradient(circle at 40% 35%, #ffe08a, #f2a020 55%, #b0600a); box-shadow: 0 6px 0 #7a3a00, 0 10px 18px rgba(0, 0, 0, .5), 0 0 22px rgba(255, 190, 80, .45), inset 0 0 0 4px #fff0c0; text-shadow: 0 2px 0 #7a3a00; }
+.wjms .spin-btn:active:not(:disabled) { box-shadow: 0 2px 0 #7a3a00, inset 0 0 0 4px #fff0c0; }
+.wjms[data-mode='bonus'] { background: radial-gradient(110% 70% at 50% 25%, rgba(255, 120, 170, .3), transparent 70%); }
