@@ -505,6 +505,8 @@ export class Game {
     let step = 0;
     for (const c of o.cascades) {
       step++;
+      // A tap only fast-forwards the step that's playing; each new tumble starts at normal speed.
+      speed.hurry = false;
       const cells = new Set<number>();
       c.lines.forEach((w) => w.cells.forEach((i) => cells.add(i)));
       this.grid.showWins(cells);
@@ -531,7 +533,9 @@ export class Game {
       sound.munch();
       await this.grid.collapse(c.removed, fixed, c.grid);
       // Bonuses: Sandy hops to a new spot or wanders off; at the end of a chain, Jerry barks.
+      speed.hurry = false;
       if (c.sandy) await this.sandyHop(c.sandy, fixed);
+      speed.hurry = false;
       if (c.bark) {
         await this.jerryBark(c.bark.removed.length, !c.bark.big);
         await this.grid.scare(c.bark.removed);
