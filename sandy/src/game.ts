@@ -8,9 +8,9 @@ import { SANDY_DEFS, dogBowl, loveHeart, sandyFlop, sandyHead, sandySitting, woo
 import { symbolArt } from './art/symbols';
 import { NIGHT_SCENE } from './art/night';
 import {
-  BASE_LINE_PAYS, BET_STEPS, BONUS, BUY, COINS, LIMITS, STARTING_BALANCE,
+  BASE_LINE_PAYS, BET_STEPS, BONUS, BONUS_LINE_PAYS, BONUS_REFILL, BUY, COINS, LIMITS, STARTING_BALANCE,
 } from './math/config';
-import { BonusKind, BonusResult, LineWin, Pot, RoundResult, SandyHop, SpinOutcome, playBuyRound, playRound } from './math/engine';
+import { BonusKind, BonusResult, LineWin, Pot, RoundResult, SandyHop, SpinOutcome, collapse, evaluateLines, playBuyRound, playRound } from './math/engine';
 import { BASE_LINES, BONUS_LINES } from './math/lines';
 import { BASE_ROWS, BONUS_ROWS, PAYING, PREMIUM, REELS, S, SYMBOL_NAMES } from './math/symbols';
 import { CascadeGrid } from './ui/grid';
@@ -546,6 +546,28 @@ export class Game {
     return shown;
   }
 
+  /**
+   * End of a bonus spin with Sandy still on the reels: she gets up and leaves, and her squares
+   * refill from above (presentation only: the spin's pays are settled). The new symbols are
+   * picked so they don't form a winning line, which would look like an unpaid win.
+   */
+  private async sandyRetires(fixed: Set<number>) {
+    const cells = [...fixed];
+    this.say('sandy', pick(['*stretch* See you next spin!', 'Zzz… new spot next spin!', '*yawn* Moving beds!']), 1600);
+    await this.grid.sandyFlop(-1, '');
+    fixed.clear();
+    const rows = this.grid.rows;
+    const shown = this.grid.grid;
+    let next: number[] | null = null;
+    for (let tries = 0; tries < 40 && !next; tries++) {
+      const g = collapse(shown, rows, new Set(cells), fixed, BONUS_REFILL, Math.random);
+      if (!evaluateLines(g, rows, BONUS_LINES, BONUS_LINE_PAYS).length) next = g;
+    }
+    if (next) await this.grid.collapse(cells, fixed, next);
+    else cells.forEach((c) => this.grid.remove(c));
+    await wait(150);
+  }
+
   /** After a win she was part of, Sandy gets up: she flops onto a new 2x2, or leaves for the rest of the spin. */
   private async sandyHop(h: SandyHop, fixed: Set<number>) {
     if (h.action === 'move') {
@@ -659,6 +681,9 @@ export class Game {
       }
       const update = (v: number) => this.fb('win', fmt(cents(Math.min(LIMITS.bonusCap, v) * bet)), true);
       total = await this.playCascades(o, bet, total, fixed, update);
+      // The spin is over: if Sandy is still lying on the reels, she gets up and leaves now,
+      // so she doesn't look like she'll help where she is (she flops somewhere new next spin).
+      if (fixed.size) await this.sandyRetires(fixed);
       if (!o.win) this.setWinbar(k + 1 < b.spins.length ? 'No win this spin. Keep going!' : '&nbsp;');
       await wait(400);
       this.busy = false;
