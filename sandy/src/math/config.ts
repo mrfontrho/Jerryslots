@@ -82,12 +82,13 @@ export const COINS = {
 export const BONUS = {
   spins: 3,
   /**
-   * Jerry's bark. When a spin lands, EVERY plain (non-premium) symbol runs off; after every
-   * tumble he does a small bark that scares off all of one random plain symbol. The symbols
-   * that fall in to fill the gaps are mostly premium (about 62%).
+   * Jerry's bark. He only barks once the board has settled (no more natural wins): the first
+   * time, EVERY plain (non-premium) symbol runs off; after each chain of tumbles that follows,
+   * a small bark scares off all of one random plain symbol. The symbols that fall in to fill
+   * the gaps are mostly premium (about 67%).
    */
   barkFill: {
-    weights: { [S.JERRY]: 1, [S.SANDY]: 1, [S.VEST]: 1, [S.HEART]: 1, [S.BONE]: 0.5, [S.BALL]: 0.5, [S.BOWL]: 0.5, [S.LEASH]: 0.5, [S.HIPPO]: 0.5 },
+    weights: { [S.JERRY]: 1, [S.SANDY]: 1, [S.VEST]: 1, [S.HEART]: 1, [S.BONE]: 0.39, [S.BALL]: 0.39, [S.BOWL]: 0.39, [S.LEASH]: 0.39, [S.HIPPO]: 0.39 },
     stick: 0.25,
     hstick: 0.505,
   } as Fill,
@@ -106,7 +107,7 @@ export const LIMITS = {
 };
 
 /** Bonus buy prices (multiple of bet): average payout of a spin that starts that bonus / 0.95. */
-export const BUY = { jerry: 47.5, sandy: 32.5, both: 71.5 };
+export const BUY = { jerry: 48.5, sandy: 32.5, both: 65.5 };
 
 export const BET_STEPS = [0.2, 0.4, 1, 2, 5, 10];
 export const STARTING_BALANCE = 1000;

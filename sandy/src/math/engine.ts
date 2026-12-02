@@ -17,12 +17,15 @@ export interface Collapse {
 /** Sandy after a win she was part of: she moves to a new 2x2 (`at`) or leaves for the rest of the spin. */
 export interface SandyHop { action: 'move' | 'leave'; from: number[]; to: number[]; at: number; grid: number[] }
 
+/** Jerry's bark: the big one (every plain symbol) or a small one (all of one plain symbol). */
+export interface Bark extends Collapse { big: boolean }
+
 /**
  * One pay-and-drop step: the winning lines pay and their symbols vanish (`grid` is after the
- * fall). Then, in this order: Sandy hops or leaves if she was in a win (bonus), and Jerry does
- * a small bark at one plain symbol (Bark and Combined bonuses).
+ * fall). Then, in this order: Sandy hops or leaves if she was in a win (bonus); and, if that
+ * was the last tumble of a chain, Jerry barks (Bark and Combined bonuses).
  */
-export interface CascadeStep extends Collapse { lines: LineWin[]; pay: number; sandy?: SandyHop; bark?: Collapse }
+export interface CascadeStep extends Collapse { lines: LineWin[]; pay: number; sandy?: SandyHop; bark?: Bark }
 export interface LineWin { line: number; symbol: number; length: number; cells: number[]; pay: number }
 
 export interface SpinOutcome {
@@ -32,8 +35,8 @@ export interface SpinOutcome {
   /** Sandy's 2x2 (bonus only): the four squares she lies on, and its top-left square. */
   sandy: number[];
   sandyAt: number;
-  /** Jerry's bark (bonus only): the scared symbols run off and premium symbols fall in. */
-  bark: Collapse | null;
+  /** Jerry's big bark, when the spin landed with no wins at all (otherwise it follows the first chain of tumbles). */
+  bark: Bark | null;
   /** Coins kick up to the bowls, then their squares fill in (regular spins only). */
   coins: { cell: number; kind: number }[];
   coinFill: Collapse | null;
@@ -162,28 +165,43 @@ function sandySpot(rows: number, rng: Rng, avoid = -1): { at: number; cells: num
  * Jerry's bark: every square of the chosen plain symbol types runs off (all of them for the
  * big bark, one random type for a small bark) and mostly-premium symbols fall in.
  */
-function bark(grid: number[], rows: number, fixed: Set<number>, rng: Rng, full: boolean): Collapse | null {
+function bark(grid: number[], rows: number, fixed: Set<number>, rng: Rng, full: boolean): Bark | null {
   const present = LOW.filter((t) => grid.some((s, i) => s === t && !fixed.has(i)));
   if (!present.length) return null;
   const types = full ? present : [present[Math.floor(rng() * present.length)]];
   const removed: number[] = [];
   for (let i = 0; i < grid.length; i++) if (types.includes(grid[i]) && !fixed.has(i)) removed.push(i);
-  return { removed, grid: collapse(grid, rows, new Set(removed), fixed, BONUS.barkFill, rng) };
+  return { removed, grid: collapse(grid, rows, new Set(removed), fixed, BONUS.barkFill, rng), big: full };
 }
 
 /**
  * Pay, vanish, drop, repeat: every winning line pays, its symbols disappear and new ones fall
  * in, until no line wins. Regular spins use the 20 lines on 6x3; the bonuses the 50 lines on 6x6.
  * In the bonuses, after each tumble: if a paying line used Sandy she moves to a new 2x2
- * (`sandyMoveChance`) or else leaves for the rest of the spin; and in the Bark and Combined
- * bonuses Jerry does a small bark at one plain symbol.
+ * (`sandyMoveChance`) or else leaves for the rest of the spin.
+ * Bark and Combined bonuses: Jerry only barks once the board has settled (no more natural
+ * wins). The first time it's the big bark; after that, each chain of tumbles a bark sets off
+ * ends with a small bark. A bark that sets off no wins ends the spin.
  */
-function resolve(out: SpinOutcome, grid: number[], fixed: Set<number>, bonus: boolean, rng: Rng, smallBark = false) {
+function resolve(out: SpinOutcome, grid: number[], fixed: Set<number>, bonus: boolean, rng: Rng, barks = false) {
   const rows = out.rows;
   const refill = bonus ? BONUS_REFILL : BASE_REFILL;
+  let bigDone = false, sinceBark = 0;
   for (let k = 0; k < BONUS.maxCascades; k++) {
     const lines = evaluateLines(grid, rows, bonus ? BONUS_LINES : BASE_LINES, bonus ? BONUS_LINE_PAYS : BASE_LINE_PAYS);
-    if (!lines.length) break;
+    if (!lines.length) {
+      // Settled. Jerry barks: the big bark first, then a small one after each chain.
+      if (!barks || (bigDone && sinceBark === 0)) break;
+      const b = bark(grid, rows, fixed, rng, !bigDone);
+      bigDone = true;
+      sinceBark = 0;
+      if (!b) break;
+      const last = out.cascades[out.cascades.length - 1];
+      if (last) last.bark = b; else out.bark = b;
+      grid = b.grid;
+      continue;
+    }
+    sinceBark++;
     const usedSandy = fixed.size > 0 && lines.some((w) => w.cells.some((c) => fixed.has(c)));
     const removed = new Set<number>();
     lines.forEach((w) => w.cells.forEach((c) => { if (!fixed.has(c)) removed.add(c); }));
@@ -202,10 +220,6 @@ function resolve(out: SpinOutcome, grid: number[], fixed: Set<number>, bonus: bo
         grid = collapse(grid, rows, new Set(from), fixed, refill, rng);
         step.sandy = { action: 'leave', from, to: [], at: -1, grid };
       }
-    }
-    if (smallBark) {
-      const b = bark(grid, rows, fixed, rng, false);
-      if (b) { grid = b.grid; step.bark = b; }
     }
     out.cascades.push(step);
   }
@@ -259,11 +273,6 @@ export function bonusSpin(kind: BonusKind, rng: Rng): SpinOutcome {
   out.sandy = [...fixed].sort((a, b) => a - b);
   out.sandyAt = sandyAt;
   let grid = landed;
-  if (kind !== 'sandy') {
-    // The big bark: every plain symbol runs off.
-    const b = bark(grid, rows, fixed, rng, true);
-    if (b) { grid = b.grid; out.bark = b; }
-  }
   resolve(out, grid, fixed, true, rng, kind !== 'sandy');
   return out;
 }
