@@ -55,7 +55,7 @@ export const BASE_REFILL: Fill = { ...BASE_FILL, stick: 0.2 };
 export const BONUS_FILL: Fill = {
   weights: { [S.JERRY]: 6, [S.SANDY]: 6, [S.VEST]: 8, [S.HEART]: 8, [S.BONE]: 16, [S.BALL]: 16, [S.BOWL]: 15, [S.LEASH]: 15, [S.HIPPO]: 14 },
   stick: 0.3,
-  hstick: 0.505,
+  hstick: 0.495,
 };
 export const BONUS_REFILL: Fill = { ...BONUS_FILL, stick: 0.2 };
 
@@ -90,14 +90,14 @@ export const BONUS = {
   barkFill: {
     weights: { [S.JERRY]: 1, [S.SANDY]: 1, [S.VEST]: 1, [S.HEART]: 1, [S.BONE]: 0.39, [S.BALL]: 0.39, [S.BOWL]: 0.39, [S.LEASH]: 0.39, [S.HIPPO]: 0.39 },
     stick: 0.25,
-    hstick: 0.505,
+    hstick: 0.495,
   } as Fill,
   /**
    * Sandy flops on a random 2x2 square each spin, wild on every line through her. After any
    * tumble where a paying line used her, she moves to a new 2x2 this often; otherwise she
    * leaves for the rest of the spin.
    */
-  sandyMoveChance: 0.5,
+  sandyMoveChance: 0.7,
   maxCascades: 60,
 };
 
@@ -107,7 +107,7 @@ export const LIMITS = {
 };
 
 /** Bonus buy prices (multiple of bet): average payout of a spin that starts that bonus / 0.95. */
-export const BUY = { jerry: 48.5, sandy: 32.5, both: 65.5 };
+export const BUY = { jerry: 46, sandy: 34, both: 70 };
 
 export const BET_STEPS = [0.2, 0.4, 1, 2, 5, 10];
 export const STARTING_BALANCE = 1000;

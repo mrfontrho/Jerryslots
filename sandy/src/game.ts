@@ -915,7 +915,7 @@ export class Game {
         <h3>The bonuses</h3>
         <ul><li>The reels grow to <b>6x6</b> with <b>${BONUS_LINES.length} lines</b> for <b>${BONUS.spins} spins</b>, with the same tumbles and the same pays: winning lines pay, vanish and new symbols fall in until no line wins. The bonus reels line up long runs much more often.</li>
         <li><b>Jerry’s Bark Bonus:</b> each spin first pays and tumbles whatever lands. Once nothing more wins, Jerry barks and scares away every plain symbol (bones, balls, bowls, leashes, hippos). New symbols fall in, mostly premium (Jerry, Sandy, vests, hearts), and any new lines pay and tumble. Each time the tumbles stop, he does a smaller bark that scares away all of one plain symbol. The spin ends when a bark brings no new wins.</li>
-        <li><b>Sandy’s Snore Bonus:</b> each spin Sandy flops down on a random 2x2 square. She’s <b>wild</b> on every line through her. After any win she’s part of, she gets up: half the time she hops onto a new random 2x2 (and any new lines pay and tumble), otherwise she wanders off for the rest of that spin. She’s back on the next spin.</li>
+        <li><b>Sandy’s Snore Bonus:</b> each spin Sandy flops down on a random 2x2 square. She’s <b>wild</b> on every line through her. After any win she’s part of, she gets up: ${Math.round(BONUS.sandyMoveChance * 100)}% of the time she hops onto a new random 2x2 (and any new lines pay and tumble), otherwise she wanders off for the rest of that spin. She’s back on the next spin.</li>
         <li><b>Combined Bonus:</b> both at once: Jerry barks and Sandy flops on every spin.</li>
         </ul>
         <h3>Lines</h3>
