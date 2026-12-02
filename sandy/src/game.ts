@@ -8,10 +8,10 @@ import { SHARE_QR_SVG, SHARE_URL } from './art/qr';
 import { SANDY_DEFS, dogBowl, loveHeart, sandyFlop, sandyHead, sandySitting, woofBurst } from './art/sandy';
 import { symbolArt } from './art/symbols';
 import {
-  BASE_CASCADE_PAYS, BASE_LINE_PAYS, BET_STEPS, BONUS, BONUS_CASCADE_PAYS, BONUS_LINE_PAYS, BUY, CASCADE_TIERS, COINS, LIMITS, STARTING_BALANCE,
+  BASE_CASCADE_PAYS, BASE_LINE_PAYS, BET_STEPS, BONUS, BONUS_CASCADE_PAYS, BUY, CASCADE_TIERS, COINS, LIMITS, STARTING_BALANCE,
 } from './math/config';
 import { BonusKind, BonusResult, Pot, RoundResult, SpinOutcome, playBuyRound, playRound } from './math/engine';
-import { BASE_LINES, BONUS_LINES } from './math/lines';
+import { BASE_LINES } from './math/lines';
 import { BASE_ROWS, BONUS_ROWS, PAYING, PREMIUM, REELS, S, SYMBOL_NAMES } from './math/symbols';
 import { CascadeGrid } from './ui/grid';
 
@@ -551,7 +551,7 @@ export class Game {
 
   private drawLines(o: SpinOutcome) {
     this.clearLines();
-    const lines = o.rows > BASE_ROWS ? BONUS_LINES : BASE_LINES;
+    const lines = BASE_LINES;
     const colors = ['#ff3d7f', '#ffb400', '#1fb3a6', '#7a5cff', '#ff6a00', '#2a9df4'];
     const paths = o.lineWins.map((w, k) => {
       const pts = lines[w.line].slice(0, w.length).map((row, r) => `${r + 0.5},${row + 0.5}`).join(' ');
@@ -592,7 +592,7 @@ export class Game {
     this.confetti(30);
     const title = kind === 'jerry' ? '<span>JERRY’S</span><span>BARK BONUS!</span>' : kind === 'sandy' ? '<span>SANDY’S</span><span>FLOP BONUS!</span>' : '<span>JERRY + SANDY</span><span>COMBINED BONUS!</span>';
     this.$.banner.classList.add('bonus-banner');
-    await this.banner(`${title}<small>${BONUS.spins} spins on a 6x6 with ${BONUS_LINES.length} lines</small>`, 2400);
+    await this.banner(`${title}<small>${BONUS.spins} spins on a 6x6 · cascade pays only</small>`, 2400);
     this.$.banner.classList.remove('bonus-banner');
     (['jerry', 'sandy'] as Pot[]).forEach((p) => { this.$.pots[p].classList.remove('triggered'); this.$.dogs[p].classList.remove('cheer'); });
 
@@ -817,7 +817,7 @@ export class Game {
     const lineCell = (sym: number) => BASE_LINE_PAYS[sym].map((p, i) => `${i + 3}× <b>${fmt(p * bet)}</b>`).reverse().join('<br>');
     const cascCell = (sym: number) => BASE_CASCADE_PAYS[sym].slice(0, 4).map((p, i) => `${tierLabel[i]} <b>${fmt(p * bet)}</b>`).reverse().join('<br>');
     const item = (sym: number, body: string) => `<div class="pay-item"><div class="pi-art">${symbolArt(sym)}</div><div><div class="pi-name">${SYMBOL_NAMES[sym]}</div><div class="pi-pays">${body}</div></div></div>`;
-    const bonusRow = (sym: number) => `<tr><td>${SYMBOL_NAMES[sym]}</td>${BONUS_CASCADE_PAYS[sym].map((p) => `<td>${fmt(p * bet)}</td>`).join('')}<td>${fmt(BONUS_LINE_PAYS[sym][3] * bet)}</td></tr>`;
+    const bonusRow = (sym: number) => `<tr><td>${SYMBOL_NAMES[sym]}</td>${BONUS_CASCADE_PAYS[sym].map((p) => `<td>${fmt(p * bet)}</td>`).join('')}</tr>`;
     const lineMap = (line: number[], rows: number) => `<div class="line-map" style="--rows:${rows}">${Array.from({ length: rows * REELS }, (_, k) => {
       const r = k % REELS, row = Math.floor(k / REELS);
       return `<i class="${line[r] === row ? 'on' : ''}"></i>`;
@@ -845,17 +845,17 @@ export class Game {
         <li>Every time a coin reaches a bowl there’s about a <b>1 in ${pJ}</b> chance that bowl’s bonus starts. The coins in a bowl are just for show: every coin has the same chance.</li>
         <li>If both bowls start in the same spin, the two bonuses play together as the <b>Combined Bonus</b>. A Jerry &amp; Sandy coin that starts one bowl is more likely to start the other too.</li></ul>
         <h3>The bonuses</h3>
-        <ul><li>The reels grow to <b>6x6</b> with <b>${BONUS_LINES.length} lines</b>, for <b>${BONUS.spins} spins</b>, with the same cascades and line pays.</li>
+        <ul><li>The reels grow to <b>6x6</b> for <b>${BONUS.spins} spins</b>. Only <b>cascades</b> pay in the bonuses (8 or more of a symbol anywhere): there are no line pays, and the cascade pays are bigger to make up for it.</li>
         <li><b>Jerry’s Bark Bonus:</b> each spin Jerry barks at the reels and scares away every plain symbol (bones, balls, bowls, leashes, hippos). New symbols fall in to fill the gaps, mostly premium (Jerry, Sandy, vests, hearts) with the odd plain one, for a better chance at 8 or more.</li>
-        <li><b>Sandy’s Flop Bonus:</b> each spin Sandy flops down on a random 2x2 square. She’s <b>wild</b>: she counts as 4 of every symbol that has at least ${BONUS.sandyMinReal} showing, so she can help pay several sets of 8+ at once (once per symbol each spin). She stays put while the cascades fall around her and also stands in on lines.</li>
+        <li><b>Sandy’s Flop Bonus:</b> each spin Sandy flops down on a random 2x2 square. She’s <b>wild</b>: she counts as 4 of every symbol that has at least ${BONUS.sandyMinReal} showing, so she can help pay several sets of 8+ at once (once per symbol each spin). She stays put while the cascades fall around her.</li>
         <li><b>Combined Bonus:</b> both at once: Jerry barks and Sandy flops on every spin.</li>
-        <li>A line of nothing but Sandy pays as Jerry.</li></ul>
+        </ul>
         <h3>Bonus pays</h3>
-        <p class="fineprint">In the bonuses, cascades of bigger counts pay more:</p>
-        <table class="bonus-pays"><tr><th></th>${tierLabel.map((t) => `<th>${t}</th>`).join('')}<th>6 line</th></tr>${PAYING.map(bonusRow).join('')}</table>
+        <p class="fineprint">In the bonuses only cascades pay, and bigger counts pay more:</p>
+        <table class="bonus-pays"><tr><th></th>${tierLabel.map((t) => `<th>${t}</th>`).join('')}</tr>${PAYING.map(bonusRow).join('')}</table>
         <h3>Lines</h3>
         <div class="line-maps">${BASE_LINES.map((l) => lineMap(l, BASE_ROWS)).join('')}</div>
-        <p class="fineprint">The bonus uses these ${BASE_LINES.length} lines in the top and bottom halves of the 6x6, plus ${BONUS_LINES.length - BASE_LINES.length * 2} that cross the middle.</p>
+        <p class="fineprint">Lines pay in regular spins only.</p>
         <h3>Buy a bonus</h3>
         <ul><li>Bark Bonus <b>${fmt(cents(BUY.jerry * bet))}</b> (${BUY.jerry}x), Flop Bonus <b>${fmt(cents(BUY.sandy * bet))}</b> (${BUY.sandy}x), Combined <b>${fmt(cents(BUY.both * bet))}</b> (${BUY.both}x).</li>
         <li>Each is priced to return about 95%, the same as regular play.</li></ul>

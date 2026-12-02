@@ -41,13 +41,13 @@ export const CASCADE_MIN = 8;
 
 /** Scales: regular spins pay the tables as listed x BASE_SCALE; the bonuses use their own scales. */
 export const BASE_SCALE = { line: 10.5, cascade: 4.15 };
-export const BONUS_SCALE = { line: 1.5, cascade: 0.5 };
+/** The bonuses pay cascades only (no line pays). */
+export const BONUS_SCALE = { cascade: 0.55 };
 
 const scaled = <T extends number[]>(t: Record<number, T>, k: number): Record<number, T> =>
   Object.fromEntries(Object.entries(t).map(([s, p]) => [s, p.map((v) => Math.max(0.01, Math.round(v * k * 100) / 100)) as T]));
 export const BASE_LINE_PAYS = scaled(LINE_PAYS, BASE_SCALE.line);
 export const BASE_CASCADE_PAYS = scaled(CASCADE_PAYS, BASE_SCALE.cascade);
-export const BONUS_LINE_PAYS = scaled(LINE_PAYS, BONUS_SCALE.line);
 /** The bonuses lean their cascade pays toward the bigger counts (more swing). */
 export const BONUS_TIER_BOOST = [0.6, 0.9, 1.3, 2, 3];
 export const BONUS_CASCADE_PAYS = scaled(
@@ -90,7 +90,7 @@ export const COINS = {
   comboBoth: 0.35,
 };
 
-/** The bonuses: 6x6, 50 lines, 3 spins, the same cascades and line pays. */
+/** The bonuses: 6x6, 3 spins, cascade pays only (no line pays). */
 export const BONUS = {
   spins: 3,
   /**
@@ -113,7 +113,7 @@ export const LIMITS = {
 };
 
 /** Bonus buy prices (multiple of bet): average payout of a spin that starts that bonus / 0.95. */
-export const BUY = { jerry: 24.5, sandy: 33, both: 91 };
+export const BUY = { jerry: 26.5, sandy: 31, both: 94 };
 
 export const BET_STEPS = [0.2, 0.4, 1, 2, 5, 10];
 export const STARTING_BALANCE = 1000;

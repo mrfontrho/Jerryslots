@@ -146,27 +146,27 @@ The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mi
 ### Coins, bowls and the bonuses
 - **Jerry coins**, **Sandy coins** and **Jerry & Sandy coins** land on about 1 spin in 3. Each one kicks up to its dog bowl above the reels (the Jerry & Sandy coin goes to both), and its square fills in from above.
 - Every coin that reaches a bowl has a **1 in 35** chance to start that bowl's bonus. Start both in one spin for the **Combined Bonus** (a Jerry & Sandy coin that starts one bowl starts the other 35% of the time).
-- Every bonus: the reels grow to **6×6 with 50 lines** for **3 spins**, with the same cascades and line pays.
+- Every bonus: the reels grow to **6×6** for **3 spins**, and **only cascades pay** (no line pays); the bonus cascade pays are 10% bigger to make up for it.
   - **Jerry's Bark Bonus:** each spin Jerry barks and scares away every plain symbol. New symbols fall in to fill the gaps: about 78% premium, with the odd plain one.
-  - **Sandy's Flop Bonus:** each spin Sandy flops onto a random 2×2 square as a **wild**. She counts as 4 of every symbol with at least 5 showing (once per symbol per spin), so she can pay for several sets of 8+ at once. She stays put while cascades fall around her, and she's wild on lines.
+  - **Sandy's Flop Bonus:** each spin Sandy flops onto a random 2×2 square as a **wild**. She counts as 4 of every symbol with at least 5 showing (once per symbol per spin), so she can pay for several sets of 8+ at once. She stays put while cascades fall around her.
   - **Combined Bonus:** Jerry barks and Sandy flops on every spin.
-- Also carried over: autoplay, 3-step speed, bonus buy (Bark 24.5x, Flop 33x, Combined 91x), Mama topping up the balance when you run out, big-win cards, the paytable with line diagrams, and share (QR, text, copy).
+- Also carried over: autoplay, 3-step speed, bonus buy (Bark 26.5x, Flop 31x, Combined 94x), Mama topping up the balance when you run out, big-win cards, the paytable with line diagrams, and share (QR, text, copy).
 
 ### The math (5M simulated spins)
 
 | | Result |
 |---|---|
-| RTP | about **95%** (seeds land 94.3%–95.7%, ±0.4%) |
+| RTP | about **95%** (94.95% ±0.43%) |
 | Hit frequency | 22.9% |
 | Cascade on a regular spin | 1 in 12.7 |
 | Coins | on 1 spin in 3.0 |
-| Bark Bonus | 1 in 166, average 22.7x (median 18.9x) |
-| Flop Bonus | 1 in 166, average 30.9x |
-| Combined Bonus | 1 in 765, average 85.7x (1 in 100 over 206x) |
+| Bark Bonus | 1 in 166, average 24.5x (median 19.9x) |
+| Flop Bonus | 1 in 166, average 28.8x |
+| Combined Bonus | 1 in 763, average 88.4x (1 in 100 over 227x) |
 | Any bonus | 1 in 75 |
 | Caps | 500x per bonus and per spin |
 
-RTP split: regular-spin lines 29%, regular-spin cascades 22%, Bark 14%, Flop 19%, Combined 11%. All tuning lives in [`sandy/src/math/config.ts`](sandy/src/math/config.ts).
+RTP split: regular-spin lines 29%, regular-spin cascades 22%, Bark 15%, Flop 17%, Combined 12%. All tuning lives in [`sandy/src/math/config.ts`](sandy/src/math/config.ts).
 
 ```bash
 npm run dev              # the whole app, lobby included

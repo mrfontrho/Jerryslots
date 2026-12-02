@@ -1,8 +1,8 @@
 import {
-  BASE_CASCADE_PAYS, BASE_FILL, BASE_LINE_PAYS, BASE_REFILL, BONUS, BONUS_CASCADE_PAYS, BONUS_FILL, BONUS_LINE_PAYS, BONUS_REFILL,
+  BASE_CASCADE_PAYS, BASE_FILL, BASE_LINE_PAYS, BASE_REFILL, BONUS, BONUS_CASCADE_PAYS, BONUS_FILL, BONUS_REFILL,
   CASCADE_MIN, CASCADE_TIERS, COINS, Fill, LIMITS,
 } from './config';
-import { BASE_LINES, BONUS_LINES } from './lines';
+import { BASE_LINES } from './lines';
 import { Rng, pickWeighted } from '../../../src/math/rng';
 import { BASE_ROWS, BONUS_ROWS, LOW, PAYING, REELS, S, isCoin } from './symbols';
 
@@ -150,7 +150,7 @@ export function evaluateLines(grid: number[], rows: number, lines: number[][], p
 
 const sum = (a: { pay: number }[]) => a.reduce((s, w) => s + w.pay, 0);
 
-/** Cascades until no symbol has 8+, then line pays on what's left. */
+/** Cascades until no symbol has 8+, then (regular spins only) line pays on what's left. */
 function resolve(out: SpinOutcome, grid: number[], fixed: Set<number>, bonus: boolean, rng: Rng) {
   const rows = out.rows;
   const cascadePays = bonus ? BONUS_CASCADE_PAYS : BASE_CASCADE_PAYS;
@@ -167,7 +167,8 @@ function resolve(out: SpinOutcome, grid: number[], fixed: Set<number>, bonus: bo
     out.cascades.push({ wins, removed: [...removed].sort((a, b) => a - b), grid, pay: sum(wins) });
   }
   out.finalGrid = grid;
-  out.lineWins = evaluateLines(grid, rows, bonus ? BONUS_LINES : BASE_LINES, bonus ? BONUS_LINE_PAYS : BASE_LINE_PAYS);
+  // The bonuses pay cascades only.
+  out.lineWins = bonus ? [] : evaluateLines(grid, rows, BASE_LINES, BASE_LINE_PAYS);
   out.cascadeWin = sum(out.cascades);
   out.lineWin = sum(out.lineWins);
   out.win = out.cascadeWin + out.lineWin;
