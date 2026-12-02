@@ -218,7 +218,7 @@ export function bonusSpin(kind: BonusKind, rng: Rng): SpinOutcome {
   let grid = landed;
   if (kind !== 'sandy') {
     const scared: number[] = [];
-    for (let i = 0; i < grid.length; i++) if (LOW.includes(grid[i]) && rng() < BONUS.barkChance) scared.push(i);
+    for (let i = 0; i < grid.length; i++) if (LOW.includes(grid[i])) scared.push(i);
     if (scared.length) {
       grid = collapse(grid, rows, new Set(scared), fixed, BONUS.barkFill, rng);
       out.bark = { removed: scared, grid };

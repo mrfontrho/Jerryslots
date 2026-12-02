@@ -93,10 +93,14 @@ export const COINS = {
 /** The bonuses: 6x6, 50 lines, 3 spins, the same cascades and line pays. */
 export const BONUS = {
   spins: 3,
-  /** Jerry barks once a spin: each regular (non-premium) symbol runs off with this chance... */
-  barkChance: 0.8,
-  /** ...and premium symbols fall in to fill the gaps. */
-  barkFill: { weights: { [S.JERRY]: 1, [S.SANDY]: 1, [S.VEST]: 1, [S.HEART]: 1 }, stick: 0.25 } as Fill,
+  /**
+   * Jerry barks once a spin and EVERY regular (non-premium) symbol runs off. The symbols that
+   * fall in to fill the gaps are mostly premium (about 78%), with the odd plain one.
+   */
+  barkFill: {
+    weights: { [S.JERRY]: 1, [S.SANDY]: 1, [S.VEST]: 1, [S.HEART]: 1, [S.BONE]: 0.23, [S.BALL]: 0.23, [S.BOWL]: 0.23, [S.LEASH]: 0.23, [S.HIPPO]: 0.23 },
+    stick: 0.25,
+  } as Fill,
   /** Sandy flops on a 2x2 square each spin. She's wild, so she adds 4 to every symbol's count,
    * as long as at least `sandyMinReal` of that symbol are showing. */
   sandyMinReal: 6,
@@ -109,7 +113,7 @@ export const LIMITS = {
 };
 
 /** Bonus buy prices (multiple of bet): average payout of a spin that starts that bonus / 0.95. */
-export const BUY = { jerry: 24.5, sandy: 33, both: 90.5 };
+export const BUY = { jerry: 24.5, sandy: 33, both: 91 };
 
 export const BET_STEPS = [0.2, 0.4, 1, 2, 5, 10];
 export const STARTING_BALANCE = 1000;

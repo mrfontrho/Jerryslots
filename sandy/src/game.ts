@@ -846,7 +846,7 @@ export class Game {
         <li>If both bowls start in the same spin, the two bonuses play together as the <b>Combined Bonus</b>. A Jerry &amp; Sandy coin that starts one bowl is more likely to start the other too.</li></ul>
         <h3>The bonuses</h3>
         <ul><li>The reels grow to <b>6x6</b> with <b>${BONUS_LINES.length} lines</b>, for <b>${BONUS.spins} spins</b>, with the same cascades and line pays.</li>
-        <li><b>Jerry’s Bark Bonus:</b> each spin Jerry barks at the reels and scares away plain symbols (bones, balls, bowls, leashes, hippos). Premium symbols (Jerry, Sandy, vests, hearts) fall in to fill the gaps, for a better chance at 8 or more.</li>
+        <li><b>Jerry’s Bark Bonus:</b> each spin Jerry barks at the reels and scares away every plain symbol (bones, balls, bowls, leashes, hippos). New symbols fall in to fill the gaps, mostly premium (Jerry, Sandy, vests, hearts) with the odd plain one, for a better chance at 8 or more.</li>
         <li><b>Sandy’s Flop Bonus:</b> each spin Sandy flops down on a random 2x2 square. She’s <b>wild</b>: she counts as 4 of every symbol that has at least ${BONUS.sandyMinReal} showing, so she can help pay several sets of 8+ at once (once per symbol each spin). She stays put while the cascades fall around her and also stands in on lines.</li>
         <li><b>Combined Bonus:</b> both at once: Jerry barks and Sandy flops on every spin.</li>
         <li>A line of nothing but Sandy pays as Jerry.</li></ul>

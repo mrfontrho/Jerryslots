@@ -147,10 +147,10 @@ The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mi
 - **Jerry coins**, **Sandy coins** and **Jerry & Sandy coins** land on about 1 spin in 3. Each one kicks up to its dog bowl above the reels (the Jerry & Sandy coin goes to both), and its square fills in from above.
 - Every coin that reaches a bowl has a **1 in 35** chance to start that bowl's bonus. Start both in one spin for the **Combined Bonus** (a Jerry & Sandy coin that starts one bowl starts the other 35% of the time).
 - Every bonus: the reels grow to **6×6 with 50 lines** for **3 spins**, with the same cascades and line pays.
-  - **Jerry's Bark Bonus:** each spin Jerry barks and scares away plain symbols (each one runs off 80% of the time); premium symbols fall in to replace them.
+  - **Jerry's Bark Bonus:** each spin Jerry barks and scares away every plain symbol. New symbols fall in to fill the gaps: about 78% premium, with the odd plain one.
   - **Sandy's Flop Bonus:** each spin Sandy flops onto a random 2×2 square as a **wild**. She counts as 4 of every symbol with at least 5 showing (once per symbol per spin), so she can pay for several sets of 8+ at once. She stays put while cascades fall around her, and she's wild on lines.
   - **Combined Bonus:** Jerry barks and Sandy flops on every spin.
-- Also carried over: autoplay, 3-step speed, bonus buy (Bark 24.5x, Flop 33x, Combined 90.5x), Mama topping up the balance when you run out, big-win cards, the paytable with line diagrams, and share (QR, text, copy).
+- Also carried over: autoplay, 3-step speed, bonus buy (Bark 24.5x, Flop 33x, Combined 91x), Mama topping up the balance when you run out, big-win cards, the paytable with line diagrams, and share (QR, text, copy).
 
 ### The math (5M simulated spins)
 
