@@ -3,6 +3,15 @@
 A free-play slot machine app starring **Jerry**, a fawn pug-chihuahua with a red sequin vest, his Ooh La La heart toy, and his Mama.
 It's a mobile-first installable web app (PWA). Open it on a phone and use **Add to Home Screen**.
 
+## Jerry's Slots: the home screen
+
+The app opens on a **lobby** with two games: **Jerry Has Bills** (below) and **When Jerry Met Sandy** (further down). Tap a game to play; the **home button** (top left, next to **i**) brings you back. The phone's back button works too. You can't leave in the middle of a spin or a bonus.
+
+- **Separate balances:** each game keeps its own balance and bet (the lobby shows both), and Mama tops up each one on its own.
+- **One install:** one home-screen icon, one offline copy of both games, one automatic update. Each game loads the first time you open it and is cached from then on.
+- **Direct links:** `#jerry` or `#sandy` on the address opens that game. The old `/sandy/` address redirects to `#sandy`.
+- The lobby lives in `src/lobby.ts` and `src/lobby.css`; each game has `destroy()` so the lobby can switch games without reloading.
+
 > Free play only. Credits have no cash value and can't be bought or cashed out.
 
 ## The game
@@ -126,7 +135,7 @@ public/        PWA manifest and icons
 
 # When Jerry Met Sandy 🐶❤️🐶
 
-The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mix with a tan patch over one eye, long hound ears and a freckled muzzle. It's a **cascading-symbols slot**: 6 reels × 3 rows, **20 lines**. It lives in [`sandy/`](sandy/) and is published next to Jerry Has Bills at **`/sandy/`** (https://mrfontrho.github.io/Jerryslots/sandy/). It's its own installable app: offline play, automatic updates and a separate balance.
+The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mix with a tan patch over one eye, long hound ears and a freckled muzzle. It's a **cascading-symbols slot**: 6 reels × 3 rows, **20 lines**. Its code lives in [`sandy/`](sandy/); it's the second game in the lobby (https://mrfontrho.github.io/Jerryslots/#sandy), with its own balance.
 
 ### How a spin plays
 - Lines pay 3 to 6 matching symbols in a row from the leftmost reel.
@@ -159,11 +168,10 @@ The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mi
 RTP split: regular-spin lines 29%, regular-spin cascades 22%, Bark 14%, Flop 19%, Combined 11%. All tuning lives in [`sandy/src/math/config.ts`](sandy/src/math/config.ts).
 
 ```bash
-npm run dev:sandy        # play it locally
+npm run dev              # the whole app, lobby included
 npm run sim:sandy        # 5M-spin Monte Carlo with bonus averages and buy prices
-npm run build            # builds both games into dist/ (Sandy in dist/sandy/)
 ```
 
-Demo mode: add `?demo=jerry`, `?demo=sandy`, `?demo=both`, `?demo=cascade`, `?demo=coin` or `?demo=big` to the URL (chain them with commas).
+Demo mode: open the game with `?demo=jerry`, `?demo=sandy`, `?demo=both`, `?demo=cascade`, `?demo=coin` or `?demo=big` before the hash, e.g. `/?demo=both#sandy` (chain them with commas).
 
 Layout: `sandy/src/math/` (engine, lines, config), `sandy/src/art/sandy.ts` (Sandy, coins, bowls), `sandy/src/ui/grid.ts` (the cascading reel window), `sandy/src/game.ts` (game flow). It reuses Jerry's art, sounds, RNG and UI helpers from `src/`.

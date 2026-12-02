@@ -26,6 +26,7 @@ import { cachedArt } from './art/art';
 import { countUp, cents, el, fmt, load, save, sleep, speed, wait } from './ui/dom';
 import { CellInfo, Reels, cellHtml, dishFor } from './ui/reels';
 
+const HOME_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 11.5h3V20h5.5v-5.5h3V20H19v-8.5h3z"/></svg>';
 const rng = cryptoRng();
 
 const QUIPS_IDLE = [
@@ -96,6 +97,23 @@ export class Game {
   onInstall: (() => void | Promise<void>) | null = null;
   private idleQueue: (() => void)[] = [];
 
+  /** Called when the player taps the home button (set by the app shell). */
+  onHome: (() => void) | null = null;
+  private cleanups: (() => void)[] = [];
+  private listen(target: EventTarget, type: string, fn: (e: Event) => void) {
+    target.addEventListener(type, fn);
+    this.cleanups.push(() => target.removeEventListener(type, fn));
+  }
+  /** True when the game can be left for the home screen (nothing playing, no bonus, no dialog). */
+  canLeave() { return this.isIdle() && !this.inBonus; }
+  /** Stop everything this game started outside its own elements, and clear it away. */
+  destroy() {
+    this.autoLeft = 0;
+    this.cleanups.splice(0).forEach((f) => f());
+    sound.stopMusic();
+    this.root.innerHTML = '';
+  }
+
   setInstallable(on: boolean) {
     (this.root.querySelector('.install-chip') as HTMLElement).hidden = !on;
   }
@@ -138,7 +156,7 @@ export class Game {
     this.root.innerHTML = `${DEFS}<div class="park">${PARK_SCENE}</div>
     <div class="game" data-mode="base">
       <header class="top">
-        <button class="icon-btn" data-act="info" aria-label="Paytable and rules">i</button>
+        <div class="hdr-left"><button class="icon-btn home-btn" data-act="home" aria-label="Home: choose a game">${HOME_ICON}</button><button class="icon-btn" data-act="info" aria-label="Paytable and rules">i</button></div>
         <h1 class="logo"><span class="l1">JERRY</span><span class="l2">HAS <span class="bill">BILLS</span></span></h1>
         <button class="icon-btn" data-act="sound" aria-label="Sound on or off"></button>
       </header>
@@ -201,9 +219,9 @@ export class Game {
     // Tapping the reels while they spin stops them, like tapping the spin button.
     this.reels.root.addEventListener('pointerdown', () => { if (this.reels.spinning) { speed.hurry = true; this.reels.hurry(); } });
     const refit = () => { this.fit(); this.reels.relayout(); };
-    window.addEventListener('resize', refit);
-    window.visualViewport?.addEventListener('resize', refit);
-    window.addEventListener('orientationchange', () => setTimeout(refit, 250));
+    this.listen(window, 'resize', refit);
+    if (window.visualViewport) this.listen(window.visualViewport, 'resize', refit);
+    this.listen(window, 'orientationchange', () => setTimeout(refit, 250));
     requestAnimationFrame(refit);
     document.fonts?.ready.then(refit).catch(() => {});
     this.root.addEventListener('click', (e) => {
@@ -212,18 +230,20 @@ export class Game {
       sound.unlock();
       this.onAction(btn.dataset.act!);
     });
-    window.addEventListener('keydown', (e) => {
+    this.listen(window, 'keydown', (e: Event) => {
+      if (!(e instanceof KeyboardEvent)) return;
       if (e.code === 'Space' && !this.$.modal.classList.contains('open')) { e.preventDefault(); sound.unlock(); this.onAction('spin'); }
     });
     this.renderSpeedBtn();
     // The help chip on the reel box switches between the two bonus triggers every 5 seconds.
     const slides = this.root.querySelectorAll<HTMLElement>('.trigger-hint .th-slide');
     let slide = 0;
-    setInterval(() => {
+    const slideTimer = setInterval(() => {
       slides[slide].classList.remove('on');
       slide = (slide + 1) % slides.length;
       slides[slide].classList.add('on');
     }, 5000);
+    this.cleanups.push(() => clearInterval(slideTimer));
     this.renderSoundBtn();
   }
 
@@ -250,6 +270,7 @@ export class Game {
       case 'info': if (!this.busy) this.openPaytable(); break;
       case 'sound': sound.setMuted(!sound.muted); this.renderSoundBtn(); break;
       case 'install': void this.onInstall?.(); break;
+      case 'home': if (this.canLeave()) { sound.click(); this.onHome?.(); } else this.toast('Finish the spin first!', 1800); break;
     }
   }
 

@@ -18,7 +18,8 @@ function offlineServiceWorker(): Plugin {
       const walk = (dir: string) => {
         for (const name of readdirSync(dir)) {
           const full = join(dir, name);
-          if (statSync(full).isDirectory()) walk(full);
+          // sandy/ only holds the redirect left from when Sandy was a separate app: not cached.
+          if (statSync(full).isDirectory()) { if (relative(dist, full) !== 'sandy') walk(full); }
           else if (name !== 'sw.js') files.push(relative(dist, full).split('\\').join('/'));
         }
       };

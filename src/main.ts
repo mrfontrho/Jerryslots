@@ -2,9 +2,10 @@ import '@fontsource/fredoka/latin-500.css';
 import '@fontsource/fredoka/latin-600.css';
 import '@fontsource/fredoka/latin-700.css';
 import './style.css';
-import { Game } from './game';
+import './lobby.css';
+import { Lobby } from './lobby';
 
-const game = new Game(document.getElementById('app')!);
+const app = new Lobby(document.getElementById('app')!);
 
 /* ---------------- Install on the home screen ---------------- */
 
@@ -16,34 +17,34 @@ let installEvent: (Event & { prompt: () => Promise<void>; userChoice: Promise<{ 
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   installEvent = e as typeof installEvent;
-  if (window.top === window.self) game.setInstallable(true);
+  if (window.top === window.self) app.setInstallable(true);
 });
-window.addEventListener('appinstalled', () => { installEvent = null; game.setInstallable(false); game.toast('Jerry is on your home screen!'); });
-game.onInstall = async () => {
+window.addEventListener('appinstalled', () => { installEvent = null; app.setInstallable(false); app.toast('Jerry is on your home screen!'); });
+app.onInstall = async () => {
   if (installEvent) {
     await installEvent.prompt();
     const choice = await installEvent.userChoice;
-    if (choice.outcome === 'accepted') { installEvent = null; game.setInstallable(false); }
+    if (choice.outcome === 'accepted') { installEvent = null; app.setInstallable(false); }
   } else {
-    game.showInstallHelp(isIOS);
+    app.showInstallHelp(isIOS);
   }
 };
 const embedded = window.top !== window.self;
-if (!standalone() && isIOS && !embedded) game.setInstallable(true);
+if (!standalone() && isIOS && !embedded) app.setInstallable(true);
 
 /* ---------------- Offline play and automatic updates ---------------- */
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   const wasControlled = !!navigator.serviceWorker.controller;
   try {
-    if (sessionStorage.getItem('jhb-updated')) { sessionStorage.removeItem('jhb-updated'); game.toast('Updated to the newest version!'); }
+    if (sessionStorage.getItem('jhb-updated')) { sessionStorage.removeItem('jhb-updated'); app.toast('Updated to the newest version!'); }
   } catch { /* storage unavailable */ }
 
-  // A new version took over: reload as soon as Jerry isn't mid-spin.
+  // A new version took over: reload as soon as nothing is mid-spin.
   let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!wasControlled || reloading) return;
-    game.whenIdle(() => {
+    app.whenIdle(() => {
       reloading = true;
       try { sessionStorage.setItem('jhb-updated', '1'); } catch { /* ignore */ }
       location.reload();

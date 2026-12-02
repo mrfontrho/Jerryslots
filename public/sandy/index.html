@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>When Jerry Met Sandy</title>
+    <meta http-equiv="refresh" content="0; url=../#sandy" />
+  </head>
+  <body style="background:#9edcff;font-family:sans-serif;text-align:center;padding-top:40vh">
+    <p>When Jerry Met Sandy has moved in with Jerry Has Bills. <a href="../#sandy">Play it here</a>.</p>
+    <script>
+      // The game used to be its own app here: drop its old offline copy, then go to the shared app.
+      if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => { if (r.scope.includes('/sandy/')) r.unregister(); }));
+      location.replace('../#sandy');
+    </script>
+  </body>
+</html>

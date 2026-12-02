@@ -1,0 +1,58 @@
+/* Jerry's Slots: the home screen, plus the home button both games share. */
+
+.game-host { height: 100%; }
+
+/* Game headers: home + info on the left, sound on the right, logo centred. */
+.top { display: grid; grid-template-columns: 1fr auto 1fr; }
+.top > :last-child { justify-self: end; }
+.top .hdr-left { display: flex; gap: 6px; }
+.top .icon-btn { width: 40px; height: 40px; }
+.top .home-btn svg { width: 22px; height: 22px; }
+.top .logo { min-width: 0; }
+
+.lobby {
+  position: relative; z-index: 1; height: 100dvh; max-width: 520px; margin: 0 auto; overflow: hidden;
+  display: flex; flex-direction: column; gap: 14px;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
+}
+.lobby-top { text-align: center; }
+.lobby-top .logo .l1 { font-size: 15px; }
+.lobby-top .logo .l2 { font-size: clamp(32px, 11vw, 46px); }
+.lobby-sub { margin: 6px 0 0; font-size: 18px; font-weight: 700; color: #fff; text-shadow: 0 2px 4px rgba(0, 40, 90, .55); }
+
+.lobby-games { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; min-height: 0; }
+.game-tile {
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 12px 14px 12px 8px; border-radius: 24px; min-height: 0; flex: 0 1 200px;
+  background: linear-gradient(160deg, #ff6b6b, #e8343f 60%, #b81e2a);
+  box-shadow: inset 0 0 0 3px #ffd23a, 0 8px 0 #8a1420, 0 14px 24px rgba(0, 40, 90, .35);
+  transition: transform .12s;
+}
+.game-tile.wjms-tile { background: linear-gradient(160deg, #8ff0e6, #1fb3a6 60%, #0b6f68); box-shadow: inset 0 0 0 3px #e6fffb, 0 8px 0 #075550, 0 14px 24px rgba(0, 40, 90, .35); }
+.game-tile:active { transform: translateY(4px) scale(.99); }
+.game-tile.loading { opacity: .75; }
+.game-tile.loading .gt-play { animation: pop .6s ease-in-out infinite alternate; }
+.gt-art { flex: none; width: 34%; max-width: 140px; aspect-ratio: 3 / 4; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .3)); }
+.gt-art svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.gt-art .tail { transform-box: fill-box; transform-origin: 10% 90%; animation: wag .5s ease-in-out infinite alternate; }
+.gt-art.pair { width: 40%; max-width: 170px; aspect-ratio: 1; display: flex; align-items: flex-end; }
+.gt-art.pair svg { width: 56%; height: auto; flex: none; }
+.gt-art.pair svg + svg { margin-left: -12%; }
+.gt-text { flex: 1; min-width: 0; color: #fff; }
+.gt-logo { line-height: .95; }
+.gt-logo .l1 { display: block; font-size: 13px; letter-spacing: 2.5px; font-weight: 600; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.gt-logo .l2 { display: inline-block; font-size: clamp(22px, 7vw, 30px); font-weight: 700; color: #ffd23a; text-shadow: 0 3px 0 #9a3a00; }
+.gt-logo .bill { display: inline-block; background: #3fc06a; color: #eafff0; border-radius: 6px; padding: 0 6px; margin-left: 2px; text-shadow: 0 2px 0 #1b7a3c; box-shadow: inset 0 0 0 2px #b8f5cb, 0 3px 0 #1b7a3c; transform: rotate(-4deg); }
+.gt-logo .sandy-tag { display: inline-block; background: #fff; color: #0b6f68; border-radius: 6px; padding: 0 6px; margin-left: 2px; text-shadow: none; box-shadow: 0 3px 0 #075550; transform: rotate(-4deg); }
+.gt-info { margin-top: 8px; font-size: 13px; line-height: 1.3; font-weight: 600; opacity: .95; }
+.gt-bal { margin-top: 6px; font-size: 13px; }
+.gt-bal b { font-size: 17px; }
+.gt-play {
+  position: absolute; right: 12px; bottom: 12px; padding: 5px 14px; border-radius: 14px;
+  background: linear-gradient(#ffe680, #ffb21a); color: #7a3a00; font-weight: 800; font-size: 15px; letter-spacing: 1px; box-shadow: 0 3px 0 #c8560a;
+}
+
+.lobby-foot { text-align: center; }
+.lobby-foot .install-chip { position: static; margin: 0 auto 6px; }
+.lobby-foot .fineprint { color: #fff; text-shadow: 0 1px 3px rgba(0, 40, 90, .7); margin: 4px 0 0; }
+@media (max-height: 640px) { .lobby { gap: 8px; } .game-tile { flex-basis: 160px; } .lobby-sub { display: none; } }
