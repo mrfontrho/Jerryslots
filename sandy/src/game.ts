@@ -8,9 +8,9 @@ import { SANDY_DEFS, dogBowl, loveHeart, sandyFlop, sandyHead, sandySitting, woo
 import { symbolArt } from './art/symbols';
 import { NIGHT_SCENE } from './art/night';
 import {
-  BASE_CASCADE_PAYS, BASE_LINE_PAYS, BET_STEPS, BONUS, BONUS_CASCADE_PAYS, BUY, CASCADE_TIERS, COINS, LIMITS, STARTING_BALANCE,
+  BASE_LINE_PAYS, BET_STEPS, BONUS, BONUS_CASCADE_PAYS, BUY, CASCADE_TIERS, COINS, LIMITS, STARTING_BALANCE,
 } from './math/config';
-import { BonusKind, BonusResult, Pot, RoundResult, SpinOutcome, playBuyRound, playRound } from './math/engine';
+import { BonusKind, BonusResult, LineWin, Pot, RoundResult, SpinOutcome, playBuyRound, playRound } from './math/engine';
 import { BASE_LINES } from './math/lines';
 import { BASE_ROWS, BONUS_ROWS, PAYING, PREMIUM, REELS, S, SYMBOL_NAMES } from './math/symbols';
 import { CascadeGrid } from './ui/grid';
@@ -48,7 +48,7 @@ export class Game {
   private lastBaseGrid: number[] = [];
   /** Coins in each bowl since its last bonus (just for show: every coin has the same chance). */
   private bowls = (() => { const v = load<Record<Pot, number>>(K + 'bowls', { jerry: 0, sandy: 0 }); return { jerry: Number(v?.jerry) || 0, sandy: Number(v?.sandy) || 0 }; })();
-  /** Demo mode (?demo=jerry|sandy|both|cascade|coin|big): the next spins show that feature. */
+  /** Demo mode (?demo=jerry|sandy|both|tumble|coin|big): the next spins show that feature. */
   private demo: string[] = (new URLSearchParams(location.search).get('demo') ?? '').split(',').filter(Boolean);
 
   private $ = {} as {
@@ -149,7 +149,7 @@ export class Game {
           <div class="th-slide on"><span class="th-sym">${symbolArt(S.COIN_J)}</span><span>to Jerry’s bowl = <b>Bark Bonus</b> chance</span></div>
           <div class="th-slide"><span class="th-sym">${symbolArt(S.COIN_S)}</span><span>to Sandy’s bowl = <b>Flop Bonus</b> chance</span></div>
           <div class="th-slide"><span class="th-sym">${symbolArt(S.COIN_JS)}</span><span>goes to <b>both bowls</b></span></div>
-          <div class="th-slide"><span class="th-num">8+</span><span>alike anywhere = <b>cascade pay</b></span></div>
+          <div class="th-slide"><span class="th-num">3+</span><span>on a line pays, then <b>tumbles</b></span></div>
         </div>
       </section>
       <div class="winbar" aria-live="polite">Spin to help Jerry win Sandy’s heart!</div>
@@ -367,7 +367,7 @@ export class Game {
     if (!want) return playRound(rng);
     const ok = (r: RoundResult) =>
       want === 'jerry' || want === 'sandy' || want === 'both' ? r.bonus?.kind === want
-        : want === 'cascade' ? !r.bonus && r.base.cascades.length > 0
+        : want === 'cascade' || want === 'tumble' ? !r.bonus && r.base.cascades.length >= 3
         : want === 'coin' ? !r.bonus && r.base.coins.some((c) => c.kind === S.COIN_JS)
         : want === 'big' ? !r.bonus && r.total >= 15
         : true;
@@ -407,8 +407,7 @@ export class Game {
       await this.kickCoins(result);
       if (base.coinFill) await this.grid.collapse(base.coinFill.removed, new Set(), base.coinFill.grid);
     }
-    let shown = await this.playCascades(base, bet, 0, new Set());
-    shown = await this.showLines(base, bet, shown);
+    await this.playCascades(base, bet, 0, new Set());
     this.lastBaseGrid = base.finalGrid.slice();
 
     const bonus = result.bonus;
@@ -497,32 +496,48 @@ export class Game {
     pe.classList.remove('bump'); void pe.offsetWidth; pe.classList.add('bump');
   }
 
-  /** Every 8+ pays, pops, and new symbols fall in, until there are no more. */
+  /**
+   * Each step pays (line wins in regular spins, 8+ wins in the bonuses), the winning symbols
+   * pop, and new ones fall in, until nothing more wins.
+   */
   private async playCascades(o: SpinOutcome, bet: number, shown: number, fixed: Set<number>, onWin?: (v: number) => void): Promise<number> {
     let step = 0;
     for (const c of o.cascades) {
       step++;
       const cells = new Set<number>();
       c.wins.forEach((w) => w.cells.forEach((i) => cells.add(i)));
+      c.lines.forEach((w) => w.cells.forEach((i) => cells.add(i)));
       this.grid.showWins(cells);
-      const usesSandy = c.wins.some((w) => w.wilds > 0);
-      if (usesSandy) this.grid.sandyWin(true);
+      if (c.wins.some((w) => w.wilds > 0)) this.grid.sandyWin(true);
+      if (c.lines.length) this.drawLines(c.lines, o.rows);
       sound.win(c.pay >= 5 ? 'big' : c.pay >= 1 ? 'medium' : 'small');
       for (const w of c.wins) {
         const pts = w.cells.map((i) => this.grid.cellCenter(i));
-        const x = pts.reduce((s, p) => s + p.x, 0) / pts.length, y = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+        const x = pts.reduce((sm, p) => sm + p.x, 0) / pts.length, y = pts.reduce((sm, p) => sm + p.y, 0) / pts.length;
         this.floatPay(x, y, `${w.count}× ${fmt(cents(w.pay * bet))}`, 'cascade');
       }
-      const best = c.wins.reduce((a, b) => (b.pay > a.pay ? b : a), c.wins[0]);
-      const label = c.wins.length > 1 ? `${c.wins.length} cascade pays` : `${best.count} × ${SYMBOL_NAMES[best.symbol]}${best.wilds ? ' with Sandy' : ''}`;
-      this.setWinbar(`WIN <span data-c>${fmt(cents(shown * bet))}</span><span class="small">CASCADE${step > 1 ? ` x${step}` : ''}! ${label}</span>`, true);
+      for (const w of c.lines) {
+        const mid = this.grid.cellCenter(w.cells[Math.floor(w.cells.length / 2)]);
+        this.floatPay(mid.x, mid.y, fmt(cents(w.pay * bet)), 'cascade');
+      }
+      let label: string;
+      if (c.lines.length) {
+        const best = c.lines.reduce((a, b) => (b.pay > a.pay ? b : a), c.lines[0]);
+        label = `${best.length} × ${SYMBOL_NAMES[best.symbol]}${c.lines.length > 1 ? ` + ${c.lines.length - 1} more line${c.lines.length > 2 ? 's' : ''}` : ''}`;
+      } else {
+        const best = c.wins.reduce((a, b) => (b.pay > a.pay ? b : a), c.wins[0]);
+        label = c.wins.length > 1 ? `${c.wins.length} cascade pays` : `${best.count} × ${SYMBOL_NAMES[best.symbol]}${best.wilds ? ' with Sandy' : ''}`;
+      }
+      const word = c.lines.length ? (step > 1 ? `TUMBLE x${step}! ` : '') : `CASCADE${step > 1 ? ` x${step}` : ''}! `;
+      this.setWinbar(`WIN <span data-c>${fmt(cents(shown * bet))}</span><span class="small">${word}${label}</span>`, true);
       const next = shown + c.pay;
       await countUp(this.$.win.querySelector('[data-c]') as HTMLElement, shown * bet, next * bet, Math.min(1200, 380 + c.pay * 90), fmt, () => sound.tick());
       shown = next;
       onWin?.(shown);
-      await wait(520);
+      await wait(c.pay >= 1 ? 700 : 520);
       this.grid.clearWins();
       this.grid.sandyWin(false);
+      this.clearLines();
       await this.grid.pop(c.removed);
       sound.munch();
       await this.grid.collapse(c.removed, fixed, c.grid);
@@ -531,33 +546,15 @@ export class Game {
     return shown;
   }
 
-  /** Line pays on what's left: the winning lines are drawn over the reels. */
-  private async showLines(o: SpinOutcome, bet: number, shown: number, onWin?: (v: number) => void): Promise<number> {
-    if (!o.lineWins.length) return shown;
-    const cells = new Set<number>();
-    o.lineWins.forEach((w) => w.cells.forEach((i) => cells.add(i)));
-    this.grid.showWins(cells, 'win');
-    if (o.lineWins.some((w) => w.cells.some((i) => o.sandy.includes(i)))) this.grid.sandyWin(true);
-    this.drawLines(o);
-    sound.win(o.lineWin >= 5 ? 'big' : o.lineWin >= 1 ? 'medium' : 'small');
-    const best = o.lineWins.reduce((a, b) => (b.pay > a.pay ? b : a), o.lineWins[0]);
-    this.setWinbar(`WIN <span data-c>${fmt(cents(shown * bet))}</span><span class="small">${best.length} × ${SYMBOL_NAMES[best.symbol]}${o.lineWins.length > 1 ? ` + ${o.lineWins.length - 1} more line${o.lineWins.length > 2 ? 's' : ''}` : ' · 1 line'}</span>`, true);
-    const next = shown + o.lineWin;
-    await countUp(this.$.win.querySelector('[data-c]') as HTMLElement, shown * bet, next * bet, Math.min(1400, 380 + o.lineWin * 110), fmt, () => sound.tick());
-    onWin?.(next);
-    await wait(o.lineWin >= 1 ? 900 : 600);
-    return next;
-  }
-
-  private drawLines(o: SpinOutcome) {
+  private drawLines(wins: LineWin[], rows: number) {
     this.clearLines();
     const lines = BASE_LINES;
     const colors = ['#ff3d7f', '#ffb400', '#1fb3a6', '#7a5cff', '#ff6a00', '#2a9df4'];
-    const paths = o.lineWins.map((w, k) => {
+    const paths = wins.map((w, k) => {
       const pts = lines[w.line].slice(0, w.length).map((row, r) => `${r + 0.5},${row + 0.5}`).join(' ');
       return `<polyline points="${pts}" stroke="${colors[k % colors.length]}"/>`;
     }).join('');
-    const svg = el('div', 'line-overlay', `<svg viewBox="0 0 ${REELS} ${o.rows}" preserveAspectRatio="none">${paths}</svg>`);
+    const svg = el('div', 'line-overlay', `<svg viewBox="0 0 ${REELS} ${rows}" preserveAspectRatio="none">${paths}</svg>`);
     this.grid.fx.appendChild(svg);
   }
   private clearLines() { this.grid.fx.querySelectorAll('.line-overlay').forEach((n) => n.remove()); }
@@ -643,7 +640,6 @@ export class Game {
       }
       const update = (v: number) => this.fb('win', fmt(cents(Math.min(LIMITS.bonusCap, v) * bet)), true);
       total = await this.playCascades(o, bet, total, fixed, update);
-      total = await this.showLines(o, bet, total, update);
       if (!o.win) this.setWinbar(k + 1 < b.spins.length ? 'No win this spin. Keep going!' : '&nbsp;');
       await wait(400);
       this.busy = false;
@@ -815,7 +811,6 @@ export class Game {
     const bet = this.bet;
     const tierLabel = CASCADE_TIERS.map((t, i) => (i === CASCADE_TIERS.length - 1 ? `${t}+` : `${t}-${CASCADE_TIERS[i + 1] - 1}`));
     const lineCell = (sym: number) => BASE_LINE_PAYS[sym].map((p, i) => `${i + 3}× <b>${fmt(p * bet)}</b>`).reverse().join('<br>');
-    const cascCell = (sym: number) => BASE_CASCADE_PAYS[sym].slice(0, 4).map((p, i) => `${tierLabel[i]} <b>${fmt(p * bet)}</b>`).reverse().join('<br>');
     const item = (sym: number, body: string) => `<div class="pay-item"><div class="pi-art">${symbolArt(sym)}</div><div><div class="pi-name">${SYMBOL_NAMES[sym]}</div><div class="pi-pays">${body}</div></div></div>`;
     const bonusRow = (sym: number) => `<tr><td>${SYMBOL_NAMES[sym]}</td>${BONUS_CASCADE_PAYS[sym].map((p) => `<td>${fmt(p * bet)}</td>`).join('')}</tr>`;
     const lineMap = (line: number[], rows: number) => `<div class="line-map" style="--rows:${rows}">${Array.from({ length: rows * REELS }, (_, k) => {
@@ -827,16 +822,13 @@ export class Game {
       <h2>PAYTABLE</h2>
       <button class="btn share-btn" data-close="share">${SHARE_ICON} Share the game</button>
       <p class="fineprint">Pays shown for your current bet of ${fmt(bet)}.</p>
-      <h3>Line pays (per line, from the left)</h3>
+      <h3>Line pays (regular spins, per line, from the left)</h3>
       <div class="pay-grid">${PAYING.map((s) => item(s, lineCell(s))).join('')}</div>
-      <h3>Cascade pays: 8 or more alike, anywhere</h3>
-      <div class="pay-grid">${PAYING.map((s) => item(s, cascCell(s))).join('')}</div>
       <div class="rules">
         <h3>How a spin plays</h3>
         <ul><li>6 reels, 3 rows, <b>${BASE_LINES.length} lines</b>. Lines pay 3 to 6 matching symbols in a row from the leftmost reel.</li>
-        <li><b>Cascades:</b> after the spin, if there are 8 or more of the same symbol anywhere on the reels, they pay as their own line and disappear. Everything above falls down and new symbols drop in. This keeps going until no symbol has 8 or more.</li>
-        <li>Then the regular line pays are counted on what’s left, and the spin is over.</li>
-        <li>Two or more symbols with 8+ at once all pay.</li></ul>
+        <li><b>Tumbles:</b> every winning line pays, then its symbols disappear. Everything above falls down and new symbols drop in, and any new winning lines pay and tumble too. This keeps going until no line wins, then the spin is over.</li>
+        <li>All winning lines on the reels pay at the same time.</li></ul>
         <h3>Coins and the dog bowls</h3>
         <div class="pay-item"><div class="pi-art">${symbolArt(S.COIN_J)}</div><div class="pi-pays">A <b>Jerry coin</b> kicks up to Jerry’s bowl.</div></div>
         <div class="pay-item"><div class="pi-art">${symbolArt(S.COIN_S)}</div><div class="pi-pays">A <b>Sandy coin</b> kicks up to Sandy’s bowl.</div></div>

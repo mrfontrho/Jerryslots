@@ -1,5 +1,5 @@
 import {
-  BASE_CASCADE_PAYS, BASE_FILL, BASE_LINE_PAYS, BASE_REFILL, BONUS, BONUS_CASCADE_PAYS, BONUS_FILL, BONUS_REFILL,
+  BASE_FILL, BASE_LINE_PAYS, BASE_REFILL, BONUS, BONUS_CASCADE_PAYS, BONUS_FILL, BONUS_REFILL,
   CASCADE_MIN, CASCADE_TIERS, COINS, Fill, LIMITS,
 } from './config';
 import { BASE_LINES } from './lines';
@@ -16,7 +16,8 @@ export interface Collapse {
 }
 
 export interface CascadeWin { symbol: number; count: number; cells: number[]; wilds: number; pay: number }
-export interface CascadeStep extends Collapse { wins: CascadeWin[]; pay: number }
+/** One pay-and-drop step: 8+ wins (bonuses) or line wins (regular spins), then the winners vanish. */
+export interface CascadeStep extends Collapse { wins: CascadeWin[]; lines: LineWin[]; pay: number }
 export interface LineWin { line: number; symbol: number; length: number; cells: number[]; pay: number }
 
 export interface SpinOutcome {
@@ -69,12 +70,24 @@ function draw(f: Fill, rng: Rng, above: number): number {
   return t.syms[pickWeighted(rng, t.weights, t.total)];
 }
 
-/** Land a full grid, column by column (a square can repeat the one above it). */
+/** Repeat the symbol beside this square in the column to the left (longer runs on the lines). */
+function fromLeft(g: number[], rows: number, r: number, row: number, rng: Rng): number {
+  void rng;
+  const s = g[(r - 1) * rows + row];
+  return s === S.WILD || isCoin(s) ? -1 : s;
+}
+
+/** Land a full grid, column by column (a square can repeat the one to its left or above it). */
 function landGrid(rows: number, f: Fill, rng: Rng): number[] {
   const g = new Array<number>(REELS * rows);
   for (let r = 0; r < REELS; r++) {
     let above = -1;
-    for (let row = 0; row < rows; row++) { above = draw(f, rng, above); g[r * rows + row] = above; }
+    for (let row = 0; row < rows; row++) {
+      // A square can repeat its neighbour on the left (longer line runs), or the one above it.
+      const left = r > 0 && f.hstick && rng() < f.hstick ? fromLeft(g, rows, r, row, rng) : -1;
+      above = left >= 0 ? left : draw(f, rng, above);
+      g[r * rows + row] = above;
+    }
   }
   return g;
 }
@@ -95,7 +108,11 @@ export function collapse(grid: number[], rows: number, removed: Set<number>, fix
     // New symbols are drawn bottom-up so a clump reads naturally as it falls in.
     const fresh: number[] = [];
     let above = survivors.length ? survivors[0] : -1;
-    for (let k = 0; k < nNew; k++) { above = draw(f, rng, above); fresh.unshift(above); }
+    for (let k = nNew - 1; k >= 0; k--) {
+      const left = r > 0 && f.hstick && rng() < f.hstick ? fromLeft(out, rows, r, slots[k] % rows, rng) : -1;
+      above = left >= 0 ? left : draw(f, rng, above);
+      fresh.unshift(above);
+    }
     const col = [...fresh, ...survivors];
     slots.forEach((i, k) => { out[i] = col[k]; });
   }
@@ -150,27 +167,32 @@ export function evaluateLines(grid: number[], rows: number, lines: number[][], p
 
 const sum = (a: { pay: number }[]) => a.reduce((s, w) => s + w.pay, 0);
 
-/** Cascades until no symbol has 8+, then (regular spins only) line pays on what's left. */
+/**
+ * Pay, vanish, drop, repeat.
+ * Regular spins: every line of 3+ pays, the winning symbols disappear and new ones fall in,
+ * until no line wins. Bonuses: every symbol with 8+ anywhere pays (Sandy counting for each)
+ * and disappears, until no symbol has 8+. Bonuses have no line pays.
+ */
 function resolve(out: SpinOutcome, grid: number[], fixed: Set<number>, bonus: boolean, rng: Rng) {
   const rows = out.rows;
-  const cascadePays = bonus ? BONUS_CASCADE_PAYS : BASE_CASCADE_PAYS;
   const refill = bonus ? BONUS_REFILL : BASE_REFILL;
   const wilds = fixed.size;
   const used = new Set<number>();
   for (let k = 0; k < BONUS.maxCascades; k++) {
-    const wins = findCascade(grid, wilds, BONUS.sandyMinReal, cascadePays, used);
-    if (!wins.length) break;
+    const wins = bonus ? findCascade(grid, wilds, BONUS.sandyMinReal, BONUS_CASCADE_PAYS, used) : [];
+    const lines = bonus ? [] : evaluateLines(grid, rows, BASE_LINES, BASE_LINE_PAYS);
+    if (!wins.length && !lines.length) break;
     wins.forEach((w) => { if (w.wilds) used.add(w.symbol); });
     const removed = new Set<number>();
     wins.forEach((w) => w.cells.forEach((c) => removed.add(c)));
+    lines.forEach((w) => w.cells.forEach((c) => removed.add(c)));
     grid = collapse(grid, rows, removed, fixed, refill, rng);
-    out.cascades.push({ wins, removed: [...removed].sort((a, b) => a - b), grid, pay: sum(wins) });
+    out.cascades.push({ wins, lines, removed: [...removed].sort((a, b) => a - b), grid, pay: sum(wins) + sum(lines) });
   }
   out.finalGrid = grid;
-  // The bonuses pay cascades only.
-  out.lineWins = bonus ? [] : evaluateLines(grid, rows, BASE_LINES, BASE_LINE_PAYS);
-  out.cascadeWin = sum(out.cascades);
-  out.lineWin = sum(out.lineWins);
+  out.lineWins = [];
+  out.cascadeWin = out.cascades.reduce((s, c) => s + sum(c.wins), 0);
+  out.lineWin = out.cascades.reduce((s, c) => s + sum(c.lines), 0);
   out.win = out.cascadeWin + out.lineWin;
 }
 

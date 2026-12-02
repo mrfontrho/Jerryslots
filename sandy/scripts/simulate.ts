@@ -34,7 +34,7 @@ const rtp = total / N;
 const sd = Math.sqrt(sumSq / N - rtp * rtp);
 console.log(`spins ${N.toLocaleString()}  seed ${SEED}`);
 console.log(`RTP ${(rtp * 100).toFixed(2)}%  (±${(196 * sd / Math.sqrt(N)).toFixed(2)}%)  hit ${pct(hits)}  max ${maxWin.toFixed(1)}x  capped ${capped}`);
-console.log(`base lines ${pct(baseLine)}  base cascades ${pct(baseCascade)}  cascade spins 1 in ${oneIn(cascadeSpins)} (avg ${(cascadeSteps / Math.max(1, cascadeSpins)).toFixed(2)} steps)`);
+console.log(`regular-spin line pays ${pct(baseLine + baseCascade)}  spins with a tumble 1 in ${oneIn(cascadeSpins)} (avg ${(cascadeSteps / Math.max(1, cascadeSpins)).toFixed(2)} tumbles)`);
 console.log(`coin spins 1 in ${oneIn(coinSpins)}  coins/spin ${(coins / N).toFixed(3)}  spins per coin ${(N / coins).toFixed(2)}`);
 for (const k of ['jerry', 'sandy', 'both']) {
   console.log(`bonus ${k.padEnd(5)} 1 in ${oneIn(bonusCount[k]).padStart(7)}  RTP ${pct(bonusWin[k])}  avg ${(bonusWin[k] / Math.max(1, bonusCount[k])).toFixed(1)}x`);

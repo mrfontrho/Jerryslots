@@ -136,13 +136,15 @@ public/        PWA manifest and icons
 
 # When Jerry Met Sandy 🐶❤️🐶
 
-The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mix with a tan patch over one eye, long hound ears and a freckled muzzle. It's a **cascading-symbols slot**: 6 reels × 3 rows, **20 lines**. Its code lives in [`sandy/`](sandy/); it's the second game in the lobby (https://mrfontrho.github.io/Jerryslots/#sandy), with its own balance.
+The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mix with a tan patch over one eye, long hound ears and a freckled muzzle. It's a **tumbling slot**: 6 reels × 3 rows, **20 lines**, where wins vanish and new symbols drop in. Its code lives in [`sandy/`](sandy/); it's the second game in the lobby (https://mrfontrho.github.io/Jerryslots/#sandy), with its own balance.
 
 **Look:** a warm night outside **Le Bark Bistro**: starry sky and moon, twinkling string lights, a striped awning under a flickering neon sign, glowing windows, a lamppost and a candlelit table, with a wine-red and brass cabinet. Coins are drawn oversized and glowing, like Jerry Has Bills' bonus symbols (gold for Jerry, silver-blue for Sandy, pink for both).
 
 ### How a spin plays
 - Lines pay 3 to 6 matching symbols in a row from the leftmost reel.
-- **Cascades:** after the spin, any symbol with **8 or more anywhere on the reels** pays as its own line (tiers 8–9, 10–11, 12–14, 15–19, 20+). Those symbols disappear, everything above falls down and new symbols drop in. This repeats until no symbol has 8+, then the regular line pays are counted and the spin is over.
+- **Tumbles:** every winning line pays, then its symbols disappear, everything above falls down and new symbols drop in. New winning lines pay and tumble too, until no line wins.
+- Symbols repeat the one to their left 17% of the time as they land, so 4, 5 and 6 in a row turn up regularly: 4 about every 4 spins, 5 every 15, 6 every 44.
+- Regular spins have no 8-anywhere pay; that's the bonuses' mechanic.
 - Symbols: Jerry, Sandy, the red vest, the Ooh La La heart (premium); bone, tennis ball, food bowl, leash, hippo toy (plain).
 
 ### Coins, bowls and the bonuses
@@ -158,9 +160,9 @@ The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mi
 
 | | Result |
 |---|---|
-| RTP | about **95%** (94.95% ±0.43%) |
-| Hit frequency | 22.9% |
-| Cascade on a regular spin | 1 in 12.7 |
+| RTP | about **95%** (95.00% ±0.43%) |
+| Hit frequency | 35.9% |
+| Tumble on a regular spin | 1 in 2.9 (1.36 tumbles on average) |
 | Coins | on 1 spin in 3.0 |
 | Bark Bonus | 1 in 166, average 24.5x (median 19.9x) |
 | Flop Bonus | 1 in 166, average 28.8x |
@@ -168,13 +170,13 @@ The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mi
 | Any bonus | 1 in 75 |
 | Caps | 500x per bonus and per spin |
 
-RTP split: regular-spin lines 29%, regular-spin cascades 22%, Bark 15%, Flop 17%, Combined 12%. All tuning lives in [`sandy/src/math/config.ts`](sandy/src/math/config.ts).
+RTP split: regular-spin lines (with tumbles) 51.5%, Bark 15%, Flop 17%, Combined 12%. All tuning lives in [`sandy/src/math/config.ts`](sandy/src/math/config.ts).
 
 ```bash
 npm run dev              # the whole app, lobby included
 npm run sim:sandy        # 5M-spin Monte Carlo with bonus averages and buy prices
 ```
 
-Demo mode: open the game with `?demo=jerry`, `?demo=sandy`, `?demo=both`, `?demo=cascade`, `?demo=coin` or `?demo=big` before the hash, e.g. `/?demo=both#sandy` (chain them with commas).
+Demo mode: open the game with `?demo=jerry`, `?demo=sandy`, `?demo=both`, `?demo=tumble`, `?demo=coin` or `?demo=big` before the hash, e.g. `/?demo=both#sandy` (chain them with commas).
 
 Layout: `sandy/src/math/` (engine, lines, config), `sandy/src/art/sandy.ts` (Sandy, coins, bowls), `sandy/src/ui/grid.ts` (the cascading reel window), `sandy/src/game.ts` (game flow). It reuses Jerry's art, sounds, RNG and UI helpers from `src/`.

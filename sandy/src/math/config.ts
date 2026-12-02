@@ -8,22 +8,25 @@ import { S } from './symbols';
 type Pays4 = [number, number, number, number];
 type Pays5 = [number, number, number, number, number];
 
-/** Line pays for 3, 4, 5 and 6 of a kind from the left (per line, multiple of total bet). */
+/**
+ * Regular spins: line pays for 3, 4, 5 and 6 of a kind from the left (per line, multiple of
+ * total bet). Every winning line pays, its symbols disappear and new ones fall in (tumbles).
+ */
 const LINE_PAYS: Record<number, Pays4> = {
-  [S.JERRY]: [0.3, 0.9, 2.5, 8],
-  [S.SANDY]: [0.3, 0.9, 2.5, 8],
-  [S.VEST]: [0.2, 0.6, 1.6, 5],
-  [S.HEART]: [0.2, 0.6, 1.6, 5],
-  [S.BONE]: [0.08, 0.2, 0.5, 1.5],
-  [S.BALL]: [0.08, 0.2, 0.5, 1.5],
-  [S.BOWL]: [0.06, 0.15, 0.4, 1.2],
-  [S.LEASH]: [0.06, 0.15, 0.4, 1.2],
-  [S.HIPPO]: [0.05, 0.12, 0.3, 1],
+  [S.JERRY]: [0.5, 1.5, 5, 15],
+  [S.SANDY]: [0.5, 1.5, 5, 15],
+  [S.VEST]: [0.4, 1, 3, 10],
+  [S.HEART]: [0.4, 1, 3, 10],
+  [S.BONE]: [0.2, 0.5, 1.5, 4],
+  [S.BALL]: [0.2, 0.5, 1.5, 4],
+  [S.BOWL]: [0.15, 0.4, 1.2, 3],
+  [S.LEASH]: [0.15, 0.4, 1.2, 3],
+  [S.HIPPO]: [0.1, 0.3, 1, 2.5],
 };
 
 /**
- * Cascade pays: 8 or more of one symbol anywhere on the reels after a spin pays as its own
- * line, then those symbols disappear and new ones fall in. Tiers: 8-9, 10-11, 12-14, 15-19, 20+.
+ * Bonus cascade pays (base table, scaled below): 8 or more of one symbol anywhere pays, then
+ * those symbols disappear and new ones fall in. Tiers: 8-9, 10-11, 12-14, 15-19, 20+.
  */
 const CASCADE_PAYS: Record<number, Pays5> = {
   [S.JERRY]: [2, 4, 10, 30, 100],
@@ -39,15 +42,14 @@ const CASCADE_PAYS: Record<number, Pays5> = {
 export const CASCADE_TIERS = [8, 10, 12, 15, 20];
 export const CASCADE_MIN = 8;
 
-/** Scales: regular spins pay the tables as listed x BASE_SCALE; the bonuses use their own scales. */
-export const BASE_SCALE = { line: 10.5, cascade: 4.15 };
+/** Regular spins pay the line table x BASE_SCALE. */
+export const BASE_SCALE = { line: 1.03 };
 /** The bonuses pay cascades only (no line pays). */
 export const BONUS_SCALE = { cascade: 0.55 };
 
 const scaled = <T extends number[]>(t: Record<number, T>, k: number): Record<number, T> =>
   Object.fromEntries(Object.entries(t).map(([s, p]) => [s, p.map((v) => Math.max(0.01, Math.round(v * k * 100) / 100)) as T]));
 export const BASE_LINE_PAYS = scaled(LINE_PAYS, BASE_SCALE.line);
-export const BASE_CASCADE_PAYS = scaled(CASCADE_PAYS, BASE_SCALE.cascade);
 /** The bonuses lean their cascade pays toward the bigger counts (more swing). */
 export const BONUS_TIER_BOOST = [0.6, 0.9, 1.3, 2, 3];
 export const BONUS_CASCADE_PAYS = scaled(
@@ -55,12 +57,16 @@ export const BONUS_CASCADE_PAYS = scaled(
   BONUS_SCALE.cascade,
 );
 
-/** How symbols land. `stick` is the chance a square repeats the one above it (clumps). */
-export interface Fill { weights: Record<number, number>; stick: number }
+/**
+ * How symbols land. `stick` is the chance a square repeats the one above it; `hstick` the
+ * chance it repeats the one to its left (regular spins only: longer runs on the lines).
+ */
+export interface Fill { weights: Record<number, number>; stick: number; hstick?: number }
 
 export const BASE_FILL: Fill = {
   weights: { [S.JERRY]: 5, [S.SANDY]: 5, [S.VEST]: 6, [S.HEART]: 6, [S.BONE]: 18, [S.BALL]: 18, [S.BOWL]: 17, [S.LEASH]: 17, [S.HIPPO]: 16 },
   stick: 0.3,
+  hstick: 0.17,
 };
 /** New symbols that fall in after a cascade in regular spins. */
 export const BASE_REFILL: Fill = { ...BASE_FILL, stick: 0.2 };
