@@ -9,7 +9,6 @@ The app opens on a **lobby** with two games: **Jerry Has Bills** (below) and **W
 
 - **Separate balances:** each game keeps its own balance and bet (the lobby shows both), and Mama tops up each one on its own.
 - **One install:** one home-screen icon, one offline copy of both games, one automatic update. Each game loads the first time you open it and is cached from then on.
-- **Under Pawstruction:** When Jerry Met Sandy is password-protected while it's being built. Its tile carries an UNDER PAWSTRUCTION ribbon, and opening it (tile, `#sandy` link or the old `/sandy/` address) shows a construction sign asking for the password (`wifi`, not case-sensitive). The right password unlocks it on that device; Not now goes back to the lobby. It keeps casual players out but isn't real security: the password ships with the app. Change it with `SANDY_PASSWORD` in `src/lobby.ts`.
 - **Direct links:** `#jerry` or `#sandy` on the address opens that game. The old `/sandy/` address redirects to `#sandy`.
 - The lobby lives in `src/lobby.ts` and `src/lobby.css`; each game has `destroy()` so the lobby can switch games without reloading.
 

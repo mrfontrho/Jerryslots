@@ -9,38 +9,11 @@ import { PARK_SCENE } from './art/park';
 import { jerryHead34, jerrySitting } from './art/pixar';
 import { sound } from './audio';
 import { STARTING_BALANCE } from './math/config';
-import { el, fmt, load, save } from './ui/dom';
-import { SANDY_DEFS, sandyHead, sandySitting } from '../sandy/src/art/sandy';
+import { el, fmt, load } from './ui/dom';
+import { SANDY_DEFS, sandySitting } from '../sandy/src/art/sandy';
 
 type GameId = 'jerry' | 'sandy';
 
-/**
- * When Jerry Met Sandy is "under pawstruction": it opens only after the password is entered
- * (remembered on this device once it's right). This keeps casual players out; it isn't real
- * security, since the password ships with the app.
- */
-const SANDY_PASSWORD = 'wifi';
-const UNLOCK_KEY = 'wjms-unlocked';
-
-/** The Under Pawstruction sign: a construction sign with a paw, a barrier, a cone and Sandy peeking. */
-const PAWSTRUCTION_SIGN = `<svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <ellipse cx="120" cy="190" rx="104" ry="8" fill="#2a1404" opacity=".2"/>
-  <g transform="translate(150 54) scale(.42)">${sandyHead('soft')}</g>
-  <rect x="62" y="96" width="8" height="90" rx="3" fill="#8a8f99"/><rect x="170" y="96" width="8" height="90" rx="3" fill="#8a8f99"/>
-  <g transform="rotate(45 120 74)"><rect x="70" y="24" width="100" height="100" rx="12" fill="#ffc21a" stroke="#1d1d1d" stroke-width="6"/></g>
-  <g fill="#1d1d1d" transform="translate(120 72)">
-    <ellipse cx="0" cy="12" rx="17" ry="14"/><ellipse cx="-19" cy="-6" rx="7" ry="9"/><ellipse cx="-7" cy="-17" rx="7" ry="9"/><ellipse cx="7" cy="-17" rx="7" ry="9"/><ellipse cx="19" cy="-6" rx="7" ry="9"/>
-  </g>
-  <g transform="translate(0 132)">
-    <rect x="34" y="0" width="172" height="28" rx="6" fill="#fff" stroke="#1d1d1d" stroke-width="4"/>
-    <clipPath id="pawBar"><rect x="36" y="2" width="168" height="24" rx="5"/></clipPath>
-    <g clip-path="url(#pawBar)" fill="#ff6a00">${Array.from({ length: 9 }, (_, i) => `<path d="M${30 + i * 24} 28 L${46 + i * 24} 0 L${58 + i * 24} 0 L${42 + i * 24} 28Z"/>`).join('')}</g>
-  </g>
-  <g transform="translate(14 112)">
-    <path d="M22 0 L36 66 L8 66Z" fill="#ff6a00" stroke="#a83a00" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M17 22 L27 22 L30 36 L14 36Z" fill="#fff"/><rect x="0" y="64" width="44" height="10" rx="3" fill="#a83a00"/>
-  </g>
-</svg>`;
 
 /** What the lobby needs from a game. */
 interface SlotGame {
@@ -125,61 +98,7 @@ export class Lobby {
       this.game.toast('Finish the spin first!', 1800);
       return;
     }
-    if (want === 'sandy' && !this.sandyUnlocked()) { void this.gateSandy(); return; }
     if (want) void this.open(want); else this.showLobby();
-  }
-
-  private sandyUnlocked() { return load<boolean>(UNLOCK_KEY, false) === true; }
-
-  /** A link straight to Sandy's game: ask first, and stay in the lobby without the password. */
-  private async gateSandy() {
-    if (this.game) this.showLobby();
-    if (!this.root.querySelector('.lobby')) this.showLobby();
-    if (await this.askPassword()) { void this.open('sandy'); return; }
-    if (this.pushed) { this.pushed = false; history.back(); } else history.replaceState(null, '', location.pathname + location.search);
-  }
-
-  /** The Under Pawstruction sign with a password box. Resolves true once the right password is in. */
-  private askPassword(): Promise<boolean> {
-    const lobby = this.root.querySelector('.lobby') as HTMLElement;
-    const modal = lobby.querySelector('.modal') as HTMLElement;
-    const card = modal.querySelector('.card') as HTMLElement;
-    card.innerHTML = `
-      <div class="pawstruction">${PAWSTRUCTION_SIGN}</div>
-      <h2>UNDER PAWSTRUCTION</h2>
-      <p>When Jerry Met Sandy is still being built. Enter the password to sneak a peek.</p>
-      <form class="pw-form" autocomplete="off">
-        <input class="pw-input" type="password" name="pw" aria-label="Password" placeholder="Password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" />
-        <p class="pw-error" role="alert" hidden>Ruh-roh! That’s not the password.</p>
-        <div class="btn-row"><button type="button" class="btn alt" data-pw="cancel">Not now</button><button type="submit" class="btn">Unlock</button></div>
-      </form>`;
-    modal.classList.add('open', 'pw-open');
-    const input = card.querySelector('.pw-input') as HTMLInputElement;
-    const error = card.querySelector('.pw-error') as HTMLElement;
-    setTimeout(() => input.focus(), 50);
-    return new Promise((resolve) => {
-      const done = (ok: boolean) => {
-        modal.classList.remove('open', 'pw-open');
-        card.innerHTML = '';
-        resolve(ok);
-      };
-      card.querySelector('.pw-form')!.addEventListener('submit', (e) => {
-        e.preventDefault();
-        sound.unlock();
-        if (input.value.trim().toLowerCase() === SANDY_PASSWORD) {
-          save(UNLOCK_KEY, true);
-          sound.special();
-          done(true);
-        } else {
-          sound.bark();
-          error.hidden = false;
-          input.value = '';
-          card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
-          input.focus();
-        }
-      });
-      card.querySelector('[data-pw=cancel]')!.addEventListener('click', () => { sound.click(); done(false); });
-    });
   }
 
   private leaveGame() {
@@ -254,8 +173,7 @@ export class Lobby {
             <div class="gt-info">6×3 tumbling lines<br>Bark &amp; Snore bonuses</div>
             <div class="gt-bal">Balance <b>${bal('wjms-balance')}</b></div>
           </div>
-          <span class="gt-play">${this.sandyUnlocked() ? 'PLAY' : '🔒 PLAY'}</span>
-          ${this.sandyUnlocked() ? '' : '<span class="gt-ribbon">UNDER PAWSTRUCTION</span>'}
+          <span class="gt-play">PLAY</span>
         </button>
       </div>
       <div class="lobby-foot">
@@ -273,10 +191,6 @@ export class Lobby {
       if (tile) {
         sound.click();
         const id = tile.dataset.game as GameId;
-        if (id === 'sandy' && !this.sandyUnlocked()) {
-          void this.askPassword().then((ok) => { if (ok) { this.pushed = true; location.hash = id; } });
-          return;
-        }
         this.pushed = true;
         location.hash = id;
         return;
