@@ -250,7 +250,7 @@ export class Lobby {
             ${svg(sandySitting('happy').replace(/^<svg[^>]*>|<\/svg>$/g, ''), '0 0 240 320')}
           </div>
           <div class="gt-text">
-            <div class="gt-logo"><span class="l1">WHEN JERRY</span><span class="l2">MET <span class="sandy-tag">SANDY</span></span></div>
+            <div class="gt-logo"><span class="l1">WHEN JERRY</span><span class="l2">MET <span class="sandy-tag">Sandy</span></span></div>
             <div class="gt-info">6×3 tumbling lines<br>Bark &amp; Snore bonuses</div>
             <div class="gt-bal">Balance <b>${bal('wjms-balance')}</b></div>
           </div>

@@ -1,6 +1,7 @@
 import '@fontsource/fredoka/latin-500.css';
 import '@fontsource/fredoka/latin-600.css';
 import '@fontsource/fredoka/latin-700.css';
+import '@fontsource/great-vibes/latin-400.css';
 import './style.css';
 import './lobby.css';
 import { Lobby } from './lobby';
