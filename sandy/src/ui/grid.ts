@@ -172,6 +172,17 @@ export class CascadeGrid {
     await Promise.all(anims);
   }
 
+  /** Sandy lands on these squares: whatever was there is covered by her (blank wild squares). */
+  cover(cells: number[]) {
+    for (const i of cells) {
+      this.els[i]?.remove();
+      const c = this.make(S.WILD, i);
+      this.layer.appendChild(c);
+      this.els[i] = c;
+      this.grid[i] = S.WILD;
+    }
+  }
+
   /** Replace one square in place (used for coins leaving). */
   remove(i: number) { this.els[i]?.remove(); this.els[i] = null; }
 

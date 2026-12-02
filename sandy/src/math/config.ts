@@ -8,8 +8,9 @@ import { S } from './symbols';
 type Pays4 = [number, number, number, number];
 
 /**
- * Regular spins: line pays for 3, 4, 5 and 6 of a kind from the left (per line, multiple of
- * total bet). Every winning line pays, its symbols disappear and new ones fall in (tumbles).
+ * Line pays for 3, 4, 5 and 6 of a kind from the left (per line, multiple of total bet), the
+ * same in regular spins and bonuses. Every winning line pays, its symbols disappear and new ones
+ * fall in (tumbles).
  */
 const LINE_PAYS: Record<number, Pays4> = {
   [S.JERRY]: [0.5, 1.5, 5, 15],
@@ -23,15 +24,15 @@ const LINE_PAYS: Record<number, Pays4> = {
   [S.HIPPO]: [0.1, 0.3, 1, 2.5],
 };
 
-/** Regular spins pay the line table x BASE_SCALE. */
-export const BASE_SCALE = { line: 1.03 };
-/** The bonuses pay the same line table x BONUS_SCALE, on 50 lines. */
-export const BONUS_SCALE = { line: 1.85 };
+/** One pay table for everything: regular spins and all three bonuses pay the line table x LINE_SCALE. */
+export const LINE_SCALE = 0.476;
 
 const scaled = <T extends number[]>(t: Record<number, T>, k: number): Record<number, T> =>
   Object.fromEntries(Object.entries(t).map(([s, p]) => [s, p.map((v) => Math.max(0.01, Math.round(v * k * 100) / 100)) as T]));
-export const BASE_LINE_PAYS = scaled(LINE_PAYS, BASE_SCALE.line);
-export const BONUS_LINE_PAYS = scaled(LINE_PAYS, BONUS_SCALE.line);
+export const LINE_PAY_TABLE = scaled(LINE_PAYS, LINE_SCALE);
+/** The same table, by where it's used. */
+export const BASE_LINE_PAYS = LINE_PAY_TABLE;
+export const BONUS_LINE_PAYS = LINE_PAY_TABLE;
 
 /**
  * How symbols land. `stick` is the chance a square repeats the one above it; `hstick` the
@@ -47,16 +48,20 @@ export const BASE_FILL: Fill = {
 /** New symbols that fall in after a cascade in regular spins. */
 export const BASE_REFILL: Fill = { ...BASE_FILL, stick: 0.2 };
 
+/**
+ * The bonus reels: much more likely to repeat the symbol on the left (long lines), since the
+ * bonuses pay the same table as regular spins.
+ */
 export const BONUS_FILL: Fill = {
   weights: { [S.JERRY]: 6, [S.SANDY]: 6, [S.VEST]: 8, [S.HEART]: 8, [S.BONE]: 16, [S.BALL]: 16, [S.BOWL]: 15, [S.LEASH]: 15, [S.HIPPO]: 14 },
   stick: 0.3,
-  hstick: 0.17,
+  hstick: 0.505,
 };
 export const BONUS_REFILL: Fill = { ...BONUS_FILL, stick: 0.2 };
 
 /**
  * Coins. About 1 spin in 3 lands at least one coin. Each coin kicks up to its bowl (the Jerry &
- * Sandy coin to both), and every time a coin reaches a bowl there's a 1 in 35 chance that
+ * Sandy coin to both), and every time a coin reaches a bowl there's a 1 in 26.5 chance that
  * bowl's bonus starts.
  */
 export const COINS = {
@@ -65,7 +70,7 @@ export const COINS = {
   countWeights: [80, 17, 3],
   kinds: [S.COIN_J, S.COIN_S, S.COIN_JS],
   kindWeights: [42.5, 42.5, 15],
-  triggerChance: 1 / 35,
+  triggerChance: 1 / 26.5,
   /**
    * A Jerry & Sandy coin that starts one bonus also starts the other this often, so the two
    * can play together as the combined feature.
@@ -77,16 +82,22 @@ export const COINS = {
 export const BONUS = {
   spins: 3,
   /**
-   * Jerry barks once a spin and EVERY regular (non-premium) symbol runs off. The symbols that
-   * fall in to fill the gaps are mostly premium (about 78%), with the odd plain one.
+   * Jerry's bark. When a spin lands, EVERY plain (non-premium) symbol runs off; after every
+   * tumble he does a small bark that scares off all of one random plain symbol. The symbols
+   * that fall in to fill the gaps are mostly premium (about 62%).
    */
   barkFill: {
-    weights: { [S.JERRY]: 1, [S.SANDY]: 1, [S.VEST]: 1, [S.HEART]: 1, [S.BONE]: 0.23, [S.BALL]: 0.23, [S.BOWL]: 0.23, [S.LEASH]: 0.23, [S.HIPPO]: 0.23 },
+    weights: { [S.JERRY]: 1, [S.SANDY]: 1, [S.VEST]: 1, [S.HEART]: 1, [S.BONE]: 0.5, [S.BALL]: 0.5, [S.BOWL]: 0.5, [S.LEASH]: 0.5, [S.HIPPO]: 0.5 },
     stick: 0.25,
-    hstick: 0.17,
+    hstick: 0.505,
   } as Fill,
-  /** Sandy flops on a random 2x2 square each spin: wild on every line through her, and she stays put while wins tumble around her. */
-  maxCascades: 40,
+  /**
+   * Sandy flops on a random 2x2 square each spin, wild on every line through her. After any
+   * tumble where a paying line used her, she moves to a new 2x2 this often; otherwise she
+   * leaves for the rest of the spin.
+   */
+  sandyMoveChance: 0.5,
+  maxCascades: 60,
 };
 
 export const LIMITS = {
@@ -95,7 +106,7 @@ export const LIMITS = {
 };
 
 /** Bonus buy prices (multiple of bet): average payout of a spin that starts that bonus / 0.95. */
-export const BUY = { jerry: 31.5, sandy: 28, both: 84 };
+export const BUY = { jerry: 47.5, sandy: 32.5, both: 71.5 };
 
 export const BET_STEPS = [0.2, 0.4, 1, 2, 5, 10];
 export const STARTING_BALANCE = 1000;

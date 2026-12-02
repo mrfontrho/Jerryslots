@@ -148,29 +148,29 @@ The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mi
 
 ### Coins, bowls and the bonuses
 - **Jerry coins**, **Sandy coins** and **Jerry & Sandy coins** land on about 1 spin in 3. Each one kicks up to its dog bowl above the reels (the Jerry & Sandy coin goes to both), and its square fills in from above.
-- Every coin that reaches a bowl has a **1 in 35** chance to start that bowl's bonus. Start both in one spin for the **Combined Bonus** (a Jerry & Sandy coin that starts one bowl starts the other 35% of the time).
-- Every bonus: the reels grow to **6×6 with 50 lines** for **3 spins**, with the same tumbles: winning lines pay, vanish and refill until no line wins. Bonus line pays are 1.85× the regular ones.
-  - **Jerry's Bark Bonus:** each spin Jerry barks and scares away every plain symbol. New symbols fall in to fill the gaps: about 78% premium, with the odd plain one.
-  - **Sandy's Snore Bonus:** each spin Sandy flops onto a random 2×2 square as a **wild** on every line through her. She stays put while the wins tumble around her, and helps each line once per spin.
-  - **Combined Bonus:** Jerry barks and Sandy flops on every spin.
+- Every coin that reaches a bowl has a **1 in 26.5** chance to start that bowl's bonus. Start both in one spin for the **Combined Bonus** (a Jerry & Sandy coin that starts one bowl starts the other 35% of the time).
+- Every bonus: the reels grow to **6×6 with 50 lines** for **3 spins**, with the same tumbles and **the same pay table as regular spins**. The bonus reels repeat the symbol on their left far more often (50.5% of squares against 17%), so long lines are common.
+  - **Jerry's Bark Bonus:** when each spin lands, Jerry barks and every plain symbol runs off. After **every tumble** he does a small bark that scares off all of one random plain symbol. The gaps fill mostly with premium symbols (about 62%).
+  - **Sandy's Snore Bonus:** each spin Sandy flops onto a random 2×2 square as a **wild** on every line through her. After any win she's part of, she gets up: **50%** of the time she hops to a new random 2×2 (new lines pay and tumble), otherwise she wanders off for the rest of that spin. She's back on the next spin.
+  - **Combined Bonus:** both at once: the big bark, small barks after each tumble, and Sandy hopping or wandering off.
 - **Puppy Love (100x+):** any bonus (Bark, Snore or Combined) that pays 100x or more ends with a full-screen celebration: fireworks over the bistro, a giant beating heart, Jerry and Sandy racing in from both sides to boop noses, and "Puppy Love WIN!" in pink neon script with the multiple of the bet. It always plays at full length, then the result card counts up the win. Demo: `?demo=love#sandy`.
-- Also carried over: autoplay, 3-step speed, bonus buy (Bark 31.5x, Snore 28x, Combined 84x), Mama topping up the balance when you run out, big-win cards, the paytable with line diagrams, and share (QR, text, copy).
+- Also carried over: autoplay, 3-step speed, bonus buy (Bark 47.5x, Snore 32.5x, Combined 71.5x), Mama topping up the balance when you run out, big-win cards, the paytable with line diagrams, and share (QR, text, copy).
 
 ### The math (5M simulated spins)
 
 | | Result |
 |---|---|
-| RTP | about **95%** (95.02% ±0.50%) |
-| Hit frequency | 35.9% |
+| RTP | about **95%** (95.02% ±0.58%) |
+| Hit frequency | 36.2% |
 | Tumble on a regular spin | 1 in 2.9 (1.36 tumbles on average) |
 | Coins | on 1 spin in 3.0 |
-| Bark Bonus | 1 in 166, average 29.5x (median 19.1x, 1 in 100 over 163x) |
-| Snore Bonus | 1 in 166, average 25.9x (median 22.5x) |
-| Combined Bonus | 1 in 769, average 79x (1 in 100 over 283x) |
-| Any bonus | 1 in 75 |
+| Bark Bonus | 1 in 127, average 44.8x (median 36.6x, 1 in 100 over 158x) |
+| Snore Bonus | 1 in 126, average 30.4x (median 27.0x, 1 in 100 over 90x) |
+| Combined Bonus | 1 in 575, average 67.5x (median 59.5x, 1 in 100 over 196x) |
+| Any bonus | 1 in 57 |
 | Caps | 500x per bonus and per spin |
 
-RTP split: regular-spin lines (with tumbles) 51.5%, Bark 17.7%, Snore 15.7%, Combined 10.2%. All tuning lives in [`sandy/src/math/config.ts`](sandy/src/math/config.ts).
+RTP split: regular spins 23.9% (25% of everything paid), Bark 35.2%, Snore 24.2%, Combined 11.7% (bonuses 71.1%, 75%). One pay table for everything (`LINE_SCALE`). All tuning lives in [`sandy/src/math/config.ts`](sandy/src/math/config.ts).
 
 ```bash
 npm run dev              # the whole app, lobby included

@@ -14,8 +14,15 @@ export interface Collapse {
   grid: number[]; // the grid after the fall
 }
 
-/** One pay-and-drop step: the winning lines pay, then their symbols vanish (Sandy stays). */
-export interface CascadeStep extends Collapse { lines: LineWin[]; pay: number }
+/** Sandy after a win she was part of: she moves to a new 2x2 (`at`) or leaves for the rest of the spin. */
+export interface SandyHop { action: 'move' | 'leave'; from: number[]; to: number[]; at: number; grid: number[] }
+
+/**
+ * One pay-and-drop step: the winning lines pay and their symbols vanish (`grid` is after the
+ * fall). Then, in this order: Sandy hops or leaves if she was in a win (bonus), and Jerry does
+ * a small bark at one plain symbol (Bark and Combined bonuses).
+ */
+export interface CascadeStep extends Collapse { lines: LineWin[]; pay: number; sandy?: SandyHop; bark?: Collapse }
 export interface LineWin { line: number; symbol: number; length: number; cells: number[]; pay: number }
 
 export interface SpinOutcome {
@@ -117,18 +124,15 @@ export function collapse(grid: number[], rows: number, removed: Set<number>, fix
   return out;
 }
 
-/**
- * Line pays: matching symbols from the left on each line, Sandy (wild) standing in, except on
- * the lines in `noWild` (she helps each line once a spin).
- */
-export function evaluateLines(grid: number[], rows: number, lines: number[][], pays: Record<number, number[]>, noWild?: Set<number>): LineWin[] {
+/** Line pays: matching symbols from the left on each line, Sandy (wild) standing in. */
+export function evaluateLines(grid: number[], rows: number, lines: number[][], pays: Record<number, number[]>): LineWin[] {
   const wins: LineWin[] = [];
   for (let li = 0; li < lines.length; li++) {
     const line = lines[li];
     let sym = -1, len = 0;
     for (let r = 0; r < REELS; r++) {
       const s = grid[r * rows + line[r]];
-      if (s === S.WILD) { if (noWild?.has(li)) break; len++; continue; }
+      if (s === S.WILD) { len++; continue; }
       if (!pays[s]) break;
       if (sym === -1) { sym = s; len++; continue; }
       if (s === sym) { len++; continue; }
@@ -147,24 +151,63 @@ export function evaluateLines(grid: number[], rows: number, lines: number[][], p
 
 const sum = (a: { pay: number }[]) => a.reduce((s, w) => s + w.pay, 0);
 
+/** A random 2x2 for Sandy: its top-left square and its four squares. */
+function sandySpot(rows: number, rng: Rng, avoid = -1): { at: number; cells: number[] } {
+  let at: number;
+  do { at = Math.floor(rng() * (REELS - 1)) * rows + Math.floor(rng() * (rows - 1)); } while (at === avoid);
+  return { at, cells: [at, at + 1, at + rows, at + rows + 1] };
+}
+
 /**
- * Pay, vanish, drop, repeat: every winning line pays, its symbols disappear (Sandy's wild
- * squares stay) and new ones fall in, until no line wins. Regular spins use the 20 lines on
- * 6x3; the bonuses the 50 lines on 6x6.
+ * Jerry's bark: every square of the chosen plain symbol types runs off (all of them for the
+ * big bark, one random type for a small bark) and mostly-premium symbols fall in.
  */
-function resolve(out: SpinOutcome, grid: number[], fixed: Set<number>, bonus: boolean, rng: Rng) {
+function bark(grid: number[], rows: number, fixed: Set<number>, rng: Rng, full: boolean): Collapse | null {
+  const present = LOW.filter((t) => grid.some((s, i) => s === t && !fixed.has(i)));
+  if (!present.length) return null;
+  const types = full ? present : [present[Math.floor(rng() * present.length)]];
+  const removed: number[] = [];
+  for (let i = 0; i < grid.length; i++) if (types.includes(grid[i]) && !fixed.has(i)) removed.push(i);
+  return { removed, grid: collapse(grid, rows, new Set(removed), fixed, BONUS.barkFill, rng) };
+}
+
+/**
+ * Pay, vanish, drop, repeat: every winning line pays, its symbols disappear and new ones fall
+ * in, until no line wins. Regular spins use the 20 lines on 6x3; the bonuses the 50 lines on 6x6.
+ * In the bonuses, after each tumble: if a paying line used Sandy she moves to a new 2x2
+ * (`sandyMoveChance`) or else leaves for the rest of the spin; and in the Bark and Combined
+ * bonuses Jerry does a small bark at one plain symbol.
+ */
+function resolve(out: SpinOutcome, grid: number[], fixed: Set<number>, bonus: boolean, rng: Rng, smallBark = false) {
   const rows = out.rows;
   const refill = bonus ? BONUS_REFILL : BASE_REFILL;
-  // Sandy never leaves, so she helps each line once a spin (or the same lines would win forever).
-  const sandyUsed = new Set<number>();
   for (let k = 0; k < BONUS.maxCascades; k++) {
-    const lines = evaluateLines(grid, rows, bonus ? BONUS_LINES : BASE_LINES, bonus ? BONUS_LINE_PAYS : BASE_LINE_PAYS, sandyUsed);
+    const lines = evaluateLines(grid, rows, bonus ? BONUS_LINES : BASE_LINES, bonus ? BONUS_LINE_PAYS : BASE_LINE_PAYS);
     if (!lines.length) break;
-    lines.forEach((w) => { if (w.cells.some((c) => fixed.has(c))) sandyUsed.add(w.line); });
+    const usedSandy = fixed.size > 0 && lines.some((w) => w.cells.some((c) => fixed.has(c)));
     const removed = new Set<number>();
     lines.forEach((w) => w.cells.forEach((c) => { if (!fixed.has(c)) removed.add(c); }));
     grid = collapse(grid, rows, removed, fixed, refill, rng);
-    out.cascades.push({ lines, removed: [...removed].sort((a, b) => a - b), grid, pay: sum(lines) });
+    const step: CascadeStep = { lines, removed: [...removed].sort((a, b) => a - b), grid, pay: sum(lines) };
+    if (usedSandy) {
+      const from = [...fixed].sort((a, b) => a - b);
+      if (rng() < BONUS.sandyMoveChance) {
+        const spot = sandySpot(rows, rng, from[0]);
+        fixed.clear(); spot.cells.forEach((c) => fixed.add(c));
+        const g = grid.slice(); spot.cells.forEach((c) => { g[c] = S.WILD; });
+        grid = collapse(g, rows, new Set(from.filter((c) => !fixed.has(c))), fixed, refill, rng);
+        step.sandy = { action: 'move', from, to: spot.cells, at: spot.at, grid };
+      } else {
+        fixed.clear();
+        grid = collapse(grid, rows, new Set(from), fixed, refill, rng);
+        step.sandy = { action: 'leave', from, to: [], at: -1, grid };
+      }
+    }
+    if (smallBark) {
+      const b = bark(grid, rows, fixed, rng, false);
+      if (b) { grid = b.grid; step.bark = b; }
+    }
+    out.cascades.push(step);
   }
   out.finalGrid = grid;
   out.lineWins = [];
@@ -208,23 +251,20 @@ export function bonusSpin(kind: BonusKind, rng: Rng): SpinOutcome {
   const fixed = new Set<number>();
   let sandyAt = -1;
   if (kind !== 'jerry') {
-    const r = Math.floor(rng() * (REELS - 1)), row = Math.floor(rng() * (rows - 1));
-    sandyAt = r * rows + row;
-    for (const c of [sandyAt, sandyAt + 1, sandyAt + rows, sandyAt + rows + 1]) { fixed.add(c); landed[c] = S.WILD; }
+    const spot = sandySpot(rows, rng);
+    sandyAt = spot.at;
+    for (const c of spot.cells) { fixed.add(c); landed[c] = S.WILD; }
   }
   const out = emptyOutcome(rows, landed);
   out.sandy = [...fixed].sort((a, b) => a - b);
   out.sandyAt = sandyAt;
   let grid = landed;
   if (kind !== 'sandy') {
-    const scared: number[] = [];
-    for (let i = 0; i < grid.length; i++) if (LOW.includes(grid[i])) scared.push(i);
-    if (scared.length) {
-      grid = collapse(grid, rows, new Set(scared), fixed, BONUS.barkFill, rng);
-      out.bark = { removed: scared, grid };
-    }
+    // The big bark: every plain symbol runs off.
+    const b = bark(grid, rows, fixed, rng, true);
+    if (b) { grid = b.grid; out.bark = b; }
   }
-  resolve(out, grid, fixed, true, rng);
+  resolve(out, grid, fixed, true, rng, kind !== 'sandy');
   return out;
 }
 

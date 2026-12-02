@@ -8,9 +8,9 @@ import { SANDY_DEFS, dogBowl, loveHeart, sandyFlop, sandyHead, sandySitting, woo
 import { symbolArt } from './art/symbols';
 import { NIGHT_SCENE } from './art/night';
 import {
-  BASE_LINE_PAYS, BET_STEPS, BONUS, BONUS_LINE_PAYS, BUY, COINS, LIMITS, STARTING_BALANCE,
+  BASE_LINE_PAYS, BET_STEPS, BONUS, BUY, COINS, LIMITS, STARTING_BALANCE,
 } from './math/config';
-import { BonusKind, BonusResult, LineWin, Pot, RoundResult, SpinOutcome, playBuyRound, playRound } from './math/engine';
+import { BonusKind, BonusResult, LineWin, Pot, RoundResult, SandyHop, SpinOutcome, playBuyRound, playRound } from './math/engine';
 import { BASE_LINES, BONUS_LINES } from './math/lines';
 import { BASE_ROWS, BONUS_ROWS, PAYING, PREMIUM, REELS, S, SYMBOL_NAMES } from './math/symbols';
 import { CascadeGrid } from './ui/grid';
@@ -530,9 +530,35 @@ export class Game {
       await this.grid.pop(c.removed);
       sound.munch();
       await this.grid.collapse(c.removed, fixed, c.grid);
+      // Bonuses: Sandy hops to a new spot or wanders off, then Jerry's small bark.
+      if (c.sandy) await this.sandyHop(c.sandy, fixed);
+      if (c.bark) {
+        await this.jerryBark(c.bark.removed.length, true);
+        await this.grid.scare(c.bark.removed);
+        await this.grid.collapse(c.bark.removed, fixed, c.bark.grid);
+      }
       await wait(120);
     }
     return shown;
+  }
+
+  /** After a win she was part of, Sandy gets up: she flops onto a new 2x2, or leaves for the rest of the spin. */
+  private async sandyHop(h: SandyHop, fixed: Set<number>) {
+    if (h.action === 'move') {
+      this.say('sandy', pick(['Hmm, not comfy… *hop*', 'Better spot! Zzz…', '*hop* *flop*', 'Scoot over! Zzz…']), 1600);
+      this.grid.cover(h.to);
+      sound.munch();
+      await this.grid.sandyFlop(h.at, sandyFlop());
+      sound.reelStop(0);
+      fixed.clear(); h.to.forEach((c) => fixed.add(c));
+      await this.grid.collapse(h.from.filter((c) => !fixed.has(c)), fixed, h.grid);
+    } else {
+      this.say('sandy', pick(['*yawn* Bedtime!', 'Off to my blanket… Zzz', 'Nap time somewhere else!']), 1600);
+      await this.grid.sandyFlop(-1, '');
+      fixed.clear();
+      await this.grid.collapse(h.from, fixed, h.grid);
+    }
+    await wait(100);
   }
 
   private drawLines(wins: LineWin[], rows: number) {
@@ -655,15 +681,18 @@ export class Game {
   }
 
   /** Jerry barks at the reels: the plain symbols get scared and run off. */
-  private async jerryBark(n: number) {
+  /** Jerry barks at the reels (the big bark when a spin lands, or a small one after a tumble). */
+  private async jerryBark(n: number, small = false) {
     const dog = this.$.dogs.jerry;
     dog.classList.add('barking');
-    const woof = el('div', 'woof-burst', woofBurst());
+    const woof = el('div', small ? 'woof-burst small' : 'woof-burst', woofBurst());
     this.$.machine.appendChild(woof);
-    sound.bark(0); sound.bark(0.2, 1.05); sound.bark(0.42, 0.95);
+    if (small) sound.bark(0, 1.1);
+    else { sound.bark(0); sound.bark(0.2, 1.05); sound.bark(0.42, 0.95); }
     this.grid.root.classList.add('shake');
-    this.say('jerry', n > 6 ? 'WOOF! Scram, you lot!' : 'Woof! Go away!', 1600);
-    await wait(650);
+    if (!small) this.say('jerry', n > 6 ? 'WOOF! Scram, you lot!' : 'Woof! Go away!', 1600);
+    else if (Math.random() < 0.4) this.say('jerry', pick(['Woof!', 'And stay out!', 'Shoo!']), 1100);
+    await wait(small ? 380 : 650);
     this.grid.root.classList.remove('shake');
     dog.classList.remove('barking');
     setTimeout(() => woof.remove(), 400);
@@ -859,17 +888,17 @@ export class Game {
     const bet = this.bet;
     const lineCell = (sym: number) => BASE_LINE_PAYS[sym].map((p, i) => `${i + 3}× <b>${fmt(p * bet)}</b>`).reverse().join('<br>');
     const item = (sym: number, body: string) => `<div class="pay-item"><div class="pi-art">${symbolArt(sym)}</div><div><div class="pi-name">${SYMBOL_NAMES[sym]}</div><div class="pi-pays">${body}</div></div></div>`;
-    const bonusRow = (sym: number) => `<tr><td>${SYMBOL_NAMES[sym]}</td>${BONUS_LINE_PAYS[sym].map((p) => `<td>${fmt(p * bet)}</td>`).join('')}</tr>`;
     const lineMap = (line: number[], rows: number) => `<div class="line-map" style="--rows:${rows}">${Array.from({ length: rows * REELS }, (_, k) => {
       const r = k % REELS, row = Math.floor(k / REELS);
       return `<i class="${line[r] === row ? 'on' : ''}"></i>`;
     }).join('')}</div>`;
-    const pJ = Math.round(1 / COINS.triggerChance);
+    const pJ = Number((1 / COINS.triggerChance).toFixed(1));
     void this.modal(`
       <h2>PAYTABLE</h2>
       <button class="btn share-btn" data-close="share">${SHARE_ICON} Share the game</button>
       <p class="fineprint">Pays shown for your current bet of ${fmt(bet)}.</p>
-      <h3>Line pays (regular spins, per line, from the left)</h3>
+      <h3>Line pays (per line, from the left)</h3>
+      <p class="fineprint">The same pays in regular spins and in every bonus.</p>
       <div class="pay-grid">${PAYING.map((s) => item(s, lineCell(s))).join('')}</div>
       <div class="rules">
         <h3>How a spin plays</h3>
@@ -884,14 +913,11 @@ export class Game {
         <li>Every time a coin reaches a bowl there’s about a <b>1 in ${pJ}</b> chance that bowl’s bonus starts. The coins in a bowl are just for show: every coin has the same chance.</li>
         <li>If both bowls start in the same spin, the two bonuses play together as the <b>Combined Bonus</b>. A Jerry &amp; Sandy coin that starts one bowl is more likely to start the other too.</li></ul>
         <h3>The bonuses</h3>
-        <ul><li>The reels grow to <b>6x6</b> with <b>${BONUS_LINES.length} lines</b> for <b>${BONUS.spins} spins</b>, with the same tumbles: winning lines pay, vanish and new symbols fall in until no line wins. Bonus line pays are bigger (see below).</li>
-        <li><b>Jerry’s Bark Bonus:</b> each spin Jerry barks at the reels and scares away every plain symbol (bones, balls, bowls, leashes, hippos). New symbols fall in to fill the gaps, mostly premium (Jerry, Sandy, vests, hearts) with the odd plain one, for a better chance at long lines of premium symbols.</li>
-        <li><b>Sandy’s Snore Bonus:</b> each spin Sandy flops down on a random 2x2 square. She’s <b>wild</b> on every line through her and stays put while the wins tumble around her. She helps each line once a spin.</li>
+        <ul><li>The reels grow to <b>6x6</b> with <b>${BONUS_LINES.length} lines</b> for <b>${BONUS.spins} spins</b>, with the same tumbles and the same pays: winning lines pay, vanish and new symbols fall in until no line wins. The bonus reels line up long runs much more often.</li>
+        <li><b>Jerry’s Bark Bonus:</b> when each spin lands, Jerry barks and scares away every plain symbol (bones, balls, bowls, leashes, hippos). After every tumble he does a smaller bark that scares away all of one plain symbol. New symbols fall in to fill the gaps, mostly premium (Jerry, Sandy, vests, hearts), for a better chance at long lines of premium symbols.</li>
+        <li><b>Sandy’s Snore Bonus:</b> each spin Sandy flops down on a random 2x2 square. She’s <b>wild</b> on every line through her. After any win she’s part of, she gets up: half the time she hops onto a new random 2x2 (and any new lines pay and tumble), otherwise she wanders off for the rest of that spin. She’s back on the next spin.</li>
         <li><b>Combined Bonus:</b> both at once: Jerry barks and Sandy flops on every spin.</li>
         </ul>
-        <h3>Bonus pays</h3>
-        <p class="fineprint">Per line, from the left, on the 6x6:</p>
-        <table class="bonus-pays"><tr><th></th><th>3×</th><th>4×</th><th>5×</th><th>6×</th></tr>${PAYING.map(bonusRow).join('')}</table>
         <h3>Lines</h3>
         <div class="line-maps">${BASE_LINES.map((l) => lineMap(l, BASE_ROWS)).join('')}</div>
         <p class="fineprint">The bonuses use these ${BASE_LINES.length} lines in the top and bottom halves of the 6x6, plus ${BONUS_LINES.length - BASE_LINES.length * 2} that cross the middle.</p>
