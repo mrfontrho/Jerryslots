@@ -127,7 +127,7 @@ export class Game {
     <div class="game wjms" data-mode="base">
       <header class="top">
         <div class="hdr-left"><button class="icon-btn home-btn" data-act="home" aria-label="Home: choose a game">${HOME_ICON}</button><button class="icon-btn" data-act="info" aria-label="Paytable and rules">i</button></div>
-        <h1 class="logo"><span class="l1">WHEN JERRY</span><span class="l2">MET <span class="sandy-tag">SANDY</span></span></h1>
+        <h1 class="logo"><span class="l1">WHEN JERRY</span><span class="l2">MET <span class="sandy-tag">Sandy</span></span></h1>
         <button class="icon-btn" data-act="sound" aria-label="Sound on or off"></button>
       </header>
       <section class="stage">

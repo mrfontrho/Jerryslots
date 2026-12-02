@@ -1,10 +1,19 @@
 /* When Jerry Met Sandy: layered on top of Jerry Has Bills' stylesheet (same sky, cabinet, controls and cards). */
 
 .wjms .logo .l1 { letter-spacing: 2.5px; }
+/* "Sandy" in pink neon princess script. */
 .wjms .logo .sandy-tag {
-  display: inline-block; background: #1fb3a6; color: #effffd; border-radius: 8px; padding: 0 7px; margin-left: 2px;
-  text-shadow: 0 2px 0 #0b6f68; box-shadow: inset 0 0 0 2px #9ff0e8, 0 3px 0 #0b6f68; transform: rotate(-4deg);
+  display: inline-block; margin-left: 4px; padding: 0 4px; transform: rotate(-5deg) translateY(2px);
+  font-family: 'Great Vibes', 'Brush Script MT', cursive; font-weight: 400; font-size: 1.45em; line-height: .8; letter-spacing: 0;
+  color: #fff0f7;
+  text-shadow: 0 0 2px #fff, 0 0 5px #ff9ccf, 0 0 10px #ff4fa3, 0 0 18px #ff2d8f, 0 0 30px #ff2d8f, 0 0 46px #e0007a;
+  animation: sandyNeon 7s linear infinite;
 }
+@keyframes sandyNeon {
+  0%, 30%, 34%, 36%, 100% { opacity: 1; }
+  32%, 35% { opacity: .55; text-shadow: 0 0 2px #fff, 0 0 4px #ff9ccf; }
+}
+@media (prefers-reduced-motion: reduce) { .wjms .logo .sandy-tag { animation: none; } }
 
 /* ---------- Jerry, Sandy and their bowls above the reels ---------- */
 .wjms .stage { display: flex; align-items: flex-end; justify-content: space-between; padding: 0 2px 10px; min-height: 120px; }
@@ -177,3 +186,5 @@
 .wjms .spin-btn { background: radial-gradient(circle at 40% 35%, #ffe08a, #f2a020 55%, #b0600a); box-shadow: 0 6px 0 #7a3a00, 0 10px 18px rgba(0, 0, 0, .5), 0 0 22px rgba(255, 190, 80, .45), inset 0 0 0 4px #fff0c0; text-shadow: 0 2px 0 #7a3a00; }
 .wjms .spin-btn:active:not(:disabled) { box-shadow: 0 2px 0 #7a3a00, inset 0 0 0 4px #fff0c0; }
 .wjms[data-mode='bonus'] { background: radial-gradient(110% 70% at 50% 25%, rgba(255, 120, 170, .3), transparent 70%); }
+.wjms .logo .l2 { white-space: nowrap; }
+@media (max-width: 360px) { .wjms .logo .l2 { font-size: 22px; } }
