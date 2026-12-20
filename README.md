@@ -9,7 +9,8 @@ The app opens on a **lobby** with two games: **Jerry Has Bills** (below) and **W
 
 - **Separate balances:** each game keeps its own balance and bet (the lobby shows both), and Mama tops up each one on its own.
 - **One install:** one home-screen icon, one offline copy of both games, one automatic update. Each game loads the first time you open it and is cached from then on.
-- **Direct links:** `#jerry` or `#sandy` on the address opens that game. The old `/sandy/` address redirects to `#sandy`.
+- **Under Construction:** Chef Oliver is locked while it's being built. Its tile carries an UNDER CONSTRUCTION ribbon, and opening it (tile or `#oliver` link) shows a construction sign asking for the dev password (`spice`, not case-sensitive). The right password unlocks it on that device; Not now goes back to the lobby. It keeps casual players out but isn't real security: the password ships with the app. Change it with `OLIVER_PASSWORD` in `src/lobby.ts`, or remove the gate when the game is ready.
+- **Direct links:** `#jerry`, `#sandy` or `#oliver` on the address opens that game. The old `/sandy/` address redirects to `#sandy`.
 - The lobby lives in `src/lobby.ts` and `src/lobby.css`; each game has `destroy()` so the lobby can switch games without reloading.
 
 > Free play only. Credits have no cash value and can't be bought or cashed out.
@@ -179,3 +180,28 @@ npm run sim:sandy        # 5M-spin Monte Carlo with bonus averages and buy price
 Demo mode: open the game with `?demo=jerry`, `?demo=sandy`, `?demo=both`, `?demo=love`, `?demo=tumble`, `?demo=coin` or `?demo=big` before the hash, e.g. `/?demo=both#sandy` (chain them with commas).
 
 Layout: `sandy/src/math/` (engine, lines, config), `sandy/src/art/sandy.ts` (Sandy, coins, bowls), `sandy/src/ui/grid.ts` (the cascading reel window), `sandy/src/game.ts` (game flow). It reuses Jerry's art, sounds, RNG and UI helpers from `src/`.
+
+# Chef Oliver 🌶️👨‍🍳 (under construction)
+
+A 5-reel, 3-row, **243 ways** slot starring Chef Oliver, a 5-year-old chef with big energy who cooks everything spicy. Code in `oliver/`. Locked behind the dev password `spice` (see the lobby above).
+
+- **Symbols:** Chef Oliver, Hot Sauce, Red Chili, Jalapeño (premium); Taco, Tomato, Onion, Garlic. The **Wild Spoon** (his wooden spoon) lands on reels 2–4.
+- **Spice Bonus:** 3, 4 or 5 spice pots anywhere (about 1 spin in 40). More pots, more free spins. The player then **picks the spice level**; all three pay the same on average (about 33x bet), with very different volatility:
+
+| Spice | Free spins (3/4/5 pots) | Wild spoons | Median bonus | 1 in 100 bonuses pays | Bonuses paying 100x+ |
+|---|---|---|---|---|---|
+| Mild 🌶️ | 12 / 18 / 24 | x1, lots of them | 29x | 99x+ | 1% |
+| Spicy 🌶️🌶️ | 8 / 12 / 16 | x2 or x3 | 18x | 222x+ | 7% |
+| Fire 🌶️🌶️🌶️ | 4 / 6 / 8 | x2 / x3 / x5 / x10 | 6x | 446x+ | 7% |
+
+  A wild's multiplier counts as that many ways, so wilds on different reels multiply together.
+- **Luck has arrived** (about 1 spin in 100): Oliver stirs the bubbling pot, peppers flying out, while the reels keep spinning; then the bonus pots land. Presentation only: it plays on 40% of the regular spins that start the bonus.
+- **Spice Master:** any bonus paying 100x or more. Oliver strikes his pose in his chef coat and hat: wooden spoon raised, one foot out with the toe pointed up like a dancer.
+- **Out of credits:** the kitchen is restocked with 1,000.
+- Separate balance (`cof-` storage keys), autoplay, 3-step speed, tap to slam-stop, paytable.
+
+### The math (10M simulated spins)
+
+RTP **96.3%** (±0.8%), hit rate 40%. Ways pays are **14.9%** of the return and the Spice Bonus 85.1%. Bonus 1 in 40.4. Max win 5,000x. Tune in `oliver/src/math/config.ts` (`PAY_SCALE` for the ways pays, `SCATTER_CHANCE` for the bonus rate, each spice level's `wild` weight for its average); `npx tsx oliver/scripts/tune.ts 32.9` re-finds the wild weights. Re-measure with `npm run sim:oliver`.
+
+**Demo mode:** `?demo=bonus`, `?demo=luck` (bonus with the pot-stirring), `?demo=master` (a bonus that reaches the Spice Master) or `?demo=big`, e.g. `/?demo=luck#oliver`.

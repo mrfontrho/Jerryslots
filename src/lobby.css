@@ -72,3 +72,43 @@
 @media (max-height: 640px) { .lobby { gap: 8px; } .game-tile { flex-basis: 160px; } .lobby-sub { display: none; } }
 
 @media (max-width: 360px) { .gt-text { padding-bottom: 30px; } }
+
+/* Chef Oliver: a hot kitchen tile, under construction behind a dev password. */
+.game-tile.cof-tile {
+  background: linear-gradient(160deg, #ffb347, #ff6a00 55%, #c4140a);
+  box-shadow: inset 0 0 0 3px #fff3b0, 0 8px 0 #7a1b12, 0 0 22px rgba(255, 120, 0, .35), 0 14px 24px rgba(0, 40, 90, .35);
+}
+.game-tile.cof-tile .gt-logo .l1 { letter-spacing: 6px; }
+.game-tile.cof-tile .gt-logo .l2 { color: #fff; text-shadow: 0 3px 0 #a81f17, 0 0 12px rgba(255, 210, 58, .9); }
+.game-tile .gt-ribbon {
+  position: absolute; top: -11px; right: 14px; padding: 4px 12px; border-radius: 6px; z-index: 2;
+  background: repeating-linear-gradient(-45deg, #ffc21a 0 10px, #1d1d1d 10px 20px); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 1px;
+  text-shadow: 0 0 3px #000, 0 0 3px #000; box-shadow: 0 3px 0 rgba(0, 0, 0, .25);
+}
+.lobby .construction { width: 200px; margin: 0 auto -4px; }
+.lobby .construction svg { width: 100%; height: auto; display: block; }
+.lobby .pw-form { margin-top: 6px; }
+.lobby .pw-input {
+  width: 100%; max-width: 260px; display: block; margin: 0 auto; padding: 10px 14px; border-radius: 14px;
+  border: 3px solid #cfe3f7; font: inherit; font-size: 20px; text-align: center; color: var(--card-ink); background: #fff;
+  -webkit-user-select: text; user-select: text;
+}
+.lobby .pw-input:focus { outline: none; border-color: #ffd23a; box-shadow: 0 0 0 3px rgba(255, 210, 58, .4); }
+.lobby .pw-error { color: #e8343f; font-weight: 700; margin: 8px 0 0; }
+.lobby .pw-form .btn-row { margin-top: 12px; }
+.lobby .card.shake { animation: pwShake .4s; }
+@keyframes pwShake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
+/* Three games: the tiles share the height. */
+.lobby-games { gap: 14px; }
+.game-tile { flex: 1 1 0; max-height: 200px; }
+@media (max-height: 760px) { .gt-info { margin-top: 4px; font-size: 12px; } .gt-bal { margin-top: 3px; } .game-tile { padding-top: 8px; padding-bottom: 8px; } }
+.game-tile.cof-tile .gt-text { padding-top: 8px; }
+@media (max-height: 700px) {
+  .lobby { gap: 8px; }
+  .lobby-top .logo .l2 { font-size: clamp(28px, 9vw, 40px); }
+  .gt-info { display: none; }
+  .gt-bal { margin-top: 4px; }
+  .gt-play { bottom: 8px; padding: 3px 12px; font-size: 14px; }
+  .gt-art { width: 28%; }
+  .gt-art.pair { width: 34%; }
+}

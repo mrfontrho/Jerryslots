@@ -1,0 +1,201 @@
+/* Chef Oliver: layered on top of Jerry Has Bills' stylesheet (same controls and cards), in a hot kitchen. */
+
+.kitchen { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(#ffb347, #ff7b39 55%, #c9422a); }
+.kitchen .k-tiles {
+  position: absolute; inset: 0 0 22% 0; opacity: .32;
+  background-image: linear-gradient(45deg, #fff 25%, transparent 25%, transparent 75%, #fff 75%), linear-gradient(45deg, #fff 25%, transparent 25%, transparent 75%, #fff 75%);
+  background-size: 56px 56px; background-position: 0 0, 28px 28px;
+}
+.kitchen .k-counter { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(#9a5a2c, #6f3d1b); box-shadow: 0 -8px 0 #c98a50, 0 -12px 18px rgba(0, 0, 0, .25); }
+
+.cof .logo .l1 { color: #fff; letter-spacing: 6px; text-shadow: 0 2px 0 #a81f17; }
+.cof .logo .l2 { color: #ffd23a; letter-spacing: 1px; text-shadow: 0 3px 0 #c4140a, 0 0 14px rgba(255, 120, 0, .9); }
+.cof .icon-btn { background: rgba(140, 30, 10, .55); border-color: rgba(255, 255, 255, .6); }
+.cof .winbar { text-shadow: 0 2px 4px rgba(120, 20, 0, .7); }
+.cof .winbar.win { color: #ffe680; text-shadow: 0 2px 0 #a81f17, 0 0 10px rgba(120, 20, 0, .5); }
+.cof .box .k, .cof .fb-item .k { color: #ffe9d0; }
+.cof .box, .cof .small-btns button { background: rgba(120, 30, 10, .6); border-color: rgba(255, 220, 180, .55); }
+.cof .bet-row button { background: rgba(255, 220, 180, .3); }
+.cof .spin-btn { --spin-edge: #8f1a12; background: radial-gradient(circle at 40% 35%, #ffb08a, #e8342a 55%, #a81f17); box-shadow: 0 6px 0 #6f120c, 0 10px 18px rgba(80, 10, 0, .45), inset 0 0 0 4px #ffd2b8; }
+.cof .spin-btn:active:not(:disabled) { box-shadow: 0 2px 0 #6f120c, inset 0 0 0 4px #ffd2b8; }
+.cof .spin-btn .paw svg { width: 100%; height: 100%; display: block; }
+.cof .spin-btn.busy .paw { animation: spinPaw .6s linear infinite; }
+.cof .spin-btn.stop { background: radial-gradient(circle at 40% 35%, #c7c7c7, #5a5a5a 55%, #2a2a2a); box-shadow: 0 6px 0 #111, inset 0 0 0 4px #ddd; }
+
+/* ---------- Oliver and his pot above the reels ---------- */
+.cof .stage { display: flex; align-items: flex-end; justify-content: space-between; padding: 0 10px 6px; min-height: 120px; }
+.cof .chef { position: relative; z-index: 2; height: min(150px, 100%); aspect-ratio: 240 / 320; filter: drop-shadow(0 6px 6px rgba(80, 10, 0, .35)); transform-origin: 50% 100%; animation: chefBounce 1.6s ease-in-out infinite; }
+.cof .chef svg { width: 100%; height: 100%; display: block; overflow: visible; }
+@keyframes chefBounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.02, .98); } }
+.cof .pot { position: relative; z-index: 2; height: min(96px, 80%); aspect-ratio: 200 / 170; margin-bottom: 4px; }
+.cof .pot svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.spice-pot .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker .35s ease-in-out infinite alternate; }
+.spice-pot .flame.f1, .spice-pot .flame.f3 { animation-duration: .27s; animation-delay: -.1s; }
+@keyframes flicker { from { transform: scale(1, .85); } to { transform: scale(.9, 1.12); } }
+.spice-pot .steam path { animation: steam 2.4s ease-in-out infinite; }
+.spice-pot .steam .st2 { animation-delay: -.8s; } .spice-pot .steam .st3 { animation-delay: -1.6s; }
+@keyframes steam { 0% { transform: translateY(14px); opacity: 0; } 30% { opacity: .8; } 100% { transform: translateY(-14px); opacity: 0; } }
+.spice-pot .bubbles circle { transform-box: fill-box; transform-origin: center; animation: bubble 1.1s ease-in-out infinite alternate; }
+.spice-pot .bubbles circle:nth-child(2n) { animation-delay: -.5s; }
+@keyframes bubble { from { transform: scale(.4); } to { transform: scale(1.2); } }
+.spice-pot .pot-spoon { transform-box: view-box; transform-origin: 100px 60px; animation: potStir 2.2s linear infinite; }
+@keyframes potStir { 0% { transform: translate(-24px, 0) rotate(-8deg); } 25% { transform: translate(0, 4px) rotate(0); } 50% { transform: translate(24px, 0) rotate(8deg); } 75% { transform: translate(0, -4px) rotate(0); } 100% { transform: translate(-24px, 0) rotate(-8deg); } }
+
+.cof .bubble { left: 34%; right: auto; top: 4px; bottom: auto; max-width: 46%; border-left: 5px solid #e8342a; }
+.cof .bubble::after { display: none; }
+
+/* poses */
+.oliver-full .spoon-arm { transform-box: view-box; transform-origin: 150px 146px; }
+.oliver-full .kick-leg { transform-box: view-box; transform-origin: 136px 214px; }
+.pose-cheer .cheer-l, .pose-cheer .cheer-r { transform-box: view-box; animation: cheerArm .35s ease-in-out infinite alternate; }
+.pose-cheer .cheer-l { transform-origin: 90px 146px; } .pose-cheer .cheer-r { transform-origin: 150px 146px; animation-direction: alternate-reverse; }
+@keyframes cheerArm { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+.pose-stir .stir-arm { transform-box: view-box; transform-origin: 150px 146px; animation: stirArm .55s ease-in-out infinite alternate; }
+@keyframes stirArm { from { transform: rotate(-14deg) translateX(-6px); } to { transform: rotate(10deg) translateX(8px); } }
+
+/* ---------- the reels ---------- */
+.cof .machine {
+  padding: 22px 8px 8px; border-radius: 22px;
+  background: linear-gradient(160deg, #dfe6ee, #a9b4c2 55%, #7d8897);
+  box-shadow: inset 0 0 0 3px #fff, 0 8px 0 #4a5568, 0 14px 24px rgba(80, 10, 0, .4);
+}
+.cof .trigger-hint { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 12px; border-radius: 16px; background: #fff; color: #7a1b12; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: 0 3px 0 rgba(120, 20, 0, .35); }
+.cof .trigger-hint b { color: #e8342a; }
+.o-reels { position: relative; display: flex; background: #fff7ea; border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 2px #e8d4b8; }
+.o-reel { position: relative; width: var(--cell); height: calc(var(--cell) * 3); overflow: hidden; border-right: 1px solid #ecd9bd; }
+.o-reel:last-child { border-right: 0; }
+.o-reel::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(80, 30, 0, .16), transparent 14%, transparent 86%, rgba(80, 30, 0, .16)); }
+.o-slot { position: absolute; left: 0; top: 0; width: var(--cell); height: var(--cell); will-change: transform; }
+.o-reel.blur .o-slot { filter: blur(1.5px); }
+.o-reel.teasing { box-shadow: inset 0 0 0 4px #ff6a00; animation: teaseHot .3s ease-in-out infinite alternate; }
+@keyframes teaseHot { from { background: #fff7ea; } to { background: #ffd9b0; } }
+.o-cell { position: relative; width: 100%; height: 100%; padding: 7%; }
+.o-cell > svg { width: 100%; height: 100%; display: block; }
+.o-cell .mult {
+  position: absolute; right: 4%; top: 4%; padding: 1px 6px; border-radius: 10px; background: #e8342a; color: #fff;
+  font-weight: 800; font-size: calc(var(--cell) * .2); box-shadow: 0 2px 0 #7a1b12, 0 0 0 2px #ffd23a; line-height: 1.2;
+}
+.o-reels.showing-wins .o-cell:not(.win) { opacity: .35; filter: saturate(.4); transition: opacity .2s; }
+.o-cell.win { animation: winPulse .6s ease-in-out infinite alternate; z-index: 3; }
+.o-cell.land { animation: potLand .55s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes potLand { 0% { transform: scale(1); } 40% { transform: scale(1.28) rotate(-6deg); filter: brightness(1.3) drop-shadow(0 0 10px #ff6a00); } 100% { transform: scale(1); } }
+.o-fx { position: absolute; inset: 0; pointer-events: none; }
+.inline-sym { width: 26px; height: 26px; vertical-align: -8px; }
+
+.cof .float-pay {
+  position: absolute; z-index: 50; transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap;
+  font-weight: 800; font-size: 22px; color: #ffd23a; -webkit-text-stroke: 1.5px #a81f17; paint-order: stroke fill;
+  text-shadow: 0 3px 0 #a81f17; animation: payFloat2 1.35s ease-out forwards;
+}
+@keyframes payFloat2 { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -160%) scale(1); } }
+
+/* ---------- the bonus ---------- */
+.cof[data-mode='bonus'] .stage { min-height: 70px; padding-bottom: 4px; }
+.cof[data-mode='bonus'] .pot, .cof[data-mode='bonus'] .install-chip, .cof[data-mode='bonus'] .trigger-hint { display: none; }
+.cof[data-mode='bonus'] .chef { height: min(70px, 100%); }
+.cof[data-mode='bonus'] .feature-bar { display: flex; position: absolute; left: 64px; right: 4px; top: auto; bottom: 6px; background: rgba(120, 20, 0, .62); border-color: rgba(255, 255, 255, .45); }
+.cof[data-mode='bonus'] .bubble { top: -8px; left: 22%; }
+.cof .fb-item .v { font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.cof .fb-item .peppers i { width: 14px; }
+.cof[data-tier='mild'] { background: radial-gradient(110% 70% at 50% 25%, rgba(180, 230, 90, .45), transparent 70%); }
+.cof[data-tier='spicy'] { background: radial-gradient(110% 70% at 50% 25%, rgba(255, 150, 40, .55), transparent 70%); }
+.cof[data-tier='fire'] { background: radial-gradient(110% 70% at 50% 25%, rgba(255, 40, 20, .55), transparent 70%); }
+.cof[data-tier='mild'] .machine { background: linear-gradient(160deg, #d9f99d, #84cc16 60%, #4d7c0f); box-shadow: inset 0 0 0 3px #fff, 0 8px 0 #365314, 0 14px 24px rgba(80, 10, 0, .4); }
+.cof[data-tier='spicy'] .machine { background: linear-gradient(160deg, #ffc46b, #f08a24 60%, #b85a10); box-shadow: inset 0 0 0 3px #fff3b0, 0 8px 0 #7a3a08, 0 14px 24px rgba(80, 10, 0, .4); }
+.cof[data-tier='fire'] .machine { background: linear-gradient(160deg, #ff8a6b, #e8342a 60%, #8f1a12); box-shadow: inset 0 0 0 3px #ffd23a, 0 8px 0 #5c0a06, 0 0 26px 6px rgba(255, 90, 0, .6), 0 14px 24px rgba(80, 10, 0, .4); animation: fireGlow 1s ease-in-out infinite alternate; }
+@keyframes fireGlow { to { box-shadow: inset 0 0 0 3px #fff3b0, 0 8px 0 #5c0a06, 0 0 40px 12px rgba(255, 140, 0, .8), 0 14px 24px rgba(80, 10, 0, .4); } }
+
+.peppers { display: inline-flex; gap: 1px; vertical-align: middle; }
+.peppers i { display: block; width: 22px; opacity: .22; filter: grayscale(1); }
+.peppers i.on { opacity: 1; filter: none; }
+.peppers svg { width: 100%; height: auto; display: block; }
+
+/* The spice picker */
+.cof .card .art { width: 110px; height: 110px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 40%, #ffe9c2, #ffb36b); border: 4px solid #ff8a3d; }
+.spice-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 4px; }
+.spice-option {
+  display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: 'pep name spins' 'pep mult mult' 'pep blurb blurb';
+  align-items: center; column-gap: 12px; row-gap: 1px; text-align: left; padding: 10px 14px; border-radius: 16px; color: #fff;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .25); transition: transform .1s;
+}
+.spice-option:active { transform: translateY(3px); }
+.spice-option .peppers { grid-area: pep; flex-direction: column; gap: 0; }
+.spice-option .peppers i { width: 24px; opacity: .3; filter: grayscale(1) brightness(2); }
+.spice-option .peppers i.on { opacity: 1; filter: drop-shadow(0 0 3px #fff); }
+.spice-option b { grid-area: name; font-size: 22px; letter-spacing: 1px; text-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
+.spice-option em { grid-area: spins; font-style: normal; font-weight: 800; font-size: 16px; background: rgba(255, 255, 255, .92); color: #7a1b12; border-radius: 12px; padding: 2px 10px; }
+.spice-option span { grid-area: mult; font-size: 14px; font-weight: 700; }
+.spice-option small { grid-area: blurb; font-size: 12px; opacity: .9; }
+.spice-option.mild { background: linear-gradient(160deg, #a3e635, #65a30d); }
+.spice-option.spicy { background: linear-gradient(160deg, #fdba74, #f97316 55%, #c2410c); }
+.spice-option.fire { background: linear-gradient(160deg, #ff8a6b, #e8342a 55%, #991b1b); box-shadow: 0 4px 0 rgba(0, 0, 0, .25), 0 0 16px rgba(255, 80, 0, .6); }
+.spice-table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 13px; }
+.spice-table th, .spice-table td { padding: 5px 4px; border-bottom: 1px solid rgba(0, 0, 0, .1); text-align: left; }
+.spice-table .peppers i { width: 14px; }
+
+/* The bonus title */
+.cof .banner.bonus-banner { z-index: 70; background: none; border: 0; padding: 0; white-space: normal; width: 96%; line-height: .95; font-size: clamp(42px, 13vw, 70px); font-weight: 900; }
+.cof .banner.bonus-banner span { display: block; color: #ffd23a; -webkit-text-stroke: 3px #a81f17; paint-order: stroke fill; text-shadow: 0 6px 0 #a81f17, 0 0 26px rgba(255, 100, 0, .95); }
+.cof .banner.bonus-banner span:nth-child(2) { color: #fff; }
+.cof .banner.bonus-banner small { margin-top: 10px; font-size: .32em; font-weight: 700; -webkit-text-stroke: 0; color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, .6); }
+
+.pepper-rain { position: absolute; top: -50px; z-index: 56; pointer-events: none; animation: pepperFall linear forwards; }
+.pepper-rain svg { width: 100%; height: auto; display: block; }
+@keyframes pepperFall { to { transform: translateY(110dvh) rotate(var(--spin, 360deg)); } }
+
+/* ---------- Luck has arrived: Oliver stirs the pot ---------- */
+.stir-show { position: absolute; inset: 0; z-index: 46; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transition: opacity .3s; }
+.stir-show.go { opacity: 1; }
+.stir-show.out { opacity: 0; transition: opacity .4s; }
+.stir-show .ss-glow { position: absolute; inset: 0; background: radial-gradient(70% 50% at 50% 55%, rgba(255, 170, 40, .55), rgba(90, 10, 0, .78)); }
+.stir-show .ss-title { position: relative; text-align: center; line-height: .95; font-size: clamp(34px, 11vw, 54px); font-weight: 900; transform: scale(.3); transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+.stir-show.go .ss-title { transform: scale(1); }
+.stir-show .ss-title span { display: block; color: #ffd23a; -webkit-text-stroke: 3px #a81f17; paint-order: stroke fill; text-shadow: 0 5px 0 #a81f17, 0 0 22px rgba(255, 120, 0, .9); }
+.stir-show .ss-title span + span { color: #fff; }
+.stir-show .ss-scene { position: relative; width: min(330px, 84%); aspect-ratio: 1 / 1.05; margin-top: 6px; transform: translateY(40px); opacity: 0; transition: transform .5s .15s cubic-bezier(.3, 1.4, .5, 1), opacity .3s .15s; }
+.stir-show.go .ss-scene { transform: none; opacity: 1; }
+.stir-show .ss-chef { position: absolute; left: 50%; top: -6%; width: 56%; transform: translateX(-66%); }
+.stir-show .ss-chef svg { width: 100%; height: auto; display: block; overflow: visible; }
+.stir-show .ss-pot { position: absolute; left: 50%; bottom: 0; width: 70%; transform: translateX(-50%); }
+.stir-show .ss-pot svg { width: 100%; height: auto; display: block; overflow: visible; }
+.stir-show.sizzle .ss-pot { animation: potShake .08s linear infinite; }
+.stir-show.sizzle .ss-glow { background: radial-gradient(80% 60% at 50% 55%, rgba(255, 230, 120, .8), rgba(150, 20, 0, .8)); }
+@keyframes potShake { 0%, 100% { transform: translateX(-50%) rotate(0); } 25% { transform: translateX(calc(-50% - 3px)) rotate(-1.5deg); } 75% { transform: translateX(calc(-50% + 3px)) rotate(1.5deg); } }
+.stir-show .ss-sub { position: relative; margin-top: 8px; padding: 6px 14px; border-radius: 14px; background: #fff; color: #a81f17; font-weight: 800; font-size: 16px; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); }
+.pot-pop { position: absolute; left: 50%; top: 28%; width: 30px; pointer-events: none; animation: potPop 1.05s cubic-bezier(.2, .7, .4, 1) forwards; }
+.pot-pop svg { width: 100%; height: auto; display: block; }
+@keyframes potPop { 0% { transform: translate(-50%, 0) scale(.4); opacity: 0; } 15% { opacity: 1; } 55% { transform: translate(calc(-50% + var(--dx) * .7), -150px) rotate(calc(var(--r) * .6)) scale(1.1); } 100% { transform: translate(calc(-50% + var(--dx)), -60px) rotate(var(--r)) scale(1); opacity: 0; } }
+
+/* ---------- The Spice Master: 100x or more ---------- */
+.spice-master { position: absolute; inset: 0; z-index: 66; overflow: hidden; pointer-events: none; background: radial-gradient(90% 70% at 50% 60%, #ffcf5a, #ff6a00 45%, #8f1a12 85%); opacity: 0; transition: opacity .35s; }
+.spice-master.go { opacity: 1; }
+.spice-master.out { opacity: 0; transition: opacity .45s; }
+.spice-master .sm-rays { position: absolute; left: 50%; top: 62%; width: 220vmax; height: 220vmax; transform: translate(-50%, -50%); background: repeating-conic-gradient(rgba(255, 255, 255, .22) 0 10deg, transparent 10deg 20deg); animation: smRays 12s linear infinite; }
+@keyframes smRays { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.spice-master .sm-fire { position: absolute; left: -5%; right: -5%; bottom: -2%; height: 26%; }
+.spice-master .sm-fire svg { width: 100%; height: 100%; display: block; }
+.spice-master .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker .3s ease-in-out infinite alternate; }
+.spice-master .flame.f1, .spice-master .flame.f3 { animation-duration: .22s; }
+.spice-master .sm-title { position: absolute; left: 0; right: 0; top: 7%; text-align: center; line-height: .9; font-weight: 900; transform: scale(.2) rotate(-8deg); transition: transform .55s cubic-bezier(.3, 1.6, .5, 1); }
+.spice-master.go .sm-title { transform: scale(1) rotate(-3deg); }
+.spice-master .sm-title span { display: block; }
+.spice-master .sm-1 { font-size: clamp(40px, 13vw, 66px); color: #fff; -webkit-text-stroke: 3px #a81f17; paint-order: stroke fill; text-shadow: 0 6px 0 #a81f17; }
+.spice-master .sm-2 { font-size: clamp(44px, 13.5vw, 80px); color: #ffd23a; -webkit-text-stroke: 4px #7a1b12; paint-order: stroke fill; text-shadow: 0 7px 0 #7a1b12, 0 0 30px #fff3b0; }
+.spice-master .sm-x { margin-top: 12px; font-size: clamp(20px, 6vw, 28px); color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, .6); }
+.spice-master .sm-chef { position: absolute; left: 50%; bottom: 8%; width: min(64vw, 300px); transform: translate(-160%, 0) rotate(-20deg); transition: transform .7s cubic-bezier(.3, 1.3, .5, 1); filter: drop-shadow(0 10px 10px rgba(80, 10, 0, .5)); }
+.spice-master .sm-chef svg { width: 100%; height: auto; display: block; overflow: visible; }
+.spice-master.go .sm-chef { transform: translate(-50%, 0); }
+/* The pose: everything snaps into place with a little bounce, the kick foot flicks and the spoon flashes. */
+.spice-master .kick-leg { transform: rotate(26deg); transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); }
+.spice-master .spoon-arm { transform: rotate(60deg); transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); }
+.spice-master.pose .kick-leg, .spice-master.pose .spoon-arm { transform: none; }
+.spice-master.pose .sm-chef { animation: smPose .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes smPose { 0% { scale: 1; } 40% { scale: 1.12 .92; } 100% { scale: 1; } }
+.spice-master .sm-spark { position: absolute; left: 62%; bottom: 62%; width: 120px; height: 120px; transform: translate(-50%, 50%) scale(0); background: radial-gradient(circle, #fff 0 12%, rgba(255, 240, 160, .9) 20%, transparent 62%); border-radius: 50%; }
+.spice-master.pose .sm-spark { animation: smSpark .9s .1s ease-out both; }
+@keyframes smSpark { 0% { transform: translate(-50%, 50%) scale(0); } 40% { transform: translate(-50%, 50%) scale(1.6); opacity: 1; } 100% { transform: translate(-50%, 50%) scale(2.2); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cof .chef, .spice-pot .flame, .spice-pot .steam path, .spice-master .sm-rays, .spice-master .flame { animation: none; }
+}
+@media (max-height: 640px) { .cof .stage { min-height: 96px; } }

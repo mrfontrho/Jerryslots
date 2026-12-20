@@ -31,6 +31,8 @@ jobs:
         run: npm run sim:quick
       - name: Quick RTP check, When Jerry Met Sandy (1M spins)
         run: npm run sim:sandy:quick
+      - name: Quick RTP check, Chef Oliver (1M spins)
+        run: npm run sim:oliver:quick
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

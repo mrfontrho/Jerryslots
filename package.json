@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Jerry's Slots: a free-play app with two slots starring Jerry the dog, Jerry Has Bills and When Jerry Met Sandy.",
+  "description": "Jerry's Slots: a free-play app with Jerry Has Bills, When Jerry Met Sandy and Chef Oliver (under construction).",
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
@@ -13,7 +13,9 @@
     "sim": "tsx scripts/simulate.ts",
     "sim:quick": "tsx scripts/simulate.ts 1000000 20261128 10000",
     "sim:sandy": "tsx sandy/scripts/simulate.ts",
-    "sim:sandy:quick": "tsx sandy/scripts/simulate.ts 1000000 20261202 20000"
+    "sim:sandy:quick": "tsx sandy/scripts/simulate.ts 1000000 20261202 20000",
+    "sim:oliver": "tsx oliver/scripts/simulate.ts",
+    "sim:oliver:quick": "tsx oliver/scripts/simulate.ts 1000000 20261220 20000"
   },
   "devDependencies": {
     "@types/node": "^22.15.3",

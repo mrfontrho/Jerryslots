@@ -11,5 +11,5 @@
     "isolatedModules": true,
     "types": ["node"]
   },
-  "include": ["src", "scripts", "sandy/src", "sandy/scripts"]
+  "include": ["src", "scripts", "sandy/src", "sandy/scripts", "oliver/src", "oliver/scripts"]
 }
