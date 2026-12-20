@@ -144,6 +144,15 @@ export function playRound(rng: Rng, chooseTier?: (scatters: number) => Tier): Ro
   return settle(round);
 }
 
+/** A bought bonus: a real spin that lands 3+ pots (searched for, so the odds are the game's own). */
+export function playBuyRound(rng: Rng): RoundResult {
+  for (let i = 0; i < 5_000_000; i++) {
+    const r = playRound(rng);
+    if (r.scatters >= 3) return r;
+  }
+  throw new Error('no bonus found');
+}
+
 /** Add the bonus once its spice level is chosen. */
 export function finishRound(round: RoundResult, tier: Tier, rng: Rng): RoundResult {
   round.bonus = playBonus(tier, round.scatters, rng);

@@ -197,6 +197,7 @@ A 5-reel, 3-row, **243 ways** slot starring Chef Oliver, a 5-year-old chef with 
   A wild's multiplier counts as that many ways, so wilds on different reels multiply together.
 - **Luck has arrived** (about 1 spin in 100): Oliver stirs the bubbling pot, peppers flying out, while the reels keep spinning; then the bonus pots land. Presentation only: it plays on 40% of the regular spins that start the bonus.
 - **Spice Master:** any bonus paying 100x or more. Oliver strikes his pose in his chef coat and hat: wooden spoon raised, one foot out with the toe pointed up like a dancer.
+- **Buy the bonus:** BUY starts the Spice Bonus for 34.5x the bet: one real spin that lands 3+ pots, then the player picks the spice level. Priced to return about 96%. Bought bonuses never play the pot-stirring.
 - **Out of credits:** the kitchen is restocked with 1,000.
 - Separate balance (`cof-` storage keys), autoplay, 3-step speed, tap to slam-stop, paytable.
 

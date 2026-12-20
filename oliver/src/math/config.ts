@@ -86,6 +86,12 @@ export const LUCK_SHARE = 0.4;
 /** The Spice Master celebration plays for any bonus paying this much or more (x bet). */
 export const SPICE_MASTER_AT = 100;
 
+/**
+ * Buy the Spice Bonus (multiple of bet): the average payout of a spin that starts the bonus
+ * (about 33.1x, any spice level) / 0.96, so a buy returns about the same as regular play.
+ */
+export const BUY_PRICE = 34.5;
+
 export const BET_STEPS = [0.2, 0.4, 1, 2, 5, 10];
 export const STARTING_BALANCE = 1000;
 

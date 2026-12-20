@@ -2,8 +2,8 @@ import { sound } from '../../src/audio';
 import { cryptoRng } from '../../src/math/rng';
 import { countUp, cents, el, fmt, load, save, sleep, speed, wait } from '../../src/ui/dom';
 import { OLIVER_DEFS, flames, oliverFull, oliverHead, pepperIcon, spicePot, symbolArt } from './art/oliver';
-import { BET_STEPS, LIMITS, LUCK_SHARE, PAYTABLE, SPICE, SPICE_MASTER_AT, STARTING_BALANCE, TIERS, Tier } from './math/config';
-import { BonusResult, RoundResult, SpinOutcome, finishRound, freeSpins, playRound } from './math/engine';
+import { BET_STEPS, BUY_PRICE, LIMITS, LUCK_SHARE, PAYTABLE, SPICE, SPICE_MASTER_AT, STARTING_BALANCE, TIERS, Tier } from './math/config';
+import { BonusResult, RoundResult, SpinOutcome, finishRound, freeSpins, playBuyRound, playRound } from './math/engine';
 import { PAYING, REELS, ROWS, S, SYMBOL_NAMES } from './math/symbols';
 import { Reels } from './ui/reels';
 
@@ -127,7 +127,7 @@ export class Game {
       <footer class="controls">
         <div class="left-col">
           <div class="box"><div class="k">Balance</div><div class="v" data-el="balance"></div></div>
-          <div class="small-btns"><button data-act="auto">AUTO</button></div>
+          <div class="small-btns"><button data-act="auto">AUTO</button><button data-act="buy" class="buy">BUY</button></div>
         </div>
         <button class="spin-btn" data-act="spin" aria-label="Spin"><span class="paw">${pepperIcon('#fff')}</span></button>
         <div class="right-col">
@@ -189,6 +189,7 @@ export class Game {
           if (this.bonusAuto && this.bonusWaiter) { const go = this.bonusWaiter; this.bonusWaiter = null; go(); }
         } else if (!this.busy) void this.openAutoplay();
         break;
+      case 'buy': if (!this.busy && this.autoLeft === 0) void this.openBuy(); break;
       case 'info': if (!this.busy) this.openPaytable(); break;
       case 'sound': sound.setMuted(!sound.muted); this.renderSoundBtn(); break;
       case 'install': void this.onInstall?.(); break;
@@ -217,6 +218,7 @@ export class Game {
     this.$.auto.textContent = this.inBonus ? (this.bonusAuto ? 'AUTO ON' : 'AUTO') : this.autoLeft > 0 ? `${this.autoLeft} LEFT` : 'AUTO';
     this.$.auto.classList.toggle('on', this.inBonus ? this.bonusAuto : this.autoLeft > 0);
     this.$.auto.disabled = this.busy && this.autoLeft === 0 && !this.inBonus;
+    (this.root.querySelector('[data-act=buy]') as HTMLButtonElement).disabled = this.busy || this.autoLeft > 0;
     this.$.spin.classList.toggle('stop', this.autoLeft > 0);
     this.$.spin.classList.toggle('busy', this.busy && !this.bonusWaiter);
     this.$.spin.classList.toggle('ready', !!this.bonusWaiter);
@@ -328,27 +330,29 @@ export class Game {
     return playRound(rng);
   }
 
-  private async spin() {
+  private async spin(buy = false) {
     const bet = this.bet;
-    if (this.balance + 1e-9 < bet) {
+    const cost = buy ? cents(BUY_PRICE * bet) : bet;
+    if (this.balance + 1e-9 < cost) {
       this.autoLeft = 0;
       if (this.busy) return;
       await this.slowly(() => this.restock());
-      if (this.balance + 1e-9 < bet) { this.updateHud(); return; }
+      if (this.balance + 1e-9 < cost) { this.updateHud(); return; }
     }
     this.busy = true;
     speed.hurry = false;
-    this.balance = cents(this.balance - bet);
+    this.balance = cents(this.balance - cost);
     this.spins++;
     this.updateHud();
     this.reels.clearWins();
-    this.setWinbar('Stirring the pot…');
+    this.setWinbar(buy ? 'Bought: Spice Bonus!' : 'Stirring the pot…');
     sound.spinStart();
 
-    const result = this.nextRound();
+    const result = buy ? playBuyRound(rng) : this.nextRound();
     const bonusComing = result.scatters >= 3;
-    // Luck has arrived: Oliver stirs the pot while the reels spin, then the bonus symbols land.
-    const luck = bonusComing && (this.forceLuck || Math.random() < LUCK_SHARE);
+    // Luck has arrived: Oliver stirs the pot while the reels spin, then the bonus symbols land
+    // (regular spins only, never a bought bonus).
+    const luck = bonusComing && !buy && (this.forceLuck || Math.random() < LUCK_SHARE);
     this.forceLuck = false;
     let release: () => void = () => {};
     const hold = luck ? new Promise<void>((res) => { release = res; }) : undefined;
@@ -669,6 +673,22 @@ export class Game {
     if (n > 0) { this.autoLeft = n - 1; void this.spin(); }
   }
 
+  private async openBuy() {
+    const cost = cents(BUY_PRICE * this.bet);
+    const ok = this.balance + 1e-9 >= cost;
+    const choice = await this.modal(`
+      <h2>BUY THE SPICE BONUS</h2>
+      <p class="fineprint">Skip the wait. You get one real spin that lands 3 or more spice pots, then you pick your spice level. The price is set so a buy returns about 96%, the same as the game.</p>
+      <div class="buy-list">
+        <button class="buy-option" data-close="bonus">
+          <div class="bo-art">${symbolArt(S.BONUS)}</div>
+          <div class="bo-text"><b>Spice Bonus</b><span>Mild, Spicy or Fire: your pick · ${BUY_PRICE}x bet</span><em>${fmt(cost)}</em>${ok ? '' : '<small>The kitchen will be restocked first!</small>'}</div>
+        </button>
+      </div>
+      <button class="btn alt" data-close="0">Cancel</button>`);
+    if (choice === 'bonus') void this.spin(true);
+  }
+
   /** Out of credits: the kitchen gets restocked with 1,000. */
   private async restock() {
     this.busy = true;
@@ -713,6 +733,8 @@ export class Game {
         <table class="spice-table"><tr><th>Spice</th><th>Free spins (3/4/5 pots)</th><th>Wild spoons</th></tr>${TIERS.map(tierRow).join('')}</table>
         <ul><li>Free spins use special reels with more peppers, more Olivers and more wild spoons. A wild spoon’s multiplier counts as that many ways, and wilds on different reels multiply together.</li>
         <li>Any bonus paying ${SPICE_MASTER_AT}x or more makes Oliver the <b>Spice Master</b>!</li></ul>
+        <h3>Buy the bonus</h3>
+        <ul><li>Tap BUY to start the Spice Bonus for <b>${fmt(cents(BUY_PRICE * bet))}</b> (${BUY_PRICE}x your bet): one real spin that lands 3 or more pots, then you pick the spice level. Priced to return about 96%, the same as regular play.</li></ul>
         <h3>Luck has arrived</h3>
         <ul><li>Sometimes Chef Oliver stirs the pot while the reels spin. When he does, the Spice Bonus is on its way (about 1 spin in 100).</li></ul>
         <h3>Out of credits?</h3>

@@ -3,8 +3,8 @@
  * Run: npm run sim:oliver                 (5,000,000 spins, spice level picked at random)
  *      npm run sim:oliver -- 1000000 SEED BONUS_N
  */
-import { LIMITS, SPICE, TIERS, Tier } from '../src/math/config';
-import { playBonus, playRound } from '../src/math/engine';
+import { BUY_PRICE, LIMITS, SPICE, TIERS, Tier } from '../src/math/config';
+import { finishRound, playBonus, playBuyRound, playRound } from '../src/math/engine';
 import { seededRng } from '../../src/math/rng';
 
 const N = Number(process.argv[2] ?? 5_000_000);
@@ -51,4 +51,13 @@ for (const t of TIERS) {
   const avg = s / BONUS_N;
   const q = (p: number) => pays[Math.floor(p * (pays.length - 1))].toFixed(1);
   console.log(`${SPICE[t].name.padEnd(6)} avg ${avg.toFixed(2)}x  sd ${Math.sqrt(s2 / BONUS_N - avg * avg).toFixed(1)}  median ${q(0.5)}  p10 ${q(0.1)}  p90 ${q(0.9)}  p99 ${q(0.99)}  100x+ ${(100 * hundred / BONUS_N).toFixed(2)}%  capped 1 in ${cap ? (BONUS_N / cap).toFixed(0) : '-'}`);
+}
+
+// Bonus buy: a real triggering spin plus the bonus, at the buy price.
+{
+  const r2 = seededRng(SEED + 2);
+  const n = Math.max(20000, Math.floor(BONUS_N / 2));
+  let s = 0;
+  for (let i = 0; i < n; i++) s += finishRound(playBuyRound(r2), TIERS[Math.floor(r2() * 3)], r2).total;
+  console.log(`buy: pays ${(s / n).toFixed(2)}x on average for ${BUY_PRICE}x = ${(100 * s / n / BUY_PRICE).toFixed(1)}% return`);
 }
