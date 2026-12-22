@@ -1,6 +1,8 @@
 import { BREEDS, DEFS, dogRunning, jerryRunning, pawIcon } from './art/art';
 import { SHARE_QR_SVG, SHARE_URL } from './art/qr';
-import { PARK_SCENE } from './art/park';
+import { COIN_PILE, DOGHOUSE_ROOF, MAILBOX, PAID_SCENE, PARK_SCENE } from './art/park';
+import { jerryOptD } from './art/pixar';
+import { showcase } from './ui/showcase';
 import {
   Mood, jerryHead34, jerryPeekPx, jerrySitting, jerryTallPx, mamaFace3D, mamaTallPx, mamaTilePx, ooh3D, pawPrintsOverlay, wildBadge,
 } from './art/pixar';
@@ -154,14 +156,14 @@ export class Game {
 
   private build() {
     this.root.innerHTML = `${DEFS}<div class="park">${PARK_SCENE}</div>
-    <div class="game" data-mode="base">
+    <div class="game jhb" data-mode="base">
       <header class="top">
         <div class="hdr-left"><button class="icon-btn home-btn" data-act="home" aria-label="Home: choose a game">${HOME_ICON}</button><button class="icon-btn" data-act="info" aria-label="Paytable and rules">i</button></div>
-        <h1 class="logo"><span class="l1">JERRY</span><span class="l2">HAS <span class="bill">BILLS</span></span></h1>
+        <h1 class="logo"><span class="l1">Jerry has</span><span class="l2">BILLS</span></h1>
         <button class="icon-btn" data-act="sound" aria-label="Sound on or off"></button>
       </header>
       <div class="jackpots" aria-label="Jackpots">
-        ${JACKPOTS.tiers.map((t, i) => `<div class="jp jp${i}"><span>${t.name}</span><b data-jp="${i}">0.00</b></div>`).join('')}
+        ${JACKPOTS.tiers.map((t, i) => `<div class="jp jp${i}"><span>${t.name[0] + t.name.slice(1).toLowerCase()}</span><b data-jp="${i}">0.00</b></div>`).join('')}
       </div>
       <section class="stage">
         <div class="feature-bar"></div>
@@ -177,6 +179,8 @@ export class Game {
         </div>
       </section>
       <section class="machine">
+        <div class="mailbox" aria-hidden="true">${MAILBOX}</div>
+        <div class="roof" aria-hidden="true">${DOGHOUSE_ROOF}</div>
         <div class="trigger-hint" aria-live="polite">
           <div class="th-slide on"><span class="th-num">3</span><span class="th-sym">${cachedArt(S.PAW)}</span><span>= <b>Doggy Park Bonus</b></span></div>
           <div class="th-slide"><span class="th-sym">${cachedArt(S.JBONUS)}</span><span>+</span><span class="th-sym">${cachedArt(S.MBONUS)}</span><span>= <b>Heart Link Bonus</b></span></div>
@@ -191,14 +195,14 @@ export class Game {
       <footer class="controls">
         <div class="left-col">
           <div class="box"><div class="k">Balance</div><div class="v" data-el="balance"></div></div>
-          <div class="small-btns"><button data-act="auto">AUTO</button><button data-act="buy" class="buy">BUY</button></div>
+          <div class="small-btns"><button data-act="auto">Auto</button><button data-act="buy" class="buy">Buy</button></div>
         </div>
         <button class="spin-btn" data-act="spin" aria-label="Spin"><span class="paw">${pawIcon('#fff')}</span></button>
         <div class="right-col">
           <div class="box"><div class="k">Bet</div>
             <div class="bet-row"><button data-act="bet-" aria-label="Lower bet">−</button><span class="v" data-el="bet"></span><button data-act="bet+" aria-label="Raise bet">+</button></div>
           </div>
-          <div class="small-btns"><button data-act="speed" aria-label="Spin speed">SPEED</button></div>
+          <div class="small-btns"><button data-act="speed" aria-label="Spin speed">Speed</button></div>
         </div>
       </footer>
       <div class="runner">${jerryRunning()}</div>
@@ -277,7 +281,7 @@ export class Game {
   /** SPEED with one, two or three arrows. */
   private renderSpeedBtn() {
     const b = this.$.speedBtn;
-    b.innerHTML = `SPEED <span class="arrows">${'<i class="lit">▶</i>'.repeat(speed.chosen)}${'<i>▶</i>'.repeat(3 - speed.chosen)}</span>`;
+    b.innerHTML = `Speed <span class="arrows">${'<i class="lit">▶</i>'.repeat(speed.chosen)}${'<i>▶</i>'.repeat(3 - speed.chosen)}</span>`;
     b.classList.toggle('on', speed.chosen > 1);
     b.setAttribute('aria-label', `Spin speed ${speed.chosen} of 3`);
   }
@@ -293,7 +297,7 @@ export class Game {
     this.$.bet.textContent = fmt(this.bet);
     this.$.betDown.disabled = this.busy || this.betIndex === 0;
     this.$.betUp.disabled = this.busy || this.betIndex === BET_STEPS.length - 1;
-    this.$.auto.textContent = this.inBonus ? (this.bonusAuto ? 'AUTO ON' : 'AUTO') : this.autoLeft > 0 ? `${this.autoLeft} LEFT` : 'AUTO';
+    this.$.auto.textContent = this.inBonus ? (this.bonusAuto ? 'Auto on' : 'Auto') : this.autoLeft > 0 ? `${this.autoLeft} left` : 'Auto';
     this.$.auto.classList.toggle('on', this.inBonus ? this.bonusAuto : this.autoLeft > 0);
     (this.root.querySelector('[data-act=buy]') as HTMLButtonElement).disabled = this.busy || this.autoLeft > 0;
     (this.root.querySelector('[data-act=auto]') as HTMLButtonElement).disabled = this.busy && this.autoLeft === 0 && !this.inBonus;
@@ -321,7 +325,7 @@ export class Game {
     const fixed = h('.top') + h('.jackpots') + h('.winbar') + h('.controls');
     // Space above the reels: Jerry in the base game; counters in the Walk; counters + portraits in Heart Link.
     const mode = game.dataset.mode;
-    const stageMin = mode === 'heart' ? 130 : mode === 'walk' ? 54 : 64;
+    const stageMin = mode === 'heart' ? 130 : mode === 'walk' ? 54 : game.clientHeight < 620 ? 72 : 84;
     const machineExtra = 16 + 10; // frame padding + its drop shadow
     const gaps = gap * 5;
     const byHeight = (game.clientHeight - pad - fixed - stageMin - machineExtra - gaps) / 4;
@@ -962,16 +966,10 @@ export class Game {
   }
 
   private async bigWin(mult: number, amount: number) {
-    const title = mult >= 100 ? 'PAWSOME WIN!' : mult >= 40 ? 'HUGE WIN!' : 'BIG WIN!';
+    const [top, main] = mult >= 100 ? ['ALL BILLS', 'PAID!'] : [mult >= 40 ? 'HUGE' : 'BIG', 'WIN!'];
     this.confetti(40);
     sound.win('big');
-    void this.runAcross(1400, [], true);
-    await this.modal(`
-      <div class="art">${svgWrap(jerryFace('happy'))}</div>
-      <h2>${title}</h2>
-      <div class="bigwin" data-c>0.00</div>
-      <p>Jerry’s bills are paid for the month!</p>
-      <button class="btn" data-close>Woof!</button>`,
+    await this.modal(showcase({ theme: 'jerry', scene: PAID_SCENE, top, main, hero: jerryOptD(), front: COIN_PILE, mult, button: 'Woof!' }),
       async (card) => { await countUp(card.querySelector('[data-c]') as HTMLElement, 0, amount, 1800, fmt, () => sound.tick()); },
       this.autoLeft > 0 ? 3000 : 0);
   }

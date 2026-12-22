@@ -158,19 +158,11 @@ export function sandyFlop(): string {
     <text x="100" y="42" text-anchor="middle" font-size="22" font-weight="900" fill="#7a2a00" letter-spacing="3" font-family="var(--font-display, Fredoka), sans-serif">WILD</text></g>`, '0 0 200 200', 'sandy-flop');
 }
 
-/** The Sandy reel symbol: her head on a soft rose medallion. */
-export function sandySymbol(): string {
-  return svg(`
-    <circle cx="100" cy="98" r="88" fill="url(#sdRose)" opacity=".55"/>
-    <g transform="translate(10 6) scale(.9)">${sandyHead('happy')}</g>`);
-}
+/** Sandy's reel symbol: a close-up of her face (the grid sets it in a gold frame). */
+export const sandySymbol = () => svg(`<g transform="translate(2 10) scale(.98)">${sandyHead('happy')}</g>`);
 
-/** The Jerry reel symbol: his head on a gold medallion (matches Sandy's). */
-export function jerrySymbol(): string {
-  return svg(`
-    <circle cx="100" cy="98" r="88" fill="url(#pxGold)" opacity=".5"/>
-    <g transform="translate(-6 4) scale(.92)">${jerryHead34('joy')}</g>`);
-}
+/** Jerry's reel symbol, to match. */
+export const jerrySymbol = () => svg(`<g transform="translate(-16 6) scale(1)">${jerryHead34('joy')}</g>`);
 
 /* ------------------------------------------------------------------ */
 /* Coins                                                               */

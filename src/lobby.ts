@@ -11,7 +11,7 @@ import { sound } from './audio';
 import { STARTING_BALANCE } from './math/config';
 import { el, fmt, load, save } from './ui/dom';
 import { SANDY_DEFS, sandySitting } from '../sandy/src/art/sandy';
-import { oliverFull, oliverHead, pepperIcon } from '../oliver/src/art/oliver';
+import { OLIVER_DEFS, oliverFull, oliverHead, pepperIcon } from '../oliver/src/art/oliver';
 
 type GameId = 'jerry' | 'sandy' | 'oliver';
 
@@ -228,7 +228,7 @@ export class Lobby {
       const v = load<number>(key, STARTING_BALANCE);
       return fmt(typeof v === 'number' && v >= 0 ? v : STARTING_BALANCE);
     };
-    this.root.innerHTML = `${DEFS}${SANDY_DEFS}<div class="park">${PARK_SCENE}</div>
+    this.root.innerHTML = `${DEFS}${SANDY_DEFS}${OLIVER_DEFS}<div class="park">${PARK_SCENE}</div>
     <div class="lobby">
       <header class="lobby-top">
         <h1 class="logo"><span class="l1">WELCOME TO</span><span class="l2">JERRY’S <span class="bill">SLOTS</span></span></h1>
@@ -238,7 +238,7 @@ export class Lobby {
         <button class="game-tile jhb" data-game="jerry" aria-label="Play Jerry Has Bills">
           <div class="gt-art">${svg(jerrySitting('joy').replace(/^<svg[^>]*>|<\/svg>$/g, ''), '0 0 240 320')}</div>
           <div class="gt-text">
-            <div class="gt-logo"><span class="l1">JERRY</span><span class="l2">HAS <span class="bill">BILLS</span></span></div>
+            <div class="gt-logo"><span class="l1">Jerry has</span><span class="l2">BILLS</span></div>
             <div class="gt-info">5×4 · 1024 ways<br>Doggy Park &amp; Heart Link</div>
             <div class="gt-bal">Balance <b>${bal('jhb-balance')}</b></div>
           </div>
@@ -250,7 +250,7 @@ export class Lobby {
             ${svg(sandySitting('happy').replace(/^<svg[^>]*>|<\/svg>$/g, ''), '0 0 240 320')}
           </div>
           <div class="gt-text">
-            <div class="gt-logo"><span class="l1">WHEN JERRY</span><span class="l2">MET <span class="sandy-tag">Sandy</span></span></div>
+            <div class="gt-logo"><span class="l1">When Jerry met</span><span class="l2"><span class="sandy-tag">Sandy</span></span></div>
             <div class="gt-info">6×3 tumbling lines<br>Bark &amp; Snore bonuses</div>
             <div class="gt-bal">Balance <b>${bal('wjms-balance')}</b></div>
           </div>
@@ -259,7 +259,7 @@ export class Lobby {
         <button class="game-tile cof-tile" data-game="oliver" aria-label="Play Chef Oliver (under construction)">
           <div class="gt-art">${oliverFull('master', 'fierce')}</div>
           <div class="gt-text">
-            <div class="gt-logo"><span class="l1">CHEF</span><span class="l2">OLIVER</span></div>
+            <div class="gt-logo"><span class="l1">Chef</span><span class="l2">OLIVER</span></div>
             <div class="gt-info">5×3 · 243 ways<br>Spice Bonus: pick your heat</div>
             <div class="gt-bal">Balance <b>${bal('cof-balance')}</b></div>
           </div>

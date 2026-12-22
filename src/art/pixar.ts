@@ -382,10 +382,8 @@ export function jerryHead34(mood: Mood = 'happy'): string {
     <ellipse cx="68" cy="114" rx="5" ry="3" fill="#fff" opacity=".6"/>
     <ellipse cx="66" cy="123" rx="2.1" ry="1.8" fill="#140b0a"/><ellipse cx="75" cy="124" rx="2.3" ry="1.8" fill="#140b0a"/>
     ${mouth}
-    <g class="ear-near"><path d="M158 48 C182 36 208 50 210 76 C210 96 198 110 180 116 C182 98 176 78 158 66Z" fill="url(#pxEar)"/>
-      <path d="M166 56 C184 50 200 62 200 80" stroke="#7c5644" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/>
-      <path d="M182 40 C196 42 206 52 209 66" stroke="${RIM}" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/></g>
-    <path d="M128 36 C162 36 186 60 189 96" stroke="${RIM}" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round" filter="url(#pxB1)"/>
+    <g class="ear-near"><path d="M152 56 C164 36 208 42 210 76 C210 96 198 110 180 116 C184 98 176 76 152 56Z" fill="url(#pxEar)"/>
+      <path d="M166 56 C184 50 200 62 200 80" stroke="#7c5644" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/></g>
   </g>`;
 }
 

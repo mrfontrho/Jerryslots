@@ -2,6 +2,8 @@ import { sound } from '../../src/audio';
 import { cryptoRng } from '../../src/math/rng';
 import { countUp, cents, el, fmt, load, save, sleep, speed, wait } from '../../src/ui/dom';
 import { OLIVER_DEFS, flames, oliverFull, oliverHead, pepperIcon, spicePot, symbolArt } from './art/oliver';
+import { FIRE_SCENE, HOB, KITCHEN_SCENE } from './art/kitchen';
+import { showcase } from '../../src/ui/showcase';
 import { BET_STEPS, BUY_PRICE, LIMITS, LUCK_SHARE, PAYTABLE, SPICE, SPICE_MASTER_AT, STARTING_BALANCE, TIERS, Tier } from './math/config';
 import { BonusResult, RoundResult, SpinOutcome, finishRound, freeSpins, playBuyRound, playRound } from './math/engine';
 import { PAYING, REELS, ROWS, S, SYMBOL_NAMES } from './math/symbols';
@@ -12,6 +14,8 @@ const rng = cryptoRng();
 const K = 'cof-'; // storage key prefix (separate from the other games)
 
 const svgWrap = (inner: string, vb = '0 0 200 200') => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+/** Tall flames along the bottom of the screen, for the big wins. */
+const FIRE_FRONT = svgWrap(`<g transform="translate(200 100)">${flames(420, 'flames big')}</g>`, '0 0 400 100');
 const face = (mood: 'grin' | 'wow' | 'fierce' = 'grin') => svgWrap(`<g transform="translate(100 118) scale(1.25)">${oliverHead(mood)}</g>`);
 const peppers = (n: number) => `<span class="peppers">${Array.from({ length: 3 }, (_, i) => `<i class="${i < n ? 'on' : ''}">${pepperIcon()}</i>`).join('')}</span>`;
 
@@ -106,35 +110,35 @@ export class Game {
   /* ---------- layout ---------- */
 
   private build() {
-    this.root.innerHTML = `${OLIVER_DEFS}<div class="kitchen" aria-hidden="true"><div class="k-tiles"></div><div class="k-counter"></div></div>
+    this.root.innerHTML = `${OLIVER_DEFS}<div class="kitchen" aria-hidden="true">${KITCHEN_SCENE}</div>
     <div class="game cof" data-mode="base">
       <header class="top">
         <div class="hdr-left"><button class="icon-btn home-btn" data-act="home" aria-label="Home: choose a game">${HOME_ICON}</button><button class="icon-btn" data-act="info" aria-label="Paytable and rules">i</button></div>
-        <h1 class="logo"><span class="l1">CHEF</span><span class="l2">OLIVER</span></h1>
+        <h1 class="logo"><span class="l1">Chef</span><span class="l2">OLIVER</span></h1>
         <button class="icon-btn" data-act="sound" aria-label="Sound on or off"></button>
       </header>
       <section class="stage">
         <div class="feature-bar"></div>
-        <div class="chef">${oliverFull('stand')}</div>
+        <div class="cook"><div class="chef">${oliverFull('stand')}</div><div class="pot">${spicePot()}</div></div>
         <div class="bubble hide"></div>
-        <div class="pot">${spicePot(true)}</div>
         <button class="install-chip" data-act="install" hidden>Install app</button>
       </section>
       <section class="machine">
+        <div class="hob" aria-hidden="true">${HOB}</div>
         <div class="trigger-hint"><span class="th-num">3+</span><span class="th-sym">${symbolArt(S.BONUS)}</span><span>anywhere = <b>Spice Bonus</b></span></div>
       </section>
       <div class="winbar" aria-live="polite">Spin to help Chef Oliver cook!</div>
       <footer class="controls">
         <div class="left-col">
           <div class="box"><div class="k">Balance</div><div class="v" data-el="balance"></div></div>
-          <div class="small-btns"><button data-act="auto">AUTO</button><button data-act="buy" class="buy">BUY</button></div>
+          <div class="small-btns"><button data-act="auto">Auto</button><button data-act="buy" class="buy">Buy</button></div>
         </div>
         <button class="spin-btn" data-act="spin" aria-label="Spin"><span class="paw">${pepperIcon('#fff')}</span></button>
         <div class="right-col">
           <div class="box"><div class="k">Bet</div>
             <div class="bet-row"><button data-act="bet-" aria-label="Lower bet">−</button><span class="v" data-el="bet"></span><button data-act="bet+" aria-label="Raise bet">+</button></div>
           </div>
-          <div class="small-btns"><button data-act="speed" aria-label="Spin speed">SPEED</button></div>
+          <div class="small-btns"><button data-act="speed" aria-label="Spin speed">Speed</button></div>
         </div>
       </footer>
       <div class="banner"></div>
@@ -199,7 +203,7 @@ export class Game {
 
   private renderSpeedBtn() {
     const b = this.$.speedBtn;
-    b.innerHTML = `SPEED <span class="arrows">${'<i class="lit">▶</i>'.repeat(speed.chosen)}${'<i>▶</i>'.repeat(3 - speed.chosen)}</span>`;
+    b.innerHTML = `Speed <span class="arrows">${'<i class="lit">▶</i>'.repeat(speed.chosen)}${'<i>▶</i>'.repeat(3 - speed.chosen)}</span>`;
     b.classList.toggle('on', speed.chosen > 1);
     b.setAttribute('aria-label', `Spin speed ${speed.chosen} of 3`);
   }
@@ -215,7 +219,7 @@ export class Game {
     this.$.bet.textContent = fmt(this.bet);
     this.$.betDown.disabled = this.busy || this.betIndex === 0;
     this.$.betUp.disabled = this.busy || this.betIndex === BET_STEPS.length - 1;
-    this.$.auto.textContent = this.inBonus ? (this.bonusAuto ? 'AUTO ON' : 'AUTO') : this.autoLeft > 0 ? `${this.autoLeft} LEFT` : 'AUTO';
+    this.$.auto.textContent = this.inBonus ? (this.bonusAuto ? 'Auto on' : 'Auto') : this.autoLeft > 0 ? `${this.autoLeft} left` : 'Auto';
     this.$.auto.classList.toggle('on', this.inBonus ? this.bonusAuto : this.autoLeft > 0);
     this.$.auto.disabled = this.busy && this.autoLeft === 0 && !this.inBonus;
     (this.root.querySelector('[data-act=buy]') as HTMLButtonElement).disabled = this.busy || this.autoLeft > 0;
@@ -236,8 +240,8 @@ export class Game {
     const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     const gap = parseFloat(cs.rowGap || cs.gap || '8') || 8;
     const fixed = h('.top') + h('.winbar') + h('.controls');
-    const stageMin = this.inBonus ? 70 : 132;
-    const machineExtra = 16 + 34;
+    const stageMin = this.inBonus ? 70 : game.clientHeight < 620 ? 104 : 140;
+    const machineExtra = this.inBonus ? 50 : 60;
     const byHeight = (game.clientHeight - pad - fixed - stageMin - machineExtra - gap * 4) / ROWS;
     const byWidth = (game.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 20) / REELS;
     const cell = Math.max(40, Math.floor(Math.min(byHeight, byWidth, 96)));
@@ -496,6 +500,7 @@ export class Game {
 
     this.$.game.dataset.mode = 'bonus';
     this.$.game.dataset.tier = tier;
+    this.setChef('stand', tier === 'mild' ? 'grin' : 'fierce');
     this.fit();
     sound.startMusic('walk');
     this.featureBar([
@@ -583,8 +588,8 @@ export class Game {
   /** The Spice Master: any bonus paying 100x or more. Oliver strikes his pose. */
   private async spiceMaster(mult: number) {
     const ov = el('div', 'spice-master', `
-      <div class="sm-rays"></div>
-      <div class="sm-fire">${svgWrap(`<g transform="translate(200 100)">${flames(380, 'flames big')}</g>`, '0 0 400 100')}</div>
+      <div class="sm-scene">${FIRE_SCENE}</div>
+      <div class="sm-fire">${FIRE_FRONT}</div>
       <div class="sm-title"><span class="sm-1">SPICE</span><span class="sm-2">MASTER!</span><span class="sm-x">${Math.floor(mult)}x your bet!</span></div>
       <div class="sm-chef">${oliverFull('master', 'fierce')}</div>
       <div class="sm-spark"></div>`);
@@ -601,36 +606,31 @@ export class Game {
     sound.win('big');
     this.confetti(40);
     await sleep(2600);
-    ov.classList.add('out');
-    await sleep(500);
-    ov.remove();
+    // The win card opens over the same scene, so this one just slips away underneath it.
+    ov.style.zIndex = '59';
+    setTimeout(() => ov.remove(), 700);
   }
 
   private async bonusResult(tier: Tier, mult: number, amount: number) {
     const big = mult >= SPICE_MASTER_AT;
     sound.win('big');
     this.confetti(big ? 60 : 30);
-    await this.modal(`
-      <div class="art">${face(big ? 'fierce' : 'grin')}</div>
-      <h2>${big ? 'SPICE MASTER WIN!' : `${SPICE[tier].name.toUpperCase()} SPICE BONUS`}</h2>
+    await this.modal(big ? showcase({ theme: 'oliver', scene: FIRE_SCENE, top: 'SPICE', main: 'MASTER', hero: oliverFull('master', 'fierce'), front: FIRE_FRONT, mult, button: 'Yes, chef!' }) : `
+      <div class="art">${face('grin')}</div>
+      <h2>${SPICE[tier].name.toUpperCase()} SPICE BONUS</h2>
       <div class="bigwin" data-c>0.00</div>
-      <p>${mult.toFixed(mult >= 10 ? 0 : 1)}x your bet${big ? ' · Chef Oliver is the Spice Master!' : ''}</p>
+      <p>${mult.toFixed(mult >= 10 ? 0 : 1)}x your bet</p>
       <button class="btn" data-close>Yes, chef!</button>`,
       async (card) => { await countUp(card.querySelector('[data-c]') as HTMLElement, 0, amount, 1800, fmt, () => sound.tick()); },
       this.bonusAuto ? 3500 : 0);
   }
 
   private async bigWin(mult: number, amount: number) {
-    const title = mult >= 100 ? 'SPICY WIN!' : mult >= 40 ? 'HUGE WIN!' : 'BIG WIN!';
+    const [top, main] = mult >= 100 ? ['SPICY', 'WIN!'] : [mult >= 40 ? 'HUGE' : 'BIG', 'WIN!'];
     this.confetti(40);
     this.pepperRain(16);
     sound.win('big');
-    await this.modal(`
-      <div class="art">${face('wow')}</div>
-      <h2>${title}</h2>
-      <div class="bigwin" data-c>0.00</div>
-      <p>Order up!</p>
-      <button class="btn" data-close>Yum!</button>`,
+    await this.modal(showcase({ theme: 'oliver', scene: FIRE_SCENE, top, main, hero: oliverFull('cheer', 'wow'), front: FIRE_FRONT, mult, button: 'Yum!' }),
       async (card) => { await countUp(card.querySelector('[data-c]') as HTMLElement, 0, amount, 1800, fmt, () => sound.tick()); },
       this.autoLeft > 0 ? 3000 : 0);
   }

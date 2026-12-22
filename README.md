@@ -17,7 +17,7 @@ The app opens on a **lobby** with two games: **Jerry Has Bills** (below) and **W
 
 ## The game
 
-**Look:** the Dog Park Daydream theme (blue sky, drifting clouds, rolling hills, a candy-red cabinet) with Pixar-style art: Jerry redrawn as a whole dog in three-quarter view, Mama, and every symbol softly shaded with glossy highlights. Food plates show their value by dish: burrito 2x, pizza 3x, ice cream 4x, Alfredo pasta 6x, filet mignon 8x.
+**Look:** Dog Park Daydream in late-afternoon light. Jerry sits on top of his doghouse and the reels live inside it, under a red shingle roof, with a mailbox stuffed with bills beside him. Premium symbols sit in gold frames; the art is softly shaded in a Pixar style. Food plates show their value by dish: burrito 2x, pizza 3x, ice cream 4x, Alfredo pasta 6x, filet mignon 8x. Big wins (15x+) fill the screen: Jerry in gold sunglasses behind a heap of coins, titled "ALL BILLS PAID!" at 100x or more.
 
 - **5 reels × 4 rows, 1024 ways.** Matching symbols on neighbouring reels from the left pay, in any row.
 - **Premium symbols:** Jerry, Mama, Jerry's red harness vest, the Ooh La La heart. **Low symbols:** bone, tennis ball, food bowl, leash, Jerry's stuffed hippo toy.
@@ -138,7 +138,7 @@ public/        PWA manifest and icons
 
 The second game in this repo: Jerry meets **Sandy**, a white pit bull / hound mix with a tan patch over one eye, long hound ears and a freckled muzzle. It's a **tumbling slot**: 6 reels × 3 rows, **20 lines**, where wins vanish and new symbols drop in. Its code lives in [`sandy/`](sandy/); it's the second game in the lobby (https://mrfontrho.github.io/Jerryslots/#sandy), with its own balance.
 
-**Look:** a warm night outside **Le Bark Bistro**: starry sky and moon, twinkling string lights, a striped awning under a flickering neon sign, glowing windows, a lamppost and a candlelit table, with a wine-red and brass cabinet. Coins are drawn oversized and glowing, like Jerry Has Bills' bonus symbols (gold for Jerry, silver-blue for Sandy, pink for both).
+**Look:** date night. A full moon over the city, string lights and a brick terrace; Jerry and Sandy share a candlelit table with their bowls on it, above a velvet-and-gold cabinet. "Sandy" in pink neon is the title. Big wins (15x+) turn the moon into a heart. Coins are drawn oversized and glowing, like Jerry Has Bills' bonus symbols (gold for Jerry, silver-blue for Sandy, pink for both).
 
 ### How a spin plays
 - Lines pay 3 to 6 matching symbols in a row from the leftmost reel.
@@ -184,6 +184,8 @@ Layout: `sandy/src/math/` (engine, lines, config), `sandy/src/art/sandy.ts` (San
 # Chef Oliver 🌶️👨‍🍳 (under construction)
 
 A 5-reel, 3-row, **243 ways** slot starring Chef Oliver, a 5-year-old chef with big energy who cooks everything spicy. Code in `oliver/`. Locked behind the dev password `spice` (see the lobby above).
+
+**Look:** a teal-tiled kitchen with copper pans. Oliver stands at the stove stirring his pot, and the reels are the window of the red oven below. Big wins (15x+) fill the screen with fire. In all three games, shared styling (lettering, controls, gold frames, the full-screen win) is in `src/theme.css` and `src/ui/showcase.ts`.
 
 - **Symbols:** Chef Oliver, Hot Sauce, Red Chili, Jalapeño (premium); Taco, Tomato, Onion, Garlic. The **Wild Spoon** (his wooden spoon) lands on reels 2–4.
 - **Spice Bonus:** 3, 4 or 5 spice pots anywhere (about 1 spin in 40). More pots, more free spins. The player then **picks the spice level**; all three pay the same on average (about 33x bet), with very different volatility:

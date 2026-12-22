@@ -2,8 +2,10 @@ import '@fontsource/fredoka/latin-500.css';
 import '@fontsource/fredoka/latin-600.css';
 import '@fontsource/fredoka/latin-700.css';
 import '@fontsource/great-vibes/latin-400.css';
+import '@fontsource/lilita-one/latin-400.css';
 import './style.css';
 import './lobby.css';
+import './theme.css';
 import { Lobby } from './lobby';
 
 const app = new Lobby(document.getElementById('app')!);

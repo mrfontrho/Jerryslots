@@ -4,9 +4,10 @@ import { sound } from '../../src/audio';
 import { cryptoRng } from '../../src/math/rng';
 import { countUp, cents, el, fmt, load, save, sleep, speed, wait } from '../../src/ui/dom';
 import { SHARE_QR_SVG, SHARE_URL } from './art/qr';
-import { SANDY_DEFS, dogBowl, loveHeart, sandyFlop, sandyHead, sandySitting, woofBurst } from './art/sandy';
+import { SANDY_DEFS, dogBowl, sandyFlop, sandyHead, sandySitting, woofBurst } from './art/sandy';
 import { symbolArt } from './art/symbols';
-import { NIGHT_SCENE } from './art/night';
+import { LOVE_SCENE, MOON_HEART, NIGHT_SCENE, TABLE } from './art/night';
+import { showcase } from '../../src/ui/showcase';
 import {
   BASE_LINE_PAYS, BET_STEPS, BONUS, BONUS_LINE_PAYS, BONUS_REFILL, BUY, COINS, LIMITS, STARTING_BALANCE,
 } from './math/config';
@@ -127,7 +128,7 @@ export class Game {
     <div class="game wjms" data-mode="base">
       <header class="top">
         <div class="hdr-left"><button class="icon-btn home-btn" data-act="home" aria-label="Home: choose a game">${HOME_ICON}</button><button class="icon-btn" data-act="info" aria-label="Paytable and rules">i</button></div>
-        <h1 class="logo"><span class="l1">WHEN JERRY</span><span class="l2">MET <span class="sandy-tag">Sandy</span></span></h1>
+        <h1 class="logo"><span class="l1">When Jerry met</span><span class="l2"><span class="sandy-tag">Sandy</span></span></h1>
         <button class="icon-btn" data-act="sound" aria-label="Sound on or off"></button>
       </header>
       <section class="stage">
@@ -136,10 +137,10 @@ export class Game {
           <div class="dog">${jerrySitting('joy')}</div>
           <div class="pot" data-pot="jerry">${dogBowl('jerry', 0)}</div>
         </div>
-        <div class="love">${loveHeart()}</div>
+        <div class="table" aria-hidden="true">${TABLE}</div>
         <div class="pal sandy">
           <div class="pot" data-pot="sandy">${dogBowl('sandy', 0)}</div>
-          <div class="dog">${sandySitting('soft')}</div>
+          <div class="dog">${sandySitting('happy')}</div>
         </div>
         <div class="bubble hide"></div>
         <button class="install-chip" data-act="install" hidden>Install app</button>
@@ -156,14 +157,14 @@ export class Game {
       <footer class="controls">
         <div class="left-col">
           <div class="box"><div class="k">Balance</div><div class="v" data-el="balance"></div></div>
-          <div class="small-btns"><button data-act="auto">AUTO</button><button data-act="buy" class="buy">BUY</button></div>
+          <div class="small-btns"><button data-act="auto">Auto</button><button data-act="buy" class="buy">Buy</button></div>
         </div>
         <button class="spin-btn" data-act="spin" aria-label="Spin"><span class="paw">${pawIcon('#fff')}</span></button>
         <div class="right-col">
           <div class="box"><div class="k">Bet</div>
             <div class="bet-row"><button data-act="bet-" aria-label="Lower bet">−</button><span class="v" data-el="bet"></span><button data-act="bet+" aria-label="Raise bet">+</button></div>
           </div>
-          <div class="small-btns"><button data-act="speed" aria-label="Spin speed">SPEED</button></div>
+          <div class="small-btns"><button data-act="speed" aria-label="Spin speed">Speed</button></div>
         </div>
       </footer>
       <div class="banner"></div>
@@ -239,7 +240,7 @@ export class Game {
 
   private renderSpeedBtn() {
     const b = this.$.speedBtn;
-    b.innerHTML = `SPEED <span class="arrows">${'<i class="lit">▶</i>'.repeat(speed.chosen)}${'<i>▶</i>'.repeat(3 - speed.chosen)}</span>`;
+    b.innerHTML = `Speed <span class="arrows">${'<i class="lit">▶</i>'.repeat(speed.chosen)}${'<i>▶</i>'.repeat(3 - speed.chosen)}</span>`;
     b.classList.toggle('on', speed.chosen > 1);
     b.setAttribute('aria-label', `Spin speed ${speed.chosen} of 3`);
   }
@@ -260,7 +261,7 @@ export class Game {
     this.$.bet.textContent = fmt(this.bet);
     this.$.betDown.disabled = this.busy || this.betIndex === 0;
     this.$.betUp.disabled = this.busy || this.betIndex === BET_STEPS.length - 1;
-    this.$.auto.textContent = this.inBonus ? (this.bonusAuto ? 'AUTO ON' : 'AUTO') : this.autoLeft > 0 ? `${this.autoLeft} LEFT` : 'AUTO';
+    this.$.auto.textContent = this.inBonus ? (this.bonusAuto ? 'Auto on' : 'Auto') : this.autoLeft > 0 ? `${this.autoLeft} left` : 'Auto';
     this.$.auto.classList.toggle('on', this.inBonus ? this.bonusAuto : this.autoLeft > 0);
     (this.root.querySelector('[data-act=buy]') as HTMLButtonElement).disabled = this.busy || this.autoLeft > 0;
     this.$.auto.disabled = this.busy && this.autoLeft === 0 && !this.inBonus;
@@ -734,8 +735,8 @@ export class Game {
    */
   private async puppyLove(mult: number) {
     const ov = el('div', 'puppy-love', `
-      <div class="pl-glow"></div>
-      <div class="pl-heart">${loveHeart()}</div>
+      <div class="pl-sky">${LOVE_SCENE}</div>
+      <div class="pl-heart">${MOON_HEART}</div>
       <div class="pl-title"><span class="pl-script">Puppy Love</span><span class="pl-win">WIN!</span><span class="pl-x">${Math.floor(mult)}x your bet!</span></div>
       <div class="pl-pups">
         <div class="pl-dog pl-jerry">${jerrySitting('joy')}</div>
@@ -779,9 +780,9 @@ export class Game {
     this.heartRain(24);
     await sleep(2600);
     clearInterval(fwTimer);
-    ov.classList.add('out');
-    await sleep(500);
-    ov.remove();
+    // The win card opens over the same scene, so this one just slips away underneath it.
+    ov.style.zIndex = '59';
+    setTimeout(() => ov.remove(), 700);
   }
 
   private async bonusResult(kind: BonusKind, mult: number, amount: number) {
@@ -789,26 +790,26 @@ export class Game {
     sound.win('big');
     this.confetti(big ? 70 : 36);
     this.heartRain(big ? 40 : 16);
-    await this.modal(`
+    await this.modal(big ? this.loveCard('WIN!', mult) : `
       <div class="art pair"><div>${svgWrap(jerryFace())}</div><div>${sandy()}</div></div>
-      <h2>${big ? 'PUPPY LOVE WIN!' : BONUS_NAME[kind].toUpperCase()}</h2>
+      <h2>${BONUS_NAME[kind].toUpperCase()}</h2>
       <div class="bigwin" data-c>0.00</div>
-      <p>${mult.toFixed(mult >= 10 ? 0 : 1)}x your bet${big ? ' · Jerry and Sandy are so happy!' : ''}</p>
+      <p>${mult.toFixed(mult >= 10 ? 0 : 1)}x your bet</p>
       <button class="btn" data-close>Woof!</button>`,
       async (card) => { await countUp(card.querySelector('[data-c]') as HTMLElement, 0, amount, 1800, fmt, () => sound.tick()); },
       this.bonusAuto ? 3500 : 0);
   }
 
+  /** The heart-moon scene with both pups. */
+  private loveCard(main: string, mult: number): string {
+    return showcase({ theme: 'sandy', scene: LOVE_SCENE, top: 'Puppy love', main, hero: `<div class="sc-moon">${MOON_HEART}</div><div>${jerrySitting('joy')}</div><div>${sandySitting('happy')}</div>`, mult, button: 'Woof!' });
+  }
+
   private async bigWin(mult: number, amount: number) {
-    const title = mult >= 100 ? 'PAWSOME WIN!' : mult >= 40 ? 'HUGE WIN!' : 'BIG WIN!';
+    const main = mult >= 100 ? 'PAWSOME!' : mult >= 40 ? 'HUGE WIN' : 'BIG WIN';
     this.confetti(40);
     sound.win('big');
-    await this.modal(`
-      <div class="art pair"><div>${svgWrap(jerryFace())}</div><div>${sandy()}</div></div>
-      <h2>${title}</h2>
-      <div class="bigwin" data-c>0.00</div>
-      <p>Treats for everyone!</p>
-      <button class="btn" data-close>Woof!</button>`,
+    await this.modal(this.loveCard(main, mult),
       async (card) => { await countUp(card.querySelector('[data-c]') as HTMLElement, 0, amount, 1800, fmt, () => sound.tick()); },
       this.autoLeft > 0 ? 3000 : 0);
   }
